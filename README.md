@@ -55,5 +55,8 @@ npx wrangler pages deploy dist --project-name=juhui
 
 ## 文件
 
-- **[AGENTS.md](./AGENTS.md)** — 交接筆記：架構、資料流、五個必踩坑、配方、禁忌（AI agent 睇呢份）
+- **[AGENTS.md](./AGENTS.md)** — 交接筆記：架構、資料流、必踩坑、配方、禁忌（AI agent 睇呢份）；
+  開頭有「⭐ 接手狀態」：最近做咗咩、實測結果、下一步優先次序
 - **[TUTORIAL.md](./TUTORIAL.md)** — 逐步教學：由零開始改嘢，寫畀 Grok / Codex 之類嘅 AI 用
+- **`npm run bundle`** — 打包全部原始碼做一個 `../juhui-codebundle.md`
+  （84 個檔案全文），可以直接貼／上載俾任何另一個模型當 context 用
