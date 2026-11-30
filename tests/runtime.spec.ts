@@ -48,8 +48,29 @@ test('分類頁篩選 / 排序即時生效', async ({ page }) => {
 test('播放頁有播放器同選集', async ({ page }) => {
   await page.goto('/watch/nimen');
   await expect(page.locator('.stage video')).toBeAttached();
-  expect(await page.locator('.eps a').count()).toBeGreaterThan(0);
+  await expect(page.locator('.eps a').count()).resolves.toBeGreaterThan(0);
   await expect(page.locator('.lines button').first()).toBeVisible();
+});
+
+test('直播頁可以揀台（換台唔使刷新）', async ({ page }) => {
+  const errs: string[] = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+
+  await page.goto('/live');
+  await expect(page.locator('.stage[data-live-page] video')).toBeAttached();
+  const cards = page.locator('.lvcard');
+  expect(await cards.count()).toBeGreaterThan(1);
+
+  // 揀第二個台：播緊嗰台要變
+  await cards.nth(1).click();
+  await expect(page.locator('.stage [id="chName"]')).toHaveText((await cards.nth(1).locator('.t').textContent()) ?? '');
+  await expect(cards.nth(1)).toHaveClass(/on/);
+
+  // 分類過濾
+  await page.locator('#lvcats button').nth(1).click();
+  expect(await page.locator('.lvcard:visible').count()).toBeGreaterThan(0);
+
+  expect(errs.filter((e) => !/m3u8|api\/|Failed to load resource/i.test(e))).toEqual([]);
 });
 
 test('追劇清單可寫入 / 移除', async ({ page }) => {

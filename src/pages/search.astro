@@ -94,11 +94,11 @@ const kindChips: [string, string][] = [
 
     const poster = (p: string) => clientPoster(p, 'w342');
 
-    const cardHtml = (h: { slug: string; name: string; kind?: string; year?: number; poster?: string; status?: string }) =>
+    const cardHtml = (h: { slug: string; name: string; nameTw?: string; kind?: string; year?: number; poster?: string; status?: string }) =>
       `<a class="card" href="/watch/${h.slug}">
-        <div class="ph"><div class="top"><span class="kind">${KIND[h.kind ?? ''] ?? h.kind ?? ''}</span><span class="yr">${h.year || ''}</span></div><div class="tt">${h.name}</div></div>
+        <div class="ph"><div class="top"><span class="kind">${KIND[h.kind ?? ''] ?? h.kind ?? ''}</span><span class="yr">${h.year || ''}</span></div><div class="tt"${h.nameTw ? ` data-tw="${h.nameTw}"` : ''}>${h.name}</div></div>
         <img src="${poster(h.poster ?? '')}" loading="lazy" onerror="this.style.display='none'">
-        <div class="ov"><span class="badge">${h.status ?? ''}</span><span class="t">${h.name}</span></div></a>`;
+        <div class="ov"><span class="badge">${h.status ?? ''}</span><span class="t"${h.nameTw ? ` data-tw="${h.nameTw}"` : ''}>${h.name}</span></div></a>`;
 
     function localHits(term: string) {
       const ts = terms(term);
@@ -118,6 +118,7 @@ const kindChips: [string, string][] = [
       return all.slice((page - 1) * 24, page * 24).map((x) => ({
         slug: x.s,
         name: x.n,
+        nameTw: x.n2,
         kind: x.k,
         year: x.y,
         poster: x.p,

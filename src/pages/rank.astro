@@ -38,7 +38,14 @@ const top = rows.slice(0, 100);
       Object.fromEntries(
         catalog.map((t) => [
           t.slug,
-          { name: t.name, kind: t.kind, year: t.year, rating: t.rating ?? 0, poster: t.poster },
+          {
+            name: t.name,
+            nameTw: t.nameTw ?? '',
+            kind: t.kind,
+            year: t.year,
+            rating: t.rating ?? 0,
+            poster: t.poster,
+          },
         ])
       )
     )}
@@ -64,7 +71,7 @@ const top = rows.slice(0, 100);
   <script>
     import { clientPoster } from '../lib/poster';
 
-    type Meta = { name: string; kind: string; year: number; rating: number; poster: string };
+    type Meta = { name: string; nameTw?: string; kind: string; year: number; rating: number; poster: string };
 
     // 有 D1 就換成真實數據；失敗就保留靜態榜
     const list = document.getElementById('list') as HTMLElement | null;
@@ -90,6 +97,7 @@ const top = rows.slice(0, 100);
               // D1 有就用 D1，冇（或係 slug）就 fallback 去靜態片庫
               const m = meta[row.slug] ?? {};
               const name = row.name && row.name !== row.slug ? row.name : m.name ?? row.slug;
+              const nameTw = (row.nameTw || m.nameTw || '').replace(/"/g, '&quot;');
               const kind = row.kind || m.kind || '';
               const year = row.year || m.year || '';
               const rating = row.rating || m.rating || 0;
@@ -98,7 +106,7 @@ const top = rows.slice(0, 100);
               return `<a class="rrow" href="/watch/${row.slug}">
                 <span class="n">${i + 1}</span>
                 <img src="${clientPoster(poster, 'w185')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
-                <span class="m"><span class="t">${name}</span>
+                <span class="m"><span class="t"${nameTw ? ` data-tw="${nameTw}"` : ''}>${name}</span>
                 <span class="s">${KIND[kind] ?? kind} · ${year} · ${row.plays} 次播放</span></span>
                 <span class="score"><b>${Number(rating || 0).toFixed(1)}</b>
                 <i><em style="width:${Math.min(100, Number(rating || 0) * 10)}%"></em></i></span>

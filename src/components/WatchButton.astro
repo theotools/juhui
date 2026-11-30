@@ -5,6 +5,7 @@ const { item, variant = 'card' } = Astro.props as { item: Title; variant?: 'card
 const payload = JSON.stringify({
   slug: item.slug,
   name: item.name,
+  nameTw: item.nameTw || '',
   kind: item.kind,
   year: item.year,
   poster: item.poster,

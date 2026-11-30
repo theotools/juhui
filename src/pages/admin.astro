@@ -9,6 +9,7 @@ const ov = overrides as Record<string, Override>;
 const rows = catalog.map((t) => ({
   slug: t.slug,
   name: t.name,
+  nameTw: t.nameTw ?? '',
   kind: t.kind,
   status: t.status,
   poster: t.poster,
@@ -70,6 +71,7 @@ const withLines = catalog.filter((t) => t.lines?.length).length;
     type Row = {
       slug: string;
       name: string;
+      nameTw?: string;
       kind: string;
       status: string;
       poster: string;
@@ -99,7 +101,7 @@ const withLines = catalog.filter((t) => t.lines?.length).length;
         .map(
           (t) => `<div class="arow ${t.hidden ? 'off' : ''}" data-slug="${t.slug}">
             <img src="${poster(t.poster)}" loading="lazy" onerror="this.style.visibility='hidden'">
-            <div class="m"><div class="t">${t.name}</div><div class="s">${t.kind} · ${t.slug}</div></div>
+            <div class="m"><div class="t"${t.nameTw ? ` data-tw="${t.nameTw}"` : ''}>${t.name}</div><div class="s">${t.kind} · ${t.slug}</div></div>
             <label class="pin" title="置頂權重"><input type="number" min="0" max="99" value="${t.pinned}"></label>
             <button class="tg">${t.hidden ? '上架' : '下架'}</button>
           </div>`

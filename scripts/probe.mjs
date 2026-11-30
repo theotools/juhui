@@ -29,8 +29,10 @@ const targets = SAMPLE > 0 ? lib.slice(0, SAMPLE) : lib;
 
 async function check(url) {
   try {
+    // 同 functions/m3u8.ts 一樣帶 Referer／Origin，否則有防盜鏈嘅源會誤判死
+    const origin = new URL(url).origin;
     const r = await fetch(url, {
-      headers: { 'User-Agent': 'Mozilla/5.0', Range: 'bytes=0-2047' },
+      headers: { 'User-Agent': 'Mozilla/5.0', Referer: `${origin}/`, Origin: origin, Range: 'bytes=0-2047' },
       signal: AbortSignal.timeout(9000),
     });
     if (!r.ok && r.status !== 206) return false;

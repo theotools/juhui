@@ -16,19 +16,30 @@
  * ⚠️ 寧多莫少：一個源死咗仲有第二個，同一部片會自動合併線路。
  */
 export const sources = [
-  // {
-  //   id: 'ff',
-  //   name: '線路 A',
-  //   api: 'https://a.example.com/api.php/provide/vod/',
-  //   key: process.env.SRC_A_KEY ?? '',
-  //   weight: 10,
-  // },
-  // {
-  //   id: 'ld',
-  //   name: '線路 B',
-  //   api: 'https://b.example.com/api.php/provide/vod/',
-  //   weight: 6,
-  // },
+  {
+    id: 'lzi',
+    name: '蓝奏资源',
+    api: 'https://cj.lziapi.com/api.php/provide/vod/',
+    weight: 10,
+  },
+  {
+    id: 'dytt',
+    name: '电影天堂资源',
+    api: 'https://caiji.dyttzyapi.com/api.php/provide/vod',
+    weight: 8,
+  },
+  {
+    id: 'wwzy',
+    name: '360资源',
+    api: 'https://360zy.com/api.php/provide/vod',
+    weight: 7,
+  },
+  {
+    id: 'ikun',
+    name: 'iKun资源',
+    api: 'https://ikunzyapi.com/api.php/provide/vod',
+    weight: 5,
+  },
 ];
 
 /** 只保留呢幾類，其餘丟棄（對應 macCMS 的 type_name） */

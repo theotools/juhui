@@ -1,0 +1,125 @@
+---
+import type { Channel } from '../data/live';
+
+const { list } = Astro.props as { list: Channel[] };
+---
+<div class="stage" data-live-page>
+  <video id="v" playsinline controls autoplay muted preload="none"></video>
+  <div class="top">
+    <span id="chName">{list[0]?.name ?? ''}</span>
+    <span id="st">待機</span>
+  </div>
+  <div class="msg" id="msg">連線中…</div>
+</div>
+
+<script type="application/json" id="liveData" set:html={JSON.stringify(list)} />
+
+<script>
+  import Hls from 'hls.js';
+  import { track } from '../lib/track';
+  import type { Channel } from '../data/live';
+
+  const stage = document.querySelector<HTMLElement>('.stage[data-live-page]');
+  const video = document.getElementById('v') as HTMLVideoElement | null;
+
+  if (stage && video) {
+    const st = document.getElementById('st');
+    const msg = document.getElementById('msg');
+    const nameEl = document.getElementById('chName');
+
+    /** 直播照樣行「代理 → 直連」兩步 fallback（本機 dev 冇 Pages Function） */
+    let useProxy = (() => {
+      try {
+        return localStorage.getItem('juhui_route') !== 'direct';
+      } catch {
+        return true;
+      }
+    })();
+
+    const chans = JSON.parse(document.getElementById('liveData')?.textContent || '[]') as Channel[];
+
+    const setStatus = (text: string, ok = false) => {
+      if (!st) return;
+      st.textContent = text;
+      st.className = ok ? 'ok' : '';
+    };
+    const showMsg = (t: string) => {
+      if (msg) {
+        msg.textContent = t;
+        msg.style.display = '';
+      }
+    };
+    const hideMsg = () => {
+      if (msg) msg.style.display = 'none';
+    };
+
+    let hls: Hls | null = null;
+    let curId = '';
+
+    function mount(ch: Channel, viaProxy: boolean) {
+      hls?.destroy();
+      hls = null;
+      setStatus('連線中…');
+
+      const url = viaProxy && /^https?:/.test(ch.url) ? `/m3u8?u=${encodeURIComponent(ch.url)}` : ch.url;
+
+      if (Hls.isSupported()) {
+        hls = new Hls({ lowLatencyMode: true, liveSyncDurationCount: 3 });
+        hls.loadSource(url);
+        hls.attachMedia(video!);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          setStatus('直播中', true);
+          hideMsg();
+          track('play', { slug: `live:${ch.id}`, line: ch.name, ep: 0 });
+          video!.play().catch(() => {});
+        });
+        hls.on(Hls.Events.ERROR, (_e, data) => {
+          if (!data.fatal) return;
+          // 同一條台：代理死咗就試直連
+          if (viaProxy) {
+            mount(ch, false);
+            return;
+          }
+          hls?.destroy();
+          hls = null;
+          setStatus('訊號中斷');
+          showMsg(`「${ch.name}」取得唔到訊號，請稍後再試或者換台。`);
+        });
+      } else if (video!.canPlayType('application/vnd.apple.mpegurl')) {
+        video!.src = url;
+        video!.play().catch(() => {});
+        setStatus('原生 HLS', true);
+      } else {
+        setStatus('瀏覽器不支援 HLS');
+        showMsg('瀏覽器不支援 HLS 播放');
+      }
+    }
+
+    function play(id: string) {
+      const ch = chans.find((c) => c.id === id);
+      if (!ch) return;
+      curId = ch.id;
+      try {
+        localStorage.setItem('juhui_live', ch.id);
+      } catch {}
+      if (nameEl) nameEl.textContent = ch.name;
+      document.querySelectorAll<HTMLElement>('.lvcard').forEach((b) => b.classList.toggle('on', b.dataset.id === ch.id));
+      mount(ch, useProxy);
+    }
+
+    document.addEventListener('click', (e) => {
+      const b = e.target instanceof Element ? e.target.closest<HTMLElement>('.lvcard') : null;
+      if (!b?.dataset.id || b.dataset.id === curId) return;
+      play(b.dataset.id);
+    });
+
+    // 記住上次睇緊嘅台
+    let last = '';
+    try {
+      last = localStorage.getItem('juhui_live') ?? '';
+    } catch {}
+    play(chans.some((c) => c.id === last) ? last : (chans[0]?.id ?? ''));
+
+    document.addEventListener('astro:before-swap', () => hls?.destroy());
+  }
+</script>

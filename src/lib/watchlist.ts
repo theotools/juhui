@@ -5,6 +5,7 @@
 export interface Entry {
   slug: string;
   name: string;
+  nameTw?: string;
   kind: string;
   year: number;
   poster: string;

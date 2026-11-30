@@ -14,6 +14,7 @@ import Base from '../layouts/Base.astro';
     type Entry = {
       slug: string;
       name: string;
+      nameTw?: string;
       kind: string;
       year: number;
       poster: string;
@@ -58,7 +59,7 @@ import Base from '../layouts/Base.astro';
             (e) => `<div class="rrow">
               <a href="/watch/${e.slug}?ep=${e.ep || 1}" style="display:flex;gap:11px;align-items:center;flex:1;min-width:0">
                 <img src="${poster(e.poster)}" loading="lazy" onerror="this.style.visibility='hidden'">
-                <span class="m"><span class="t">${e.name}</span>
+                <span class="m"><span class="t"${e.nameTw ? ` data-tw="${e.nameTw}"` : ''}>${e.name}</span>
                 <span class="s">${KIND[e.kind] ?? e.kind} · ${e.year || ''} · 睇到第 ${e.ep || 1} 集</span></span>
               </a>
               <button class="rm" data-slug="${e.slug}" aria-label="移除">✕</button>
