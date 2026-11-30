@@ -1,0 +1,24 @@
+---
+const { page, totalPages, href } = Astro.props as {
+  page: number;
+  totalPages: number;
+  href: (p: number) => string;
+};
+
+const win: (number | 'gap')[] = [];
+for (let p = 1; p <= totalPages; p++) {
+  if (p === 1 || p === totalPages || Math.abs(p - page) <= 1) win.push(p);
+  else if (win[win.length - 1] !== 'gap') win.push('gap');
+}
+---
+<nav class="pager" aria-label="分頁">
+  {page > 1 && <a href={href(page - 1)} rel="prev">上一頁</a>}
+  {win.map((p) =>
+    p === 'gap' ? (
+      <span class="gap">…</span>
+    ) : (
+      <a href={href(p)} class={p === page ? 'on' : ''} aria-current={p === page ? 'page' : undefined}>{p}</a>
+    )
+  )}
+  {page < totalPages && <a href={href(page + 1)} rel="next">下一頁</a>}
+</nav>

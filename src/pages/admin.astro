@@ -1,0 +1,221 @@
+---
+import Base from '../layouts/Base.astro';
+import { catalog } from '../data/library';
+import overrides from '../data/overrides.json';
+
+type Override = { hidden?: boolean; pinned?: number; name?: string; status?: string };
+const ov = overrides as Record<string, Override>;
+
+const rows = catalog.map((t) => ({
+  slug: t.slug,
+  name: t.name,
+  kind: t.kind,
+  status: t.status,
+  poster: t.poster,
+  pinned: ov[t.slug]?.pinned ?? 0,
+  hidden: !!ov[t.slug]?.hidden,
+}));
+
+const withLines = catalog.filter((t) => t.lines?.length).length;
+---
+<Base title="後台 — 剧汇" noindex>
+  <div class="cathead">
+    <h1>片庫後台</h1>
+    <p>共 {catalog.length} 部 · {withLines} 部有播放線路 · 改動會 commit 到 repo 並自動重建</p>
+  </div>
+
+  <div class="sbox">
+    <div class="f">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.34-4.34"></path></svg>
+      <input id="q" placeholder="搜尋片名 / slug…" />
+    </div>
+  </div>
+
+  <div class="gbox">
+    <h3>批量匯入（貼 JSON）</h3>
+    <textarea
+      id="imp"
+      class="ta"
+      rows="7"
+      placeholder='[{"name":"片名","kind":"tv","year":2026,"lines":[{"name":"線路 A","episodes":[{"n":1,"url":"https://x/1.m3u8"}]}]}]'
+    ></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
+      <button class="b2" id="impGo">匯入</button>
+      <span id="impMsg" style="font-size:11px;color:rgba(255,255,255,.5)"></span>
+    </div>
+  </div>
+
+  <div class="sortbar">
+    顯示 <b id="shown">0</b> 部
+    <span style="margin-left:auto;font-size:10.5px;color:rgba(255,255,255,.35)">置頂數字越大越前</span>
+  </div>
+
+  <div id="rows" class="alist"></div>
+
+  <div class="abar">
+    <span id="cnt">未修改</span>
+    <button id="save" disabled>儲存並重建</button>
+  </div>
+
+  <div class="gbox">
+    <h3>最近操作</h3>
+    <div id="audit"><div class="sitem"><span class="m"><span class="s">載入中…</span></span></div></div>
+  </div>
+
+  <script type="application/json" id="data" set:html={JSON.stringify(rows)} />
+
+  <script>
+    import { clientPoster } from '../lib/poster';
+
+    type Row = {
+      slug: string;
+      name: string;
+      kind: string;
+      status: string;
+      poster: string;
+      pinned: number;
+      hidden: boolean;
+    };
+
+    const all = JSON.parse(document.getElementById('data')?.textContent || '[]') as Row[];
+    const rowsEl = document.getElementById('rows') as HTMLElement;
+    const saveBtn = document.getElementById('save') as HTMLButtonElement;
+    const cnt = document.getElementById('cnt') as HTMLElement;
+    const shown = document.getElementById('shown') as HTMLElement;
+    const patch: Record<string, Record<string, unknown>> = {};
+
+    const poster = (p: string) => clientPoster(p, 'w185');
+
+    const mark = () => {
+      const n = Object.keys(patch).length;
+      cnt.textContent = n ? `${n} 項未儲存` : '未修改';
+      saveBtn.disabled = !n;
+    };
+
+    function render(list: Row[]) {
+      shown.textContent = String(list.length);
+      const slice = list.slice(0, 200);
+      rowsEl.innerHTML = slice
+        .map(
+          (t) => `<div class="arow ${t.hidden ? 'off' : ''}" data-slug="${t.slug}">
+            <img src="${poster(t.poster)}" loading="lazy" onerror="this.style.visibility='hidden'">
+            <div class="m"><div class="t">${t.name}</div><div class="s">${t.kind} · ${t.slug}</div></div>
+            <label class="pin" title="置頂權重"><input type="number" min="0" max="99" value="${t.pinned}"></label>
+            <button class="tg">${t.hidden ? '上架' : '下架'}</button>
+          </div>`
+        )
+        .join('');
+      if (list.length > 200) {
+        rowsEl.insertAdjacentHTML(
+          'beforeend',
+          `<div style="padding:10px;font-size:10.5px;color:rgba(255,255,255,.4)">只顯示前 200 部，用搜尋收窄範圍。</div>`
+        );
+      }
+    }
+
+    rowsEl.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('.tg') as HTMLButtonElement | null;
+      if (!b) return;
+      const row = b.closest('.arow') as HTMLElement;
+      const slug = row.dataset.slug!;
+      const nowOff = !row.classList.contains('off');
+      row.classList.toggle('off', nowOff);
+      b.textContent = nowOff ? '上架' : '下架';
+      patch[slug] = { ...patch[slug], hidden: nowOff ? true : null };
+      mark();
+    });
+
+    rowsEl.addEventListener('change', (e) => {
+      const i = e.target as HTMLInputElement;
+      if (!i.matches('.pin input')) return;
+      const slug = i.closest('.arow')!.getAttribute('data-slug')!;
+      const v = Number(i.value) || 0;
+      patch[slug] = { ...patch[slug], pinned: v || null };
+      mark();
+    });
+
+    document.getElementById('q')?.addEventListener('input', (e) => {
+      const q = (e.target as HTMLInputElement).value.toLowerCase().trim();
+      render(
+        !q ? all : all.filter((t) => t.name.toLowerCase().includes(q) || t.slug.toLowerCase().includes(q))
+      );
+    });
+
+    saveBtn.addEventListener('click', async () => {
+      if (!Object.keys(patch).length) return;
+      saveBtn.disabled = true;
+      saveBtn.textContent = '提交中…';
+      try {
+        const r = await fetch('/api/admin/overrides', {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(patch),
+        });
+        saveBtn.textContent = r.ok ? '已提交 ✓' : '失敗，重試';
+        if (r.ok) {
+          for (const k of Object.keys(patch)) delete patch[k];
+          mark();
+        } else {
+          saveBtn.disabled = false;
+        }
+      } catch {
+        saveBtn.textContent = '失敗，重試';
+        saveBtn.disabled = false;
+      }
+    });
+
+    // 批量匯入
+    document.getElementById('impGo')?.addEventListener('click', async () => {
+      const msg = document.getElementById('impMsg') as HTMLElement;
+      const ta = document.getElementById('imp') as HTMLTextAreaElement;
+      let data: unknown;
+      try {
+        data = JSON.parse(ta.value);
+      } catch {
+        msg.textContent = 'JSON 格式錯';
+        return;
+      }
+      msg.textContent = '匯入中…';
+      try {
+        const r = await fetch('/api/admin/import', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const j = (await r.json()) as { ok?: boolean; imported?: number; errors?: string[]; error?: string; deploy?: { ok?: boolean } };
+        msg.textContent = j.ok
+          ? `已匯入 ${j.imported} 筆${j.errors?.length ? `，${j.errors.length} 筆失敗` : ''}${
+              j.deploy?.ok ? ' · 已觸發重建' : ''
+            }`
+          : j.error ?? '失敗';
+      } catch {
+        msg.textContent = '網絡錯誤';
+      }
+    });
+
+    // 審計
+    fetch('/api/admin/audit')
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data: unknown) => {
+        const list = Array.isArray(data) ? (data as any[]) : [];
+        const box = document.getElementById('audit')!;
+        if (!list.length) {
+          box.innerHTML = '<div class="sitem"><span class="m"><span class="s">暫時沒有紀錄</span></span></div>';
+          return;
+        }
+        box.innerHTML = list
+          .slice(0, 12)
+          .map(
+            (r) => `<div class="sitem"><span class="m">
+              <span class="t">${r.action} · ${r.target ?? ''}</span>
+              <span class="s">${r.actor ?? ''} · ${new Date(r.at).toLocaleString()}</span>
+            </span></div>`
+          )
+          .join('');
+      })
+      .catch(() => {});
+
+    render(all);
+    mark();
+  </script>
+</Base>

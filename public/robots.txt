@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /search
+Disallow: /me
+Disallow: /admin
+
+Sitemap: https://juhui.tv/sitemap-index.xml

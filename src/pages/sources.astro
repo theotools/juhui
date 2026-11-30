@@ -1,0 +1,260 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="片源工具 — 剧汇" desc="貼上 macCMS 採集接口，即時預覽、去重、匯出 library.json。" noindex>
+  <div class="cathead">
+    <h1>片源工具</h1>
+    <p>貼任何 <code style="color:var(--acc)">?ac=detail</code> 接口 → 預覽 + 匯出 <b>library.json</b>（可直接丟 <code>src/data/generated/</code>）</p>
+  </div>
+
+  <div class="sbox">
+    <div class="f">
+      <input id="api" placeholder="https://example.com/api.php/provide/vod/" autocomplete="off" />
+    </div>
+    <button class="go" id="go">抓取</button>
+  </div>
+
+  <div class="gbox" style="margin-top:12px">
+    <h3>參數</h3>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:rgba(255,255,255,.7)">
+      <label>Key <input id="key" class="pin-in" style="width:120px" placeholder="可留空" /></label>
+      <label>頁數 <input id="pages" class="pin-in" style="width:56px" type="number" value="3" min="1" max="50" /></label>
+      <label>分類 <input id="kinds" class="pin-in" style="width:160px" value="电视剧,电影,动漫,综艺,短剧" /></label>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="b2" id="run">開始抓取</button>
+      <button class="b2" id="copyCurl" style="background:rgba(255,255,255,.12);color:#fff">複製 curl</button>
+      <button class="b2" id="dl" style="background:rgba(255,255,255,.12);color:#fff" disabled>下載 library.json</button>
+      <button class="b2" id="copyJson" style="background:rgba(255,255,255,.12);color:#fff" disabled>複製 JSON</button>
+    </div>
+    <div id="msg" style="font-size:11.5px;color:rgba(255,255,255,.55);margin-top:10px">未開始</div>
+  </div>
+
+  <div class="sortbar">結果 <b id="n">0</b> 部 · 有線路 <b id="nl">0</b> 部</div>
+  <div class="grid" id="grid"></div>
+  <div class="gbox"><h3>預覽（前 3 筆 JSON）</h3><pre id="pre" class="ta" style="max-height:260px;overflow:auto;white-space:pre-wrap">—</pre></div>
+
+  <style>
+    .pin-in {
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 11.5px;
+      padding: 5px 8px;
+    }
+  </style>
+
+  <script>
+    import { clientPoster } from '../lib/poster';
+
+    const $ = (id: string) => document.getElementById(id) as HTMLElement;
+    const input = $('api') as HTMLInputElement;
+    const keyIn = $('key') as HTMLInputElement;
+    const pagesIn = $('pages') as HTMLInputElement;
+    const kindsIn = $('kinds') as HTMLInputElement;
+    const msg = $('msg');
+    const grid = $('grid');
+    const pre = $('pre');
+    const dl = $('dl') as HTMLButtonElement;
+    const copyJson = $('copyJson') as HTMLButtonElement;
+
+    let result: any[] = [];
+
+    const KIND_MAP: [RegExp, string][] = [
+      [/短剧|竖屏|微短/, 'short'],
+      [/动漫|动画|番/, 'anime'],
+      [/综艺|真人秀|纪录/, 'variety'],
+      [/电影|片$|剧场版/, 'movie'],
+      [/剧|连续|电视/, 'tv'],
+    ];
+    const kindOf = (t = '') => KIND_MAP.find(([re]) => re.test(t))?.[1] ?? 'tv';
+
+    const strip = (h = '') =>
+      String(h).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+
+    const slugify = (name: string, year: number) =>
+      `${String(name).replace(/[^\p{Script=Han}\w]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40)}-${year || 0}`;
+
+    function buildUrl(api: string, page: number) {
+      const u = new URL(api, location.href);
+      u.searchParams.set('ac', 'detail');
+      u.searchParams.set('pg', String(page));
+      if (keyIn.value.trim()) u.searchParams.set('key', keyIn.value.trim());
+      return u.href;
+    }
+
+    function parseLines(from: string, urls: string) {
+      const froms = String(from || '').split('$$$').filter(Boolean);
+      const groups = String(urls || '').split('$$$');
+      return froms
+        .map((rawName, i) => ({
+          name: rawName.replace(/\s+/g, ' ').trim().slice(0, 24) || `線路 ${String.fromCharCode(65 + i)}`,
+          episodes: String(groups[i] ?? '')
+            .split('#')
+            .map((seg, n) => {
+              const idx = seg.indexOf('$');
+              if (idx < 0) return null;
+              const label = seg.slice(0, idx).trim();
+              const url = seg.slice(idx + 1).trim();
+              if (!/\.(m3u8|mp4)(\?|$)/i.test(url)) return null;
+              return { n: n + 1, label: label || String(n + 1), url };
+            })
+            .filter(Boolean),
+        }))
+        .filter((l) => (l.episodes as any[]).length);
+    }
+
+    async function scrape() {
+      const api = input.value.trim();
+      if (!api) {
+        msg.textContent = '先貼接口網址';
+        return;
+      }
+
+      const pages = Math.max(1, Math.min(50, Number(pagesIn.value) || 1));
+      const keep = kindsIn.value
+        .split(/[,，]/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      /** 分類名（國產劇 / 動作片 / 日韓動漫…）→ 我哋嘅 kind */
+      const keepKinds = new Set(keep.map((k) => kindOf(k)).concat(keep as string[]));
+      const keepType = (t: string) =>
+        !keep.length ||
+        keep.some((k) => t.includes(k) || k.includes(t)) ||
+        keepKinds.has(kindOf(t));
+
+      msg.textContent = '抓取中…';
+      const lib = new Map<string, any>();
+
+      for (let pg = 1; pg <= pages; pg++) {
+        let json: any;
+        try {
+          const r = await fetch(buildUrl(api, pg));
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const text = await r.text();
+          try {
+            json = JSON.parse(text);
+          } catch {
+            const m = text.match(/\{[\s\S]*\}/);
+            if (!m) throw new Error('非 JSON');
+            json = JSON.parse(m[0]);
+          }
+        } catch (e) {
+          msg.textContent = `第 ${pg} 頁失敗：${(e as Error).message}（多數係 CORS，撳「複製 curl」用命令列抓）`;
+          break;
+        }
+
+        const list = json?.list ?? [];
+        if (!list.length) break;
+
+        for (const v of list) {
+          if (!v?.vod_name || !v?.vod_play_url) continue;
+          const typeName = String(v.type_name ?? '');
+          if (!keepType(typeName)) continue;
+
+          const lines = parseLines(v.vod_play_from, v.vod_play_url);
+          if (!lines.length) continue;
+
+          const year = Number(String(v.vod_year ?? '').slice(0, 4)) || 0;
+          const slug = slugify(v.vod_name, year);
+          const eps = Math.max(...lines.map((l: any) => l.episodes.length));
+
+          const prev = lib.get(slug);
+          if (prev) {
+            const seen = new Set(prev.lines.map((l: any) => l.name));
+            for (const l of lines) if (!seen.has(l.name)) prev.lines.push(l);
+            prev.episodes = Math.max(prev.episodes, eps);
+            prev.status = String(v.vod_remarks ?? '') || prev.status;
+          } else {
+            lib.set(slug, {
+              slug,
+              kind: kindOf(typeName),
+              name: String(v.vod_name).slice(0, 120),
+              year,
+              rating: Math.min(10, Number(v.vod_score) || 0) || undefined,
+              status: String(v.vod_remarks ?? '').slice(0, 40),
+              episodes: eps,
+              genres: String(v.vod_class ?? '')
+                .split(/[,，/]/)
+                .map((s) => s.trim())
+                .filter(Boolean)
+                .slice(0, 4),
+              region: String(v.vod_area ?? '').slice(0, 20),
+              poster: String(v.vod_pic ?? ''),
+              synopsis: strip(v.vod_content).slice(0, 300),
+              views: 0,
+              lines,
+              source: 'tool',
+              updatedAt: Date.now(),
+              lastSeen: Date.now(),
+            });
+          }
+        }
+
+        msg.textContent = `已抓 ${pg} / ${pages} 頁 · 累計 ${lib.size} 部`;
+        if (pg >= (Number(json?.pagecount) || pg)) break;
+      }
+
+      result = [...lib.values()];
+      render();
+    }
+
+    function render() {
+      const withLines = result.filter((t) => t.lines?.length).length;
+      $('n').textContent = String(result.length);
+      $('nl').textContent = String(withLines);
+      dl.disabled = !result.length;
+      copyJson.disabled = !result.length;
+
+      grid.innerHTML = result
+        .slice(0, 60)
+        .map(
+          (t) => `<a class="card" href="/watch/${t.slug}">
+            <div class="ph"><div class="top"><span class="kind">${t.kind}</span><span class="yr">${t.year || ''}</span></div><div class="tt">${t.name}</div></div>
+            ${t.poster ? `<img src="${clientPoster(t.poster)}" loading="lazy" onerror="this.style.display='none'">` : ''}
+            <div class="ov"><span class="badge">${t.lines.length} 線路</span><span class="t">${t.name}</span>
+            <span class="r"><span>${t.episodes} 集</span></span></div></a>`
+        )
+        .join('');
+
+      pre.textContent = result.length ? JSON.stringify(result.slice(0, 3), null, 2) : '—';
+    }
+
+    $('run').addEventListener('click', scrape);
+    $('go').addEventListener('click', scrape);
+    input.addEventListener('keydown', (e) => {
+      if ((e as KeyboardEvent).key === 'Enter') scrape();
+    });
+
+    $('copyCurl').addEventListener('click', async () => {
+      const url = buildUrl(input.value.trim() || 'https://example.com/api.php/provide/vod/', 1);
+      const cmd = `curl -s "${url}" -H "User-Agent: Mozilla/5.0" -o page1.json`;
+      try {
+        await navigator.clipboard.writeText(cmd);
+        msg.textContent = 'curl 已複製，貼去終端機執行';
+      } catch {
+        msg.textContent = cmd;
+      }
+    });
+
+    dl.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(result)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'library.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    copyJson.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(result));
+        msg.textContent = `已複製 ${result.length} 部（${(JSON.stringify(result).length / 1024).toFixed(0)} KB）`;
+      } catch {
+        msg.textContent = '複製失敗，撳「下載 library.json」';
+      }
+    });
+  </script>
+</Base>

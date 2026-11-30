@@ -1,0 +1,54 @@
+# 靜態資源：永久快取
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/img/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/img/tmdb/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/img/ext*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/*.svg
+  Cache-Control: public, max-age=604800
+
+/*.ico
+  Cache-Control: public, max-age=604800
+
+# m3u8 / 分包：短 TTL（playlist）+ 長 TTL（ts）
+/m3u8*
+  Cache-Control: public, max-age=20
+
+# RSS
+/feed.xml
+  Cache-Control: public, max-age=1800
+  Content-Type: application/rss+xml; charset=utf-8
+
+# 搜尋 / 追劇：一定回源
+/search*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/me*
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Robots-Tag: noindex
+
+# 後台：絕不快取
+/admin*
+  Cache-Control: private, no-store
+  X-Robots-Tag: noindex, nofollow
+
+/api/admin/*
+  Cache-Control: private, no-store
+
+# HTML：邊緣短快取 + 回源驗證
+/*
+  Cache-Control: public, max-age=0, s-maxage=600, stale-while-revalidate=3600
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; manifest-src 'self'

@@ -1,0 +1,28 @@
+name = "juhui"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "dist"
+
+[vars]
+# 逗號分隔；留空 = 不設白名單（仍會擋私有 IP）
+ALLOW_HOSTS = ""
+TMDB_BASE = "https://image.tmdb.org/t/p"
+# Cloudflare Pages 專案網址 / R2 公開網域
+PUBLIC_SITE = "https://juhui.tv"
+PUBLIC_R2_BASE = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "juhui"
+database_id = "REPLACE_WITH_YOUR_D1_ID"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "POSTERS"
+bucket_name = "juhui-posters"
+
+[[analytics_engine_datasets]]
+binding = "ANALYTICS"
+dataset = "juhui_events"
+
+[observability]
+enabled = true

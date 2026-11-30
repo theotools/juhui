@@ -1,0 +1,29 @@
+name: e2e
+
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+
+concurrency: { group: 'e2e-${{ github.ref }}', cancel-in-progress: true }
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
+      - run: npm run test:smoke
+      - run: npm run build
+      - run: npx playwright test
+        env:
+          SAMPLE: '40'
+          MAX_DEAD_PCT: '15'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: report, path: playwright-report, retention-days: 7 }

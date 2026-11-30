@@ -1,0 +1,213 @@
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+
+/**
+ * macCMS 採集：多源抓取 → 以「片名+年份」去重 → 同片多源合併線路
+ *
+ *   npm run sync
+ *   MAX_PAGES=10 npm run sync
+ *   STALE_DAYS=0 npm run sync     # 唔要舊片清理
+ */
+const CFG = await import('./sources.mjs').catch(() => null);
+if (!CFG) {
+  console.error('✗ 找唔到 scripts/sources.mjs');
+  process.exit(1);
+}
+
+const { sources, IMAGE_PROXY, STALE_DAYS } = CFG;
+const MAX_PAGES = Number(process.env.MAX_PAGES ?? CFG.DEFAULT_MAX_PAGES ?? 40);
+const OUT = 'src/data/generated/library.json';
+const CONCURRENCY = Math.max(1, Math.min(8, Number(process.env.CONCURRENCY ?? 3) || 3));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+if (!sources.length) {
+  console.warn('⚠️ scripts/sources.mjs 冇任何源，唔會寫入新資料。');
+  console.warn('   加返一兩個 macCMS 接口再跑 npm run sync。');
+  process.exit(0);
+}
+
+const KIND_MAP = [
+  [/短剧|竖屏|微短/, 'short'],
+  [/动漫|动画|番/, 'anime'],
+  [/综艺|真人秀|记录片?|纪录片/, 'variety'],
+  [/电影|片$|剧场版/, 'movie'],
+  [/剧|连续|電視|电视/, 'tv'],
+];
+const kindOf = (t = '') => KIND_MAP.find(([re]) => re.test(t))?.[1] ?? 'tv';
+
+const strip = (h = '') =>
+  String(h)
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const slugify = (name, year) =>
+  `${String(name)
+    .replace(/[^\p{Script=Han}\w]+/gu, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 40)}-${year || 0}`;
+
+const posterOf = (url) => (IMAGE_PROXY && url ? `${IMAGE_PROXY}${encodeURIComponent(url)}` : url);
+
+/** vod_play_from / vod_play_url → Line[] */
+function parseLines(from, urls, weight) {
+  const froms = String(from ?? '').split('$$$').filter(Boolean);
+  const groups = String(urls ?? '').split('$$$');
+  return froms
+    .map((rawName, i) => {
+      const episodes = String(groups[i] ?? '')
+        .split('#')
+        .map((seg, n) => {
+          const idx = seg.indexOf('$');
+          if (idx < 0) return null;
+          const label = seg.slice(0, idx).trim();
+          const url = seg.slice(idx + 1).trim();
+          if (!url || !/\.(m3u8|mp4)(\?|$)/i.test(url)) return null;
+          return { n: n + 1, label: label || String(n + 1), url };
+        })
+        .filter(Boolean);
+      return {
+        name: rawName.replace(/\s+/g, ' ').trim().slice(0, 24) || `線路 ${String.fromCharCode(65 + i)}`,
+        weight,
+        episodes,
+      };
+    })
+    .filter((l) => l.episodes.length);
+}
+
+async function fetchPage(src, page) {
+  const u = new URL(src.api);
+  u.searchParams.set('ac', 'detail');
+  u.searchParams.set('pg', String(page));
+  if (src.key) u.searchParams.set('key', src.key);
+
+  const r = await fetch(u, {
+    headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const text = await r.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    // 有些站會包 JSONP 或前面有 BOM
+    const m = text.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('not json');
+    return JSON.parse(m[0]);
+  }
+}
+
+const now = Date.now();
+const lib = new Map();
+const deadSources = [];
+
+for (const src of sources) {
+  let ok = 0;
+  // 多頁並行抓（CONCURRENCY 控制同時開幾個 request），但逐頁順序併入 lib 保持穩定
+  const pages = Array.from({ length: MAX_PAGES }, (_, i) => i + 1);
+  const fetched = new Map();
+
+  for (let i = 0; i < pages.length; i += CONCURRENCY) {
+    const slice = pages.slice(i, i + CONCURRENCY);
+    const results = await Promise.allSettled(slice.map((pg) => fetchPage(src, pg)));
+    let stop = false;
+
+    results.forEach((r, k) => {
+      const pg = slice[k];
+      if (r.status === 'rejected') {
+        if (pg === 1) deadSources.push(`${src.id}: ${r.reason?.message ?? r.reason}`);
+        stop = true;
+        return;
+      }
+      if (!r.value?.list?.length) {
+        stop = true;
+        return;
+      }
+      fetched.set(pg, r.value);
+    });
+
+    if (stop) break;
+    await sleep(120);
+  }
+
+  for (const pg of [...fetched.keys()].sort((a, b) => a - b)) {
+    const json = fetched.get(pg);
+
+    for (const v of json?.list ?? []) {
+      if (!v?.vod_name || !v?.vod_play_url) continue;
+      const kind = kindOf(v.type_name);
+      const lines = parseLines(v.vod_play_from, v.vod_play_url, src.weight ?? 5);
+      if (!lines.length) continue;
+
+      const year = Number(String(v.vod_year ?? '').slice(0, 4)) || 0;
+      const key = slugify(v.vod_name, year);
+      const eps = Math.max(...lines.map((l) => l.episodes.length));
+
+      const prev = lib.get(key);
+      if (prev) {
+        // 同片多源：只補未出現過嘅線路名，避免重複
+        const seen = new Set(prev.lines.map((l) => l.name));
+        for (const l of lines) {
+          if (seen.has(l.name)) l.name = `${l.name} (${src.id})`;
+          prev.lines.push(l);
+        }
+        prev.episodes = Math.max(prev.episodes, eps);
+        prev.status = String(v.vod_remarks ?? '').slice(0, 40) || prev.status;
+        prev.lastSeen = now;
+        if (!prev.poster && v.vod_pic) prev.poster = posterOf(v.vod_pic);
+      } else {
+        lib.set(key, {
+          slug: key,
+          kind,
+          name: String(v.vod_name).slice(0, 120),
+          year,
+          rating: Math.min(10, Number(v.vod_score) || 0) || undefined,
+          status: String(v.vod_remarks ?? '').slice(0, 40),
+          episodes: eps,
+          genres: String(v.vod_class ?? '')
+            .split(/[,，/]/)
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .slice(0, 4),
+          region: String(v.vod_area ?? '').slice(0, 20),
+          poster: posterOf(String(v.vod_pic ?? '')),
+          synopsis: strip(v.vod_content).slice(0, 300),
+          views: 0,
+          lines,
+          source: src.id,
+          updatedAt: now,
+          lastSeen: now,
+        });
+        ok++;
+      }
+    }
+  }
+  console.log(`[${src.id}] +${ok} 條 · 累計 ${lib.size}`);
+}
+
+// 併入舊資料（保留 lastSeen，令 STALE_DAYS 有意義）
+let old = [];
+try {
+  old = JSON.parse(await readFile(OUT, 'utf8'));
+} catch {}
+
+for (const t of old) {
+  const hit = lib.get(t.slug);
+  if (hit) {
+    hit.lastSeen = now;
+    if (!hit.lines?.length && t.lines?.length) hit.lines = t.lines;
+  } else {
+    lib.set(t.slug, t);
+  }
+}
+
+const cutoff = STALE_DAYS > 0 ? now - STALE_DAYS * 86400_000 : 0;
+const rows = [...lib.values()].filter((t) => !cutoff || !t.lastSeen || t.lastSeen >= cutoff);
+
+await mkdir('src/data/generated', { recursive: true });
+await writeFile(OUT, JSON.stringify(rows, null, 0));
+
+const withLines = rows.filter((t) => t.lines?.length).length;
+console.log(`\n✓ 寫入 ${rows.length} 部（${withLines} 部有播放線路）→ ${OUT}`);
+if (deadSources.length) console.log(`⚠️ 失敗源：${deadSources.join(' / ')}`);

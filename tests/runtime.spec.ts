@@ -1,0 +1,132 @@
+import { test, expect } from '@playwright/test';
+
+test('首頁渲染無 console error', async ({ page }) => {
+  const errs: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errs.push(m.text());
+  });
+  page.on('pageerror', (e) => errs.push(e.message));
+
+  await page.goto('/');
+  await expect(page.locator('h1').first()).toBeVisible();
+  await expect(page.locator('.rail').first()).toBeVisible();
+  expect(errs.filter((e) => !/favicon|img\/|Failed to load resource/i.test(e))).toEqual([]);
+});
+
+test('分類頁有海報格', async ({ page }) => {
+  await page.goto('/tv');
+  await expect(page.locator('h1').first()).toContainText('剧集');
+  expect(await page.locator('.grid > .card').count()).toBeGreaterThan(0);
+});
+
+test('分類頁篩選 / 排序即時生效', async ({ page }) => {
+  await page.goto('/tv');
+  const cards = page.locator('.grid > .card');
+  const total = await cards.count();
+
+  // 揀「悬疑」→ 只剩含懸疑題材嘅卡
+  await page.locator('[data-facet="type"]', { hasText: '悬疑' }).click();
+  const shown = page.locator('.grid > .card:visible');
+  expect(await shown.count()).toBeGreaterThan(0);
+  expect(await shown.count()).toBeLessThanOrEqual(total);
+  for (const g of await shown.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.genres))) {
+    expect(g).toContain('悬疑');
+  }
+
+  // 揀「全部」→ 還原
+  await page.locator('[data-facet="type"]', { hasText: '全部' }).click();
+  expect(await page.locator('.grid > .card:visible').count()).toBe(total);
+
+  // 排序：評分最高 → 第一張要係最高分
+  await page.locator('[data-sort="评分最高"]').click();
+  const ratings = await page
+    .locator('.grid > .card:visible')
+    .evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.rating) || 0));
+  expect(ratings).toEqual([...ratings].sort((a, b) => b - a));
+});
+
+test('播放頁有播放器同選集', async ({ page }) => {
+  await page.goto('/watch/nimen');
+  await expect(page.locator('.stage video')).toBeAttached();
+  expect(await page.locator('.eps a').count()).toBeGreaterThan(0);
+  await expect(page.locator('.lines button').first()).toBeVisible();
+});
+
+test('追劇清單可寫入 / 移除', async ({ page }) => {
+  await page.goto('/tv');
+  await page.locator('.watchbtn').first().click();
+  await page.goto('/me');
+  await expect(page.locator('.rrow')).toHaveCount(1);
+  const raw = await page.evaluate(() => localStorage.getItem('juhui_fav'));
+  expect(raw).toContain('slug');
+
+  await page.locator('.rrow .rm').first().click();
+  await expect(page.locator('.rrow')).toHaveCount(0);
+});
+
+test('搜尋有結果', async ({ page }) => {
+  await page.goto('/search?q=泥面人');
+  await expect(page.locator('.grid .card').first()).toBeVisible({ timeout: 10_000 });
+});
+
+test('首頁地區分頁會過濾海報軌', async ({ page }) => {
+  await page.goto('/');
+  const cards = page.locator('[data-hero-rail] .rail .cell');
+  const total = await cards.count();
+  expect(total).toBeGreaterThan(0);
+
+  const second = page.locator('#railTabs button').nth(1);
+  const region = (await second.textContent())?.trim() ?? '';
+  await second.click();
+
+  const visible = page.locator('[data-hero-rail] .rail .cell:visible');
+  expect(await visible.count()).toBeGreaterThan(0);
+  expect(await visible.count()).toBeLessThanOrEqual(total);
+
+  for (const r of await visible.evaluateAll((els) =>
+    els.map((e) => (e.querySelector('.card') as HTMLElement | null)?.dataset.region ?? '')
+  )) {
+    expect(r).toContain(region);
+  }
+});
+
+test('主題切換會寫入 localStorage', async ({ page }) => {
+  await page.goto('/');
+  const before = await page.evaluate(() => document.documentElement.dataset.theme);
+  await page.locator('#themeBtn').click();
+  const after = await page.evaluate(() => document.documentElement.dataset.theme);
+  const stored = await page.evaluate(() => localStorage.getItem('juhui_theme'));
+  expect(after).not.toBe(before);
+  expect(stored).toBe(after);
+});
+
+test('簡繁切換會轉換介面同片名', async ({ page }) => {
+  await page.goto('/tv');
+  // 預設簡體
+  await expect(page.locator('.cathead h1')).toContainText('剧集频道');
+
+  await page.locator('#langBtn').click();
+  await page.waitForFunction(() => document.documentElement.dataset.lang === 'tw');
+  await expect(page.locator('.cathead h1')).toContainText('劇集頻道');
+  expect(await page.getAttribute('html', 'lang')).toBe('zh-Hant');
+  // 導航文案已轉繁體
+  await expect(page.locator('.hdr .nav a').first()).toHaveText('首頁');
+
+  // 換頁後仍然保持繁體
+  await page.goto('/watch/nimen');
+  await page.waitForFunction(() => document.documentElement.dataset.lang === 'tw');
+  await expect(page.locator('.ephd h2')).toHaveText('選集');
+
+  // 切返簡體會還原
+  await page.locator('#langBtn').click();
+  await page.waitForFunction(() => document.documentElement.dataset.lang !== 'tw');
+  expect(await page.evaluate(() => localStorage.getItem('juhui_lang'))).not.toBe('tw');
+});
+
+test('RSS 有合法 XML', async ({ request }) => {
+  const r = await request.get('/feed.xml');
+  expect(r.ok()).toBeTruthy();
+  const xml = await r.text();
+  expect(xml.startsWith('<?xml')).toBeTruthy();
+  expect(xml).toContain('<channel>');
+});

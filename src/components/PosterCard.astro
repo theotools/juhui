@@ -1,0 +1,41 @@
+---
+import { posterUrl, KINDS } from '../data/catalog';
+import type { Title } from '../data/catalog';
+import WatchButton from './WatchButton.astro';
+
+const { item, lazy = true } = Astro.props as { item: Title; lazy?: boolean };
+const kindLabel = KINDS[item.kind]?.label ?? '剧集';
+---
+<a
+  class="card"
+  href={`/watch/${item.slug}`}
+  data-genres={item.genres.join(',')}
+  data-region={item.region ?? ''}
+  data-year={item.year ?? 0}
+  data-rating={item.rating ?? 0}
+  data-views={item.views ?? 0}
+>
+  <div class="ph">
+    <div class="top">
+      <span class="kind">{kindLabel}</span>
+      <span class="yr">{item.year || ''}</span>
+    </div>
+    <div class="tt" data-tw={item.nameTw || undefined}>{item.name}</div>
+    <div style="height:8px"></div>
+  </div>
+  <img
+    src={posterUrl(item.poster)}
+    alt={item.name}
+    loading={lazy ? 'lazy' : 'eager'}
+    onerror="this.style.display='none'"
+  />
+  <div class="ov">
+    <span class="badge">{item.status}</span>
+    <span class="t" data-tw={item.nameTw || undefined}>{item.name}</span>
+    <span class="r">
+      <span>{item.year || ''}</span>
+      {item.rating ? <b>★ {item.rating.toFixed(1)}</b> : null}
+    </span>
+  </div>
+  <WatchButton item={item} variant="card" />
+</a>

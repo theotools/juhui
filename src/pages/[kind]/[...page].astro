@@ -1,0 +1,109 @@
+---
+import Base from '../../layouts/Base.astro';
+import PosterCard from '../../components/PosterCard.astro';
+import Pager from '../../components/Pager.astro';
+import { KINDS, KIND_KEYS, byKind } from '../../data/library';
+import { ld, itemList } from '../../lib/jsonld';
+
+const PAGE_SIZE = 24;
+const site = Astro.site?.origin ?? 'https://juhui.tv';
+
+export function getStaticPaths() {
+  const PAGE_SIZE = 24;
+  return KIND_KEYS.flatMap((kind) => {
+    const total = byKind(kind).length;
+    const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    return Array.from({ length: pages }, (_, i) => ({
+      params: { kind, page: i === 0 ? undefined : String(i + 1) },
+      props: { page: i + 1 },
+    }));
+  });
+}
+
+const kind = Astro.params.kind as (typeof KIND_KEYS)[number];
+const page = Number((Astro.props as { page: number }).page || 1);
+const meta = KINDS[kind];
+const all = byKind(kind);
+const totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+const slice = all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+const base = `/${kind}`;
+const href = (p: number) => (p === 1 ? base : `${base}/${p}`);
+
+const YRS = ['全部', '2026', '2025', '2024', '2023', '2022 及更早'];
+const SORTS = ['最新更新', '评分最高', '最多播放'];
+const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热血', '真人秀'];
+---
+<Base
+  title={`${meta.label}${page > 1 ? ` 第${page}页` : ''} — 剧汇 JUHUI`}
+  desc={`${meta.label}频道第 ${page} 页，共 ${all.length} 部作品，每日同步更新。`}
+>
+  <Fragment slot="head">
+    <link rel="canonical" href={new URL(href(page), site).href} />
+    {page > 1 && <link rel="prev" href={new URL(href(page - 1), site).href} />}
+    {page < totalPages && <link rel="next" href={new URL(href(page + 1), site).href} />}
+    <script
+      type="application/ld+json"
+      set:html={ld(itemList(site, slice))}
+    />
+  </Fragment>
+
+  <div class="cathead">
+    <h1>{meta.label}频道{page > 1 && ` · 第 ${page} 页`}</h1>
+    <p>共 {all.length} 部作品 · 第 {page} / {totalPages} 页 · 支援简繁双语检索</p>
+  </div>
+
+  <div class="filters" data-filters>
+    {([['type', '类型', GENRES], ['region', '地区', meta.regions], ['year', '年份', YRS]] as [string, string, string[]][]).map(
+      ([facet, lab, opts]) => (
+        <div class="frow" data-filter-row>
+          <span class="lab">{lab}</span>
+          {opts.map((o, i) => (
+            <button class={i ? '' : 'on'} data-facet={facet} data-value={o}>{o}</button>
+          ))}
+        </div>
+      )
+    )}
+  </div>
+
+  <div class="sortbar">
+    已筛选 <b id="cnt">{slice.length}</b> 部
+    <span style="margin-left:auto;display:flex;gap:5px" id="sorts">
+      {SORTS.map((s, i) => <button class={i ? '' : 'on'} data-sort={s}>{s}</button>)}
+    </span>
+  </div>
+
+  <div class="grid">
+    {slice.map((item) => <PosterCard item={item} />)}
+  </div>
+
+  <div class="empty" id="empty" style="display:none">呢一類暫時未有作品。</div>
+
+  <Pager page={page} totalPages={totalPages} href={href} />
+
+  <div class="gbox">
+    <h3>热门题材探索</h3>
+    <div class="glist">
+      {['古装权谋', '悬疑犯罪', '科幻冒险', '都市甜宠', '日本新番'].map((g) => (
+        <a href={`/search?q=${encodeURIComponent(g)}`}>{g}</a>
+      ))}
+    </div>
+  </div>
+
+  <script>
+    import { bindFilters } from '../../lib/filters';
+
+    bindFilters({ count: '#cnt', empty: '#empty' });
+
+    // 排序 chip：同組只留一個 .on，再派 sort 事件
+    document.getElementById('sorts')?.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-sort]');
+      if (!b) return;
+      document.querySelectorAll('#sorts [data-sort]').forEach((x) => x.classList.remove('on'));
+      b.classList.add('on');
+      document
+        .querySelector('[data-filters]')
+        ?.dispatchEvent(new CustomEvent('sort', { detail: b.dataset.sort ?? '' }));
+    });
+  </script>
+</Base>

@@ -1,0 +1,186 @@
+---
+import Base from '../layouts/Base.astro';
+import Rail from '../components/Rail.astro';
+import { byKind, top10, posterUrl, newest } from '../data/library';
+import { topics } from '../data/topics';
+
+const tv = byKind('tv');
+const heroes = [tv[3] ?? tv[0], byKind('movie')[0], tv[1] ?? tv[0]].filter(Boolean);
+const featured = newest(24).filter((t) => t.kind === 'tv' || t.kind === 'movie' || t.kind === 'anime');
+const genreChips = ['古装权谋', '悬疑犯罪', '科幻冒险', '都市甜宠', '热血战神', '高分院线', '日本新番', '下饭综艺'];
+/** 地區分頁：由實際片庫動態生成，保證唔會出現「撳完空白」嘅分頁 */
+const tabRegions = ['全部', ...new Set(featured.map((t) => t.region).filter(Boolean))].slice(0, 6);
+const tabs = tabRegions;
+---
+<Base title="剧汇 JUHUI — 热播剧集、电影、短剧与动漫高清线上看">
+  <section class="hero" id="hero">
+    {heroes.map((h, i) => (
+      <div class={`slide${i === 0 ? ' on' : ''}`}>
+        <img src={posterUrl(h.poster, 'w780')} alt={h.name} loading={i === 0 ? 'eager' : 'lazy'} />
+        <div class="inner">
+          <div class="meta">
+            {h.rating ? <span class="star">★ {h.rating.toFixed(1)}</span> : null}
+            <span>{h.year}</span>
+            <span>·</span>
+            <span>{h.genres.join(' · ')}</span>
+            <span class="pill">{h.status}</span>
+          </div>
+          <h1 data-tw={h.nameTw || undefined}>{h.name}</h1>
+          <p>{h.synopsis}</p>
+          <div class="acts">
+            <a class="btn-play" href={`/watch/${h.slug}?ep=1`}>
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5v14l11-7z"></path></svg>
+              立即播放
+            </a>
+            <a class="btn-ghost" href={`/watch/${h.slug}`}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 16v-4M12 8h.01"></path>
+              </svg>
+              详情
+            </a>
+          </div>
+        </div>
+      </div>
+    ))}
+    <div class="dots">
+      {heroes.map((_, i) => <button class={i === 0 ? 'on' : ''} data-i={i} aria-label={`第 ${i + 1} 張`}></button>)}
+    </div>
+  </section>
+
+  <div class="hub">
+    <div class="in">
+      <span class="live"></span>
+      <b>官方永久總台</b>
+      <span class="url">juhui.tv</span>
+      <span style="color:rgba(255,255,255,.45)">多站測速與備用導航 · 收藏防走失</span>
+    </div>
+  </div>
+
+  <section class="sec" data-hero-rail>
+    <div class="shd">
+      <h2><em>热门剧集</em></h2>
+      <div class="tabs" id="railTabs">
+        {tabs.map((x, i) => <button class={i === 0 ? 'on' : ''} data-region={x}>{x}</button>)}
+      </div>
+      <a class="more" href="/tv">查看全部 ›</a>
+    </div>
+    <Rail items={featured} />
+  </section>
+
+  <section class="sec">
+    <div class="shd">
+      <h2><em>全站 Top 10 热播榜</em></h2>
+      <a class="more" href="/rank">完整榜单 ›</a>
+    </div>
+    <Rail items={top10()} ranked />
+  </section>
+
+  <section class="sec">
+    <div class="shd">
+      <h2><em>沉浸短剧</em></h2>
+      <a class="more" href="/short">查看全部 ›</a>
+    </div>
+    <Rail items={byKind('short')} />
+  </section>
+
+  <section class="sec">
+    <div class="shd">
+      <h2><em>精选电影</em></h2>
+      <a class="more" href="/movie">查看全部 ›</a>
+    </div>
+    <Rail items={byKind('movie')} />
+  </section>
+
+  <section class="sec">
+    <div class="shd">
+      <h2><em>热血动漫</em></h2>
+      <a class="more" href="/anime">查看全部 ›</a>
+    </div>
+    <Rail items={byKind('anime')} />
+  </section>
+
+  <section class="sec">
+    <div class="shd">
+      <h2><em>下饭综艺</em></h2>
+      <a class="more" href="/variety">查看全部 ›</a>
+    </div>
+    <Rail items={byKind('variety')} />
+  </section>
+
+  <section class="sec">
+    <div class="shd">
+      <h2><em>精选主题片单</em></h2>
+      <a class="more" href="/topic">全部专题 ›</a>
+    </div>
+    <div class="tgrid2">
+      {topics.map((t) => (
+        <a class="topic" href={`/topic/${t.slug}`}>
+          <span class="tag">{t.tag}</span>
+          <h3>{t.title}</h3>
+          <p>{t.desc}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <div class="gbox">
+    <h3>热门题材探索</h3>
+    <div class="glist">
+      {genreChips.map((g) => <a href={`/search?q=${encodeURIComponent(g)}`}>{g}</a>)}
+    </div>
+  </div>
+
+  <script>
+    const slides = [...document.querySelectorAll<HTMLElement>('.hero .slide')];
+    const dots = [...document.querySelectorAll<HTMLElement>('.dots button')];
+    let cur = 0;
+    let timer: ReturnType<typeof setInterval> | undefined;
+
+    const go = (i: number) => {
+      if (!slides.length) return;
+      cur = i;
+      slides.forEach((s, k) => s.classList.toggle('on', k === i));
+      dots.forEach((d, k) => d.classList.toggle('on', k === i));
+      clearInterval(timer);
+      timer = setInterval(() => go((cur + 1) % slides.length), 6000);
+    };
+
+    dots.forEach((d) => d.addEventListener('click', () => go(Number(d.dataset.i))));
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) go(0);
+
+    // 地區分頁：即場過濾海報軌（全部 / 华语 / 韩国 / 欧美 / 日本）
+    const tabBox = document.getElementById('railTabs');
+    tabBox?.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('button');
+      if (!b) return;
+      tabBox.querySelectorAll('button').forEach((x) => x.classList.remove('on'));
+      b.classList.add('on');
+
+      const region = b.dataset.region ?? '全部';
+      let shown = 0;
+      document.querySelectorAll<HTMLElement>('[data-hero-rail] .rail .cell').forEach((cell) => {
+        const card = cell.querySelector<HTMLElement>(':scope > .card');
+        const ok = region === '全部' || (card?.dataset.region ?? '').includes(region);
+        cell.style.display = ok ? '' : 'none';
+        if (ok) shown += 1;
+      });
+
+      const rail = document.querySelector<HTMLElement>('[data-hero-rail] .rail');
+      if (rail) rail.scrollLeft = 0;
+      let hint = document.getElementById('railHint');
+      if (!shown) {
+        if (!hint) {
+          hint = document.createElement('div');
+          hint.id = 'railHint';
+          hint.className = 'empty';
+          rail?.insertAdjacentElement('afterend', hint);
+        }
+        hint.textContent = `「${region}」暫時未有作品，去分類頁睇全部 ›`;
+        hint.style.display = '';
+      } else if (hint) {
+        hint.style.display = 'none';
+      }
+    });
+  </script>
+</Base>

@@ -1,0 +1,226 @@
+---
+import type { Line } from '../data/catalog';
+
+const { poster, lines, ep, slug } = Astro.props as {
+  poster: string;
+  lines: Line[];
+  ep: number;
+  slug: string;
+};
+
+const valid = lines.filter((l) => l.episodes.length);
+const payload = JSON.stringify(
+  valid.map((l) => ({
+    name: l.name,
+    url: l.episodes.find((e) => e.n === ep)?.url ?? l.episodes[0]?.url ?? '',
+  }))
+);
+---
+<div class="stage" data-slug={slug} data-ep={ep}>
+  <video id="v" poster={poster} playsinline controls preload="metadata"></video>
+  <div class="top">
+    <span>正片 · 第 {ep} 集</span>
+    <span id="st">待機</span>
+  </div>
+  <div class="msg" id="msg">選擇線路開始播放</div>
+</div>
+
+<div class="lines">
+  <div class="lb">播放線路</div>
+  <div class="row" id="lineRow">
+    {valid.map((l, i) => (
+      <button data-i={i} title={l.name}>
+        <span class="d"></span>{l.name}
+      </button>
+    ))}
+    <button id="routeBtn" title="切換直連 / 代理" style="margin-left:auto">
+      <span class="d"></span><span id="routeTxt">代理</span>
+    </button>
+  </div>
+</div>
+
+<script type="application/json" id="lineData" set:html={payload} />
+
+<script>
+  import Hls from 'hls.js';
+  import { setProgress } from '../lib/watchlist';
+  import { track } from '../lib/track';
+
+  type LineInfo = { name: string; url: string };
+
+  const stage = document.querySelector<HTMLElement>('.stage');
+  const video = document.getElementById('v') as HTMLVideoElement | null;
+
+  if (stage && video) {
+    const slug = stage.dataset.slug || '';
+    const ep = Number(stage.dataset.ep || 1);
+    const lines = JSON.parse(document.getElementById('lineData')?.textContent || '[]') as LineInfo[];
+    const msg = document.getElementById('msg');
+    const st = document.getElementById('st');
+    const btns = [...document.querySelectorAll<HTMLButtonElement>('#lineRow button[data-i]')];
+    const routeBtn = document.getElementById('routeBtn');
+    const routeTxt = document.getElementById('routeTxt');
+
+    const health: Record<string, number> = (() => {
+      try {
+        return JSON.parse(localStorage.getItem('line_health') || '{}');
+      } catch {
+        return {};
+      }
+    })();
+    const saveHealth = () => {
+      try {
+        localStorage.setItem('line_health', JSON.stringify(health));
+      } catch {}
+    };
+
+    /** 代理（Pages Function）/ 直連，兩者都試：本機 dev 冇 Function 就會 fallback 直連 */
+    let useProxy = (() => {
+      try {
+        return localStorage.getItem('juhui_route') !== 'direct';
+      } catch {
+        return true;
+      }
+    })();
+
+    const proxied = (u: string) => (/^https?:/i.test(u) ? `/m3u8?u=${encodeURIComponent(u)}` : u);
+    const candidates = (u: string) => (useProxy ? [proxied(u), u] : [u, proxied(u)]);
+
+    let hls: Hls | null = null;
+    let idx = 0;
+    let cand = 0;
+    let triedLines = new Set<number>();
+
+    const setStatus = (text: string, ok = false) => {
+      if (!st) return;
+      st.textContent = text;
+      st.className = ok ? 'ok' : '';
+    };
+
+    const showMsg = (text: string) => {
+      if (!msg) return;
+      msg.textContent = text;
+      msg.style.display = '';
+    };
+
+    const hideMsg = () => {
+      if (msg) msg.style.display = 'none';
+    };
+
+    function mount(i: number, url: string, resume: number) {
+      hls?.destroy();
+      hls = null;
+      setStatus('連線中…');
+
+      if (Hls.isSupported()) {
+        hls = new Hls({ maxBufferLength: 30, maxMaxBufferLength: 60, lowLatencyMode: false });
+        hls.loadSource(url);
+        hls.attachMedia(video!);
+
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          setStatus('線路正常', true);
+          hideMsg();
+          health[lines[i].url] = (health[lines[i].url] ?? 0) + 1;
+          saveHealth();
+          track('play', { slug, line: lines[i].name, ep });
+          fetch('/api/play', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ slug, ep }),
+            keepalive: true,
+          }).catch(() => {});
+          video!.play().catch(() => {});
+          if (resume) video!.currentTime = resume;
+        });
+
+        hls.on(Hls.Events.ERROR, (_e, data) => {
+          if (!data.fatal) return;
+          hls?.destroy();
+          hls = null;
+
+          // 1. 先試同一條線路嘅另一個來源（代理 vs 直連）
+          const list = candidates(lines[i].url);
+          if (cand + 1 < list.length) {
+            cand += 1;
+            mount(i, list[cand], video!.currentTime);
+            return;
+          }
+
+          // 2. 呢條線路死，記低再跳去下一條
+          health[lines[i].url] = -Math.abs(health[lines[i].url] ?? 1) - 1;
+          saveHealth();
+          track('line_fail', { slug, line: lines[i].name });
+          triedLines.add(i);
+          setStatus('線路失敗，切換備用');
+
+          const next = btns.findIndex((_, k) => !triedLines.has(k));
+          if (next > -1) {
+            track('line_switch', { slug, line: lines[i].name });
+            play(next, true);
+          } else {
+            setStatus('全部線路失敗');
+            showMsg('全部線路失敗，請稍後再試');
+          }
+        });
+      } else if (video!.canPlayType('application/vnd.apple.mpegurl')) {
+        video!.src = url;
+        video!.play().catch(() => {});
+        setStatus('原生 HLS', true);
+      } else {
+        setStatus('瀏覽器不支援 HLS');
+        showMsg('瀏覽器不支援 HLS 播放');
+      }
+    }
+
+    function play(i: number, keepTime = true) {
+      const line = lines[i];
+      if (!line?.url) return;
+
+      idx = i;
+      cand = 0;
+      btns.forEach((b, k) => b.classList.toggle('on', k === i));
+
+      const resume = keepTime ? video!.currentTime : 0;
+      const list = candidates(line.url);
+      mount(i, list[0], resume);
+    }
+
+    // 按健康度排序，健康嘅排前
+    const sorted = btns
+      .map((b) => ({ b, i: Number(b.dataset.i), s: health[lines[Number(b.dataset.i)]?.url] ?? 0 }))
+      .sort((a, b) => b.s - a.s);
+
+    sorted.forEach(({ b, i }) => {
+      b.addEventListener('click', () => {
+        triedLines = new Set();
+        play(i);
+      });
+    });
+
+    routeBtn?.addEventListener('click', () => {
+      useProxy = !useProxy;
+      try {
+        localStorage.setItem('juhui_route', useProxy ? 'proxy' : 'direct');
+      } catch {}
+      if (routeTxt) routeTxt.textContent = useProxy ? '代理' : '直連';
+      setStatus(useProxy ? '已切換代理' : '已切換直連');
+      if (idx >= 0) play(idx);
+    });
+    if (routeTxt) routeTxt.textContent = useProxy ? '代理' : '直連';
+
+    // 記住觀看進度（每 10 秒一次）
+    let lastSaved = 0;
+    video.addEventListener('timeupdate', () => {
+      if (video.currentTime - lastSaved < 10) return;
+      lastSaved = video.currentTime;
+      setProgress(slug, ep);
+    });
+
+    if (btns.length) {
+      const first = sorted[0] ? Number(sorted[0].b.dataset.i) : 0;
+      play(first, false);
+    }
+
+    document.addEventListener('astro:before-swap', () => hls?.destroy());
+  }
+</script>

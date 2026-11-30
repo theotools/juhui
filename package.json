@@ -1,0 +1,60 @@
+{
+  "name": "juhui",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "sync": "node scripts/sync.mjs",
+    "probe": "node scripts/probe.mjs",
+    "pull": "node scripts/pull-d1.mjs",
+    "mirror": "node scripts/mirror-images.mjs",
+    "images": "node scripts/upload-images.mjs",
+    "index:search": "node scripts/index-search.mjs",
+    "hub": "node scripts/notify-hub.mjs",
+    "test:e2e": "playwright test",
+    "db:create": "wrangler d1 create juhui",
+    "db:migrate:new": "wrangler d1 migrations create juhui",
+    "db:migrate:local": "wrangler d1 migrations apply juhui --local",
+    "db:migrate:remote": "wrangler d1 migrations apply juhui --remote",
+    "db:list": "wrangler d1 migrations list juhui --remote",
+    "db:backup": "wrangler d1 export juhui --remote --output=backup.sql",
+    "db:shell": "wrangler d1 execute juhui --remote --command",
+    "build:full": "npm run sync && npm run probe && npm run images && npm run pull && npm run index:search && npm run build",
+    "test:sync": "node scripts/_sync-smoke.mjs",
+    "test:smoke": "node scripts/_sync-smoke.mjs && node scripts/_build-smoke.mjs",
+    "mock:api": "node scripts/_mock-api.mjs 8099"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.2.1",
+    "astro": "^5.2.0",
+    "hls.js": "^1.5.17",
+    "jose": "^5.9.6",
+    "meilisearch": "^0.46.0",
+    "opencc-js": "^1.4.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "@playwright/test": "^1.49.1",
+    "fast-glob": "^3.3.2",
+    "p-limit": "^6.1.0",
+    "typescript": "^5.9.3",
+    "wrangler": "^3.95.0"
+  },
+  "allowScripts": {
+    "esbuild@0.27.7": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.17.19": true,
+    "sharp@0.34.5": true,
+    "sharp@0.33.5": true,
+    "workerd@1.20250718.0": true
+  }
+}

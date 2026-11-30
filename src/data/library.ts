@@ -1,0 +1,113 @@
+import { KINDS, KIND_KEYS, posterUrl, seedCatalog } from './catalog';
+import type { Kind, Line, Title } from './catalog';
+import overrides from './overrides.json';
+
+export * from './catalog';
+
+/**
+ * 三層合併（後者覆蓋前者）
+ *  1. src/data/catalog.ts  手寫種子
+ *  2. src/data/generated/library.json  採集結果（npm run sync）
+ *  3. src/data/generated/db.json  D1 人工／批量入庫（npm run pull）
+ *
+ * 用 import.meta.glob 而唔用頂層 await，檔案唔存在都唔會爆。
+ */
+const generated = import.meta.glob<unknown>('./generated/*.json', { eager: true, import: 'default' }) as Record<
+  string,
+  Title[] | undefined
+>;
+
+const pick = (name: string): Title[] => {
+  const hit = Object.entries(generated).find(([k]) => k.endsWith(`/${name}.json`));
+  return (hit?.[1] as Title[] | undefined) ?? [];
+};
+
+const scraped = pick('library');
+const fromDb = pick('db');
+
+type Override = { hidden?: boolean; pinned?: number; name?: string; status?: string };
+const ov = overrides as Record<string, Override>;
+
+function normalize(t: Title): Title {
+  const o = ov[t.slug];
+  const base: Title = {
+    ...t,
+    genres: Array.isArray(t.genres) ? t.genres : String(t.genres ?? '').split(',').filter(Boolean),
+    region: t.region ?? '',
+    status: t.status ?? '',
+    episodes: t.episodes ?? 1,
+  };
+  return o ? { ...base, name: o.name ?? base.name, status: o.status ?? base.status } : base;
+}
+
+const merged = new Map<string, Title>();
+for (const t of seedCatalog) if (t?.slug) merged.set(t.slug, t);
+for (const t of scraped) if (t?.slug) merged.set(t.slug, { ...merged.get(t.slug), ...t });
+for (const t of fromDb) if (t?.slug) merged.set(t.slug, { ...merged.get(t.slug), ...t });
+
+export const catalog: Title[] = [...merged.values()]
+  .map(normalize)
+  .filter((t) => !t.hidden && !ov[t.slug]?.hidden)
+  .sort((a, b) => (ov[b.slug]?.pinned ?? 0) - (ov[a.slug]?.pinned ?? 0));
+
+export const bySlug = (s: string) => catalog.find((t) => t.slug === s);
+export const byKind = (k: Kind | string) => catalog.filter((t) => t.kind === k);
+
+export const newest = (limit = 24) =>
+  [...catalog].sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0) || b.year - a.year).slice(0, limit);
+
+export const top10 = () => [
+  ...byKind('tv').slice(0, 3),
+  ...byKind('short').slice(0, 2),
+  ...byKind('movie').slice(0, 2),
+  ...byKind('anime').slice(0, 2),
+  ...byKind('variety').slice(0, 1),
+];
+
+export const related = (t: Title, limit = 6) =>
+  catalog
+    .filter((x) => x.slug !== t.slug && (x.kind === t.kind || x.genres?.[0] === t.genres?.[0]))
+    .slice(0, limit);
+
+/** 同一部片嘅所有可用線路（採集結果有 lines，手寫種子冇就俾示範流） */
+const DEMO_STREAMS = [
+  { name: '示範線路 1', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' },
+  { name: '示範線路 2', url: 'https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8' },
+];
+
+export const linesOf = (t: Title): Line[] => {
+  if (t.lines?.length) return t.lines.filter((l) => l.episodes?.length);
+  return DEMO_STREAMS.map(({ name, url }) => ({
+    name,
+    episodes: [{ n: 1, label: '1', url }],
+  }));
+};
+
+/** 有真實線路？（示範流唔算） */
+export const hasRealLines = (t: Title) =>
+  !!t.lines?.length && t.lines.some((l) => l.episodes?.some((e) => !/test-streams|tears-of-steel/.test(e.url)));
+
+
+/** 搜尋索引（給 /search 內建 fallback 用） */
+export const searchIndex = () =>
+  catalog.map((t) => ({
+    s: t.slug,
+    n: t.name,
+    n2: t.nameTw ?? '',
+    k: t.kind,
+    y: t.year,
+    g: t.genres.join(','),
+    r: t.region,
+    p: t.poster,
+    st: t.status,
+    sc: t.rating ?? 0,
+  }));
+
+export const stats = () => ({
+  total: catalog.length,
+  kinds: KIND_KEYS.map((k) => ({ k, label: KINDS[k].label, n: byKind(k).length })),
+  withLines: catalog.filter((t) => t.lines?.length).length,
+  poster: posterUrl,
+});
+
+export type { Title, Kind, Line };

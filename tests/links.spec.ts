@@ -1,0 +1,76 @@
+import { test, expect } from '@playwright/test';
+import fg from 'fast-glob';
+import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+
+const MAX_DEAD_PCT = Number(process.env.MAX_DEAD_PCT ?? 10);
+
+/** 內部連結都要有對應檔案 */
+test('無內部 404', async () => {
+  const files = await fg('dist/**/*.html');
+  expect(files.length).toBeGreaterThan(0);
+
+  const missing = new Set<string>();
+
+  for (const f of files) {
+    const html = await readFile(f, 'utf8');
+    for (const m of html.matchAll(/href="(\/[^"#?]*)/g)) {
+      const href = m[1];
+      if (/\$\{/.test(href)) continue; // JS template literal（inline script 內），唔係真連結
+      if (/^\/(_astro|m3u8|img|stream|api|track)/.test(href)) continue;
+      if (/\.(xml|txt|svg|ico|json)$/.test(href)) continue;
+
+      const clean = href.replace(/\/$/, '');
+      const candidates = [
+        path.join('dist', clean, 'index.html'),
+        path.join('dist', `${clean}.html`),
+        path.join('dist', clean),
+      ];
+      if (!clean) continue;
+      if (!candidates.some((c) => existsSync(c))) missing.add(`${href}  ←  ${f}`);
+    }
+  }
+
+  console.log(`掃描 ${files.length} 頁，斷鏈 ${missing.size}`);
+  expect([...missing].slice(0, 20)).toEqual([]);
+});
+
+/** SEO 基本盤 */
+test('每頁有 title / canonical', async () => {
+  const files = await fg(['dist/**/*.html', '!dist/me/**', '!dist/search/**', '!dist/admin/**', '!dist/sources/**']);
+
+  for (const f of files.slice(0, 200)) {
+    const html = await readFile(f, 'utf8');
+    expect(html, f).toMatch(/<title>[^<]{4,}<\/title>/);
+    expect(html, f).toMatch(/rel="canonical"/);
+
+    for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      expect(() => JSON.parse(m[1]), `${f} ld+json`).not.toThrow();
+    }
+  }
+});
+
+/** m3u8 抽樣（有採集資料先跑） */
+test('m3u8 存活率', async ({ request }) => {
+  const lib = JSON.parse(await readFile('src/data/generated/library.json', 'utf8').catch(() => '[]'));
+  const urls: string[] = [];
+  for (const t of lib) for (const l of t.lines ?? []) {
+    const ep = l.episodes?.[0];
+    if (ep?.url) urls.push(ep.url);
+  }
+  if (!urls.length) test.skip(true, '未有採集資料（先 npm run sync）');
+
+  const sample = urls.sort(() => Math.random() - 0.5).slice(0, Number(process.env.SAMPLE ?? 40));
+  const dead: string[] = [];
+
+  for (const u of sample) {
+    const r = await request.get(u, { headers: { Range: 'bytes=0-2047' }, timeout: 12_000 }).catch(() => null);
+    const body = r ? await r.text().catch(() => '') : '';
+    if (!r || !r.ok() || !body.includes('#EXTM3U')) dead.push(u);
+  }
+
+  const pct = sample.length ? (dead.length / sample.length) * 100 : 0;
+  console.log(`抽樣 ${sample.length}，死鏈 ${dead.length}（${pct.toFixed(1)}%）`);
+  expect(pct).toBeLessThanOrEqual(MAX_DEAD_PCT);
+});

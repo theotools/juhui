@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="我的追剧 — 剧汇 JUHUI" desc="本機保存的追劇清單與觀看進度" noindex>
+  <div class="cathead">
+    <h1>我的追剧</h1>
+    <p>清單只存在你部機，唔會上傳 · <button id="clear" class="linkbtn">清空</button></p>
+  </div>
+  <div id="out"></div>
+
+  <script>
+    import { clientPoster } from '../lib/poster';
+
+    type Entry = {
+      slug: string;
+      name: string;
+      kind: string;
+      year: number;
+      poster: string;
+      status: string;
+      ep: number;
+      at: number;
+    };
+
+    const KEY = 'juhui_fav';
+    const out = document.getElementById('out') as HTMLElement;
+    const KIND: Record<string, string> = { tv: '剧集', movie: '电影', short: '短剧', anime: '动漫', variety: '综艺' };
+
+    const read = (): Entry[] => {
+      try {
+        return JSON.parse(localStorage.getItem(KEY) || '[]');
+      } catch {
+        return [];
+      }
+    };
+    const write = (list: Entry[]) => {
+      localStorage.setItem(KEY, JSON.stringify(list));
+      render();
+    };
+
+    const poster = (p: string) => clientPoster(p, 'w342');
+
+    function render() {
+      const list = read();
+      if (!list.length) {
+        out.innerHTML = `<div class="empty">
+          <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+          仲未有追劇<br><span style="font-size:11px">喺任何卡片或播放頁撳「加入追剧」</span>
+          <div style="margin-top:16px"><a class="watchbtn on" href="/tv" style="text-decoration:none;display:inline-flex">去搵片</a></div>
+        </div>`;
+        return;
+      }
+
+      out.innerHTML =
+        `<div class="rlist">` +
+        list
+          .map(
+            (e) => `<div class="rrow">
+              <a href="/watch/${e.slug}?ep=${e.ep || 1}" style="display:flex;gap:11px;align-items:center;flex:1;min-width:0">
+                <img src="${poster(e.poster)}" loading="lazy" onerror="this.style.visibility='hidden'">
+                <span class="m"><span class="t">${e.name}</span>
+                <span class="s">${KIND[e.kind] ?? e.kind} · ${e.year || ''} · 睇到第 ${e.ep || 1} 集</span></span>
+              </a>
+              <button class="rm" data-slug="${e.slug}" aria-label="移除">✕</button>
+            </div>`
+          )
+          .join('') +
+        `</div><div class="pager"><a href="/">回首頁</a></div>`;
+
+      out.querySelectorAll<HTMLButtonElement>('.rm').forEach((b) =>
+        b.addEventListener('click', () => {
+          write(read().filter((x) => x.slug !== b.dataset.slug));
+        })
+      );
+    }
+
+    document.getElementById('clear')?.addEventListener('click', () => {
+      if (confirm('清空全部追劇？')) write([]);
+    });
+
+    render();
+    addEventListener('fav:change', render);
+  </script>
+</Base>

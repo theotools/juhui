@@ -1,0 +1,58 @@
+name: sync
+
+on:
+  schedule: [{ cron: '0 */6 * * *' }]
+  workflow_dispatch:
+    inputs:
+      max_pages:
+        description: '每個源抓幾頁'
+        default: '40'
+
+concurrency: { group: sync, cancel-in-progress: false }
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+
+      - name: 採集
+        env:
+          MAX_PAGES: ${{ github.event.inputs.max_pages || '40' }}
+          SRC_A_KEY: ${{ secrets.SRC_A_KEY }}
+          SRC_B_KEY: ${{ secrets.SRC_B_KEY }}
+        run: npm run sync
+
+      - name: 清理死鏈
+        run: npm run probe
+        env: { CONC: '16' }
+
+      - name: 鏡像海報到 R2
+        if: ${{ vars.MIRROR_ENABLED == 'true' }}
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_PUBLIC_BASE: ${{ vars.R2_PUBLIC_BASE }}
+        run: npm run mirror
+
+      - name: 推去 Meilisearch
+        if: ${{ vars.MEILI_ENABLED == 'true' }}
+        env:
+          MEILI_HOST: ${{ secrets.MEILI_HOST }}
+          MEILI_ADMIN_KEY: ${{ secrets.MEILI_ADMIN_KEY }}
+        run: npm run index:search
+
+      - name: Commit 資料
+        run: |
+          git config user.name  'juhui-bot'
+          git config user.email 'bot@users.noreply.github.com'
+          git add src/data/generated
+          git diff --staged --quiet || git commit -m "chore: sync $(date -u +%FT%TZ)"
+          git push

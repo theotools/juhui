@@ -1,0 +1,218 @@
+---
+import '../styles/global.css';
+import { ld, website } from '../lib/jsonld';
+
+interface Props {
+  title: string;
+  desc?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  desc = '剧汇 JUHUI — 热播剧集、电影、短剧与动漫高清线上看',
+  noindex = false,
+} = Astro.props;
+
+const site = Astro.site?.origin ?? 'https://juhui.tv';
+const path = Astro.url.pathname;
+const beacon = import.meta.env.PUBLIC_CF_BEACON;
+
+const navs: [string, string][] = [
+  ['/', '首页'],
+  ['/tv', '剧集'],
+  ['/movie', '电影'],
+  ['/short', '短剧'],
+  ['/anime', '动漫'],
+  ['/variety', '综艺'],
+];
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
+---
+<!doctype html>
+<html lang="zh-Hant" data-theme="gold">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={desc} />
+    <meta name="theme-color" content="#000000" />
+    {noindex && <meta name="robots" content="noindex,nofollow" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title="剧汇最新上架" href="/feed.xml" />
+    <link rel="canonical" href={new URL(path, site).href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={new URL(path, site).href} />
+    <meta property="og:site_name" content="剧汇 JUHUI" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {beacon && (
+      <>
+        <meta name="cf-beacon" content={beacon} />
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: beacon, spa: false })}></script>
+      </>
+    )}
+
+    <script is:inline>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('juhui_theme') || 'gold';
+        if (localStorage.getItem('juhui_lang') === 'tw') document.documentElement.dataset.lang = 'tw';
+      } catch (e) {}
+    </script>
+
+    <slot name="head" />
+    <script type="application/ld+json" set:html={ld(website(site))} />
+  </head>
+
+  <body>
+    <header class="hdr">
+      <a class="brand" href="/" aria-label="剧汇首页">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <clipPath id="sq">
+              <path d="M32 0C46.2 0 53.3 0 58.6 5.4C64 10.7 64 17.8 64 32C64 46.2 64 53.3 58.6 58.6C53.3 64 46.2 64 32 64C17.8 64 10.7 64 5.4 58.6C0 53.3 0 46.2 0 32C0 17.8 0 10.7 5.4 5.4C10.7 0 17.8 0 32 0Z"></path>
+            </clipPath>
+          </defs>
+          <g clip-path="url(#sq)">
+            <rect width="64" height="64" fill="#0E0E11"></rect>
+            <path d="M16 14.5H24.5V49.5H20.5C18 49.5 16 47.5 16 45Z" fill="#D49406"></path>
+            <polygon points="16,49.5 24.5,41 48,41 48,49.5" fill="#FFD64F"></polygon>
+            <path d="M29.8 18.6C29.8 17.6 30.9 17 31.8 17.6L40.5 23.6C41.2 24.1 41.2 25.3 40.5 25.8L31.8 31.8C30.9 32.4 29.8 31.8 29.8 30.8Z" fill="#F5C518" fill-opacity=".42"></path>
+            <path d="M37 18.6C37 17.6 38.1 17 39 17.6L47.7 23.6C48.4 24.1 48.4 25.3 47.7 25.8L39 31.8C38.1 32.4 37 31.8 37 30.8Z" fill="#FFFDF5"></path>
+          </g>
+        </svg>
+        <b>剧汇</b>
+      </a>
+
+      <nav class="nav" aria-label="主選單">
+        {navs.map(([href, label]) => (
+          <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+
+      <div class="tools">
+        <a href="/search" title="搜索" aria-label="搜索">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.34-4.34"></path></svg>
+        </a>
+        <button id="langBtn" title="简体 / 繁體" aria-label="简体 / 繁體" aria-pressed="false">
+          <span id="langTxt">简</span>
+        </button>
+        <button id="themeBtn" title="外觀與配色" aria-label="外觀與配色">
+          <svg viewBox="0 0 24 24">
+            <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </button>
+        <a href="/me" title="我的追劇" aria-label="我的追劇">
+          <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+        </a>
+      </div>
+    </header>
+
+    <main><slot /></main>
+
+    <footer>
+      <div class="fb">
+        <span class="ic">剧</span>
+        <span>剧<span style="color:var(--acc)">汇</span></span>
+      </div>
+      <p class="d">
+        汇集陆剧、台剧、港剧、韩剧、美剧、院线电影、热门短剧与日本动漫，支持简体与繁體双语检索，1080P/4K
+        多线路顺畅线上看。
+      </p>
+      <div class="links">
+        {navs.map(([href, label]) => <a href={href}>{label}</a>)}
+        <a href="/rank">熱播榜</a>
+        <a href="/topic">精選專題</a>
+        <a href="/feed.xml">RSS</a>
+        <a href="/dmca">版權合規與 DMCA</a>
+      </div>
+      <div class="cp">
+        <span>© {new Date().getFullYear()} 剧汇 JUHUI.</span>
+        <span>简繁双语智能适配 · 高清线上看</span>
+      </div>
+    </footer>
+
+    <nav class="dock" aria-label="移動端導航">
+      <div class="in">
+        <a href="/" aria-current={path === '/' ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"></path></svg>
+          <span>首页</span>
+        </a>
+        <a href="/tv" aria-current={isCurrent('/tv') ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24"><path d="M4 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm13-5-5 5-5-5"></path></svg>
+          <span>剧集</span>
+        </a>
+        <a href="/search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.34-4.34"></path></svg>
+          <span>搜索</span>
+        </a>
+        <a href="/rank" aria-current={isCurrent('/rank') ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24"><path d="M4 20V10m8 10V4m8 16v-6"></path></svg>
+          <span>榜单</span>
+        </a>
+        <a href="/me" aria-current={isCurrent('/me') ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+          <span>追劇</span>
+        </a>
+      </div>
+    </nav>
+
+    <script>
+      import { applyLang, setLang, storedLang, type Lang } from '../lib/zh';
+
+      const THEMES: [string, string][] = [
+        ['gold', '香檳黑金'],
+        ['violet', '紫羅蘭星雲'],
+        ['obsidian', '曜石極簡'],
+        ['emerald', '極光翡翠'],
+      ];
+      document.getElementById('themeBtn')?.addEventListener('click', () => {
+        const cur = document.documentElement.dataset.theme ?? 'gold';
+        const i = THEMES.findIndex(([k]) => k === cur);
+        const next = THEMES[(i + 1) % THEMES.length];
+        document.documentElement.dataset.theme = next[0];
+        try {
+          localStorage.setItem('juhui_theme', next[0]);
+        } catch {}
+      });
+
+      // ---- 簡繁切換 ----
+      const langBtn = document.getElementById('langBtn');
+      const langTxt = document.getElementById('langTxt');
+
+      const paint = (lang: Lang) => {
+        if (langTxt) langTxt.textContent = lang === 'tw' ? '繁' : '简';
+        langBtn?.setAttribute('aria-pressed', String(lang === 'tw'));
+        langBtn?.setAttribute('title', lang === 'tw' ? '切換簡體' : '切換繁體');
+      };
+
+      const current = (): Lang => (document.documentElement.dataset.lang === 'tw' ? 'tw' : 'cn');
+
+      // 記住用戶選擇：第一次入站跟返 localStorage，之後每次換頁都重新套用
+      const boot = storedLang();
+      paint(boot);
+      if (boot === 'tw') applyLang('tw');
+
+      langBtn?.addEventListener('click', () => {
+        const next: Lang = current() === 'tw' ? 'cn' : 'tw';
+        setLang(next);
+        paint(next);
+      });
+
+      // 任何帶 data-chip 的按鈕：同組只保留一個 .on
+      document.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement)?.closest?.('[data-chip]') as HTMLElement | null;
+        if (!b) return;
+        b.parentElement?.querySelectorAll('[data-chip]').forEach((x) => x.classList.remove('on'));
+        b.classList.add('on');
+        b.dispatchEvent(new CustomEvent('chip', { bubbles: true, detail: b.textContent?.trim() }));
+      });
+    </script>
+  </body>
+</html>

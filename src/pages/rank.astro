@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+import { catalog, KINDS, posterUrl } from '../data/library';
+import { ld, itemList } from '../lib/jsonld';
+
+const site = Astro.site?.origin ?? 'https://juhui.tv';
+const sort = Astro.url.searchParams.get('sort') ?? 'score';
+
+const rows = [...catalog].sort((a, b) =>
+  sort === 'views'
+    ? (b.views ?? 0) - (a.views ?? 0)
+    : (b.rating ?? 0) - (a.rating ?? 0) || (b.views ?? 0) - (a.views ?? 0)
+);
+const top = rows.slice(0, 100);
+---
+<Base title="全站熱播榜 — 剧汇 JUHUI" desc="評分 × 實時熱度加權榜單，每日更新。">
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={ld(itemList(site, top))} />
+  </Fragment>
+
+  <div class="rhead">
+    <h1>全站熱播榜</h1>
+    <p>評分 × 實時熱度加權 · 有 D1 就顯示真實播放量</p>
+  </div>
+
+  <div class="chips" id="w">
+    <button data-h="24" class="on">24 小時</button>
+    <button data-h="168">7 日</button>
+    <button data-h="720">30 日</button>
+    <a href="/rank?sort=score" class={sort === 'score' ? 'on' : ''}>綜合評分</a>
+    <a href="/rank?sort=views" class={sort === 'views' ? 'on' : ''}>最多播放</a>
+  </div>
+
+  <script
+    type="application/json"
+    id="meta"
+    set:html={JSON.stringify(
+      Object.fromEntries(
+        catalog.map((t) => [
+          t.slug,
+          { name: t.name, kind: t.kind, year: t.year, rating: t.rating ?? 0, poster: t.poster },
+        ])
+      )
+    )}
+  />
+
+  <div class="rlist" id="list">
+    {top.map((c, i) => (
+      <a class="rrow" href={`/watch/${c.slug}`}>
+        <span class="n">{i + 1}</span>
+        <img src={posterUrl(c.poster)} alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
+        <span class="m">
+          <span class="t">{c.name}</span>
+          <span class="s">{KINDS[c.kind]?.label} · {c.year || ''} · {c.status}</span>
+        </span>
+        <span class="score">
+          <b>{c.rating ? c.rating.toFixed(1) : '—'}</b>
+          <i><em style={`width:${Math.min(100, (c.rating ?? 0) * 10)}%`}></em></i>
+        </span>
+      </a>
+    ))}
+  </div>
+
+  <script>
+    import { clientPoster } from '../lib/poster';
+
+    type Meta = { name: string; kind: string; year: number; rating: number; poster: string };
+
+    // 有 D1 就換成真實數據；失敗就保留靜態榜
+    const list = document.getElementById('list') as HTMLElement | null;
+    const bar = document.getElementById('w');
+    let hours = 24;
+
+    /** 前端已有嘅片庫資料：D1 只存 slug，名／圖／分類要靠佢補 */
+    const meta = JSON.parse(document.getElementById('meta')?.textContent || '{}') as Record<string, Meta>;
+    const KIND: Record<string, string> = { tv: '剧集', movie: '电影', short: '短剧', anime: '动漫', variety: '综艺' };
+
+    async function load() {
+      if (!list) return;
+      try {
+        const r = await fetch(`/api/rank?h=${hours}`);
+        if (!r.ok) throw new Error(String(r.status));
+        const { rows } = (await r.json()) as { rows: any[] };
+        if (!rows?.length) return;
+
+        list.innerHTML = rows
+          .slice(0, 100)
+          .map(
+            (row, i) => {
+              // D1 有就用 D1，冇（或係 slug）就 fallback 去靜態片庫
+              const m = meta[row.slug] ?? {};
+              const name = row.name && row.name !== row.slug ? row.name : m.name ?? row.slug;
+              const kind = row.kind || m.kind || '';
+              const year = row.year || m.year || '';
+              const rating = row.rating || m.rating || 0;
+              const poster = row.poster || m.poster || '';
+
+              return `<a class="rrow" href="/watch/${row.slug}">
+                <span class="n">${i + 1}</span>
+                <img src="${clientPoster(poster, 'w185')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+                <span class="m"><span class="t">${name}</span>
+                <span class="s">${KIND[kind] ?? kind} · ${year} · ${row.plays} 次播放</span></span>
+                <span class="score"><b>${Number(rating || 0).toFixed(1)}</b>
+                <i><em style="width:${Math.min(100, Number(rating || 0) * 10)}%"></em></i></span>
+              </a>`;
+            }
+          )
+          .join('');
+      } catch {}
+    }
+
+    bar?.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button') as HTMLButtonElement | null;
+      if (!b) return;
+      bar.querySelectorAll('button').forEach((x) => x.classList.remove('on'));
+      b.classList.add('on');
+      hours = Number(b.dataset.h) || 24;
+      load();
+    });
+
+    load();
+  </script>
+</Base>

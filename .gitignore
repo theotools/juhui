@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+.env
+.dev.vars
+backup-*.sql
+pre-migrate.sql
+playwright-report/
+test-results/
+src/data/generated/library.json
+src/data/generated/db.json
+.DS_Store
+wrangler.log
+.wrangler/
+dev.log
+mock.log

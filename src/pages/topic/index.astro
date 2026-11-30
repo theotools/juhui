@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import { topics } from '../../data/topics';
+import { byKind, posterUrl } from '../../data/library';
+---
+<Base title="精選專題 — 剧汇 JUHUI" desc="編輯部策展的主題片單：年度熱播、燒腦懸疑、爽感短劇。">
+  <div class="rhead">
+    <h1>精選專題</h1>
+    <p>編輯部策展 · 每個專題一個主題片單</p>
+  </div>
+
+  <div class="tpc">
+    {topics.map((t) => {
+      const first = byKind(t.kind)[0];
+      const n = byKind(t.kind).length;
+      return (
+        <a class="tp" href={`/topic/${t.slug}`}>
+          {first && <img class="bg" src={posterUrl(first.poster, 'w780')} alt="" loading="lazy" />}
+          <span class="sh"></span>
+          <span class="c">
+            <span class="tag">{t.tag}</span>
+            <h3>{t.title}</h3>
+            <p>{t.desc}</p>
+          </span>
+          <span class="cnt">{n} 部</span>
+        </a>
+      );
+    })}
+  </div>
+</Base>

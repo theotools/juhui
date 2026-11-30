@@ -1,0 +1,104 @@
+/**
+ * 分類頁 / 首頁的「純前端篩選」。
+ *
+ * 點解唔用 query / 唔用 SSR：
+ *  - 靜態 build 出嚟嘅 grid 已經有齊 24 張卡，篩選只係 show/hide，唔需要再請求
+ *  - 保留 SEO（爬蟲照樣見到全部卡片）
+ *  - 切換 chip 唔會整頁刷新，體驗同 App 一樣
+ *
+ * 用法：任何頁面嘅 <script> 內 `import { bindFilters } from '../lib/filters'`，
+ * 再喺 HTML 加 `data-filters` 容器 + `.grid` 卡片（PosterCard 已帶 data-* 屬性）。
+ */
+
+/** 由容器讀出「當前選中值」：{ type: '全部', region: '华语', ... } */
+function stateFrom(container: HTMLElement) {
+  const out: Record<string, string> = {};
+  container.querySelectorAll<HTMLElement>('[data-facet].on').forEach((b) => {
+    const facet = b.dataset.facet ?? '';
+    out[facet] = (b.dataset.value ?? b.textContent ?? '').trim();
+  });
+  return out;
+}
+
+const norm = (s: string | undefined | null) => String(s ?? '').toLowerCase();
+
+/** 年份 chip：'2022 及更早' / '全部' 要特別處理 */
+function yearHit(chip: string, year: number): boolean {
+  if (!chip || chip === '全部') return true;
+  if (chip.includes('更早')) {
+    const n = Number(chip.replace(/[^\d]/g, ''));
+    return Number.isFinite(n) ? year <= n : true;
+  }
+  return String(year) === chip.replace(/[^\d]/g, '');
+}
+
+function cardHit(card: HTMLElement, state: Record<string, string>): boolean {
+  for (const [facet, value] of Object.entries(state)) {
+    if (!value || value === '全部') continue;
+
+    if (facet === 'type' || facet === 'genre') {
+      const genres = norm(card.dataset.genres);
+      if (!genres.includes(norm(value))) return false;
+    } else if (facet === 'region') {
+      const region = norm(card.dataset.region);
+      if (!region.includes(norm(value))) return false;
+    } else if (facet === 'year') {
+      if (!yearHit(value, Number(card.dataset.year) || 0)) return false;
+    }
+  }
+  return true;
+}
+
+export function bindFilters(opts: { grid?: string; count?: string; empty?: string } = {}) {
+  const container = document.querySelector<HTMLElement>('[data-filters]');
+  const grid = document.querySelector<HTMLElement>(opts.grid ?? '.grid');
+  if (!container || !grid) return;
+
+  const countEl = opts.count ? document.querySelector<HTMLElement>(opts.count) : null;
+  const emptyEl = opts.empty ? document.querySelector<HTMLElement>(opts.empty) : null;
+
+  /** 只揀 grid 直屬嘅海報卡；`.watchbtn.card` 係卡入面嘅按鈕，唔好計埋 */
+  const cardsOf = () => [...grid.querySelectorAll<HTMLElement>(':scope > .card')];
+
+  const apply = () => {
+    const state = stateFrom(container);
+    const cards = cardsOf();
+
+    let n = 0;
+    for (const c of cards) {
+      const ok = cardHit(c, state);
+      c.style.display = ok ? '' : 'none';
+      if (ok) n += 1;
+    }
+    if (countEl) countEl.textContent = String(n);
+    if (emptyEl) emptyEl.style.display = n ? 'none' : '';
+  };
+
+  // 點 chip：同 facet 一組只留一個 .on（Base.astro 已有全域 handler，呢度只負責篩選）
+  container.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement)?.closest<HTMLElement>('[data-facet]');
+    if (!b) return;
+    const facet = b.dataset.facet ?? '';
+    container.querySelectorAll<HTMLElement>(`[data-facet="${facet}"]`).forEach((x) => x.classList.remove('on'));
+    b.classList.add('on');
+    apply();
+  });
+
+  // 排序：最新更新 / 評分最高 / 最多播放（重排 DOM，唔重新 render）
+  container.addEventListener('sort', (e) => {
+    const key = (e as CustomEvent<string>).detail;
+    const cards = cardsOf();
+    const num = (c: HTMLElement, k: string) => Number(c.dataset[k]) || 0;
+
+    const sorted = cards.sort((a, b) => {
+      if (key === '評分最高') return num(b, 'rating') - num(a, 'rating');
+      if (key === '最多播放') return num(b, 'views') - num(a, 'views');
+      // 最新更新：年份 → 評分
+      return num(b, 'year') - num(a, 'year') || num(b, 'rating') - num(a, 'rating');
+    });
+    for (const c of sorted) grid.appendChild(c);
+    apply();
+  });
+
+  apply();
+}

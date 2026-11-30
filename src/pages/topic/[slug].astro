@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import PosterCard from '../../components/PosterCard.astro';
+import { topics, byTopicSlug } from '../../data/topics';
+import { byKind } from '../../data/library';
+
+export function getStaticPaths() {
+  return topics.map((t) => ({ params: { slug: t.slug } }));
+}
+
+const t = byTopicSlug(Astro.params.slug!)!;
+const list = byKind(t.kind).filter((x) => !t.genre || x.genres.includes(t.genre));
+---
+<Base title={`${t.title} — 剧汇 JUHUI`} desc={`${t.desc} · 共 ${list.length} 部。`}>
+  <div class="crumb">
+    <a href="/topic">专题</a><span>/</span><span style="color:rgba(255,255,255,.7)">{t.tag}</span>
+  </div>
+
+  <div class="rhead">
+    <h1>{t.title}</h1>
+    <p>{t.desc} · 共 {list.length} 部</p>
+  </div>
+
+  <div class="grid">
+    {list.map((item) => <PosterCard item={item} />)}
+  </div>
+
+  {list.length === 0 && <div class="empty">呢個專題暫時未有作品，去 <a href="/" style="color:var(--acc)">首頁</a> 睇下。</div>}
+</Base>

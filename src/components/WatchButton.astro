@@ -1,0 +1,56 @@
+---
+import type { Title } from '../data/catalog';
+
+const { item, variant = 'card' } = Astro.props as { item: Title; variant?: 'card' | 'inline' };
+const payload = JSON.stringify({
+  slug: item.slug,
+  name: item.name,
+  kind: item.kind,
+  year: item.year,
+  poster: item.poster,
+  status: item.status,
+  ep: 1,
+});
+---
+<button
+  class={`watchbtn ${variant}`}
+  data-entry={payload}
+  data-variant={variant}
+  aria-pressed="false"
+  aria-label={`追剧：${item.name}`}
+  title="加入追剧"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 5v14M5 12h14"></path>
+  </svg>
+  <span>加入追剧</span>
+</button>
+
+<script>
+  import { toggle, has } from '../lib/watchlist';
+  import { track } from '../lib/track';
+
+  document.querySelectorAll<HTMLButtonElement>('.watchbtn').forEach((b) => {
+    if (b.dataset.bound === '1') return;
+    b.dataset.bound = '1';
+
+    const e = JSON.parse(b.dataset.entry || '{}');
+    const sync = () => {
+      const on = has(e.slug);
+      b.setAttribute('aria-pressed', String(on));
+      b.classList.toggle('on', on);
+      const s = b.querySelector('span');
+      if (s) s.textContent = on ? '已加入' : '加入追剧';
+      b.querySelector('svg path')?.setAttribute('d', on ? 'M20 6 9 17l-5-5' : 'M12 5v14M5 12h14');
+    };
+
+    sync();
+    b.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const added = toggle(e);
+      if (added) track('fav_add', { slug: e.slug });
+      sync();
+    });
+  });
+</script>

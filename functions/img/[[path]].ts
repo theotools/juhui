@@ -1,0 +1,155 @@
+/**
+ * 海報 / 圖片代理
+ *
+ *   /img/tmdb/w342/abc.jpg   → https://image.tmdb.org/t/p/w342/abc.jpg
+ *   /img/ext?u=https://...   → 任意來源（帶 Referer，繞防盜鏈）
+ *   /img?k=posters/x.jpg&w=  → R2（有 binding 時）＋可選 WebP 轉檔
+ */
+interface Env {
+  POSTERS?: R2Bucket;
+  TMDB_BASE?: string;
+  PUBLIC_R2_BASE?: string;
+}
+
+const CORS: Record<string, string> = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-methods': 'GET,HEAD,OPTIONS',
+};
+
+const PRIVATE = [
+  /^localhost$/i, /^127\./, /^10\./, /^192\.168\./, /^172\.(1[6-9]|2\d|3[01])\./, /^169\.254\./, /^0\./,
+  /^\[?::1\]?$/,
+];
+
+const WIDTHS = [185, 342, 500, 780, 1280];
+
+export const onRequestOptions = async () => new Response(null, { status: 204, headers: CORS });
+
+export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  const cache = (caches as unknown as { default: Cache }).default;
+
+  /* ---------- 1. TMDB 路徑 ---------- */
+  if (path.startsWith('/img/tmdb/')) {
+    const rest = path.slice('/img/tmdb/'.length); // w342/abc.jpg
+    const base = env.TMDB_BASE ?? 'https://image.tmdb.org/t/p';
+    return proxyImage(`${base}/${rest}`, cache, request);
+  }
+
+  /* ---------- 2. 外部來源 ---------- */
+  if (path === '/img/ext' || path === '/img/ext/') {
+    const raw = url.searchParams.get('u');
+    if (!raw) return new Response('missing ?u=', { status: 400, headers: CORS });
+    try {
+      const t = new URL(raw);
+      if (PRIVATE.some((re) => re.test(t.hostname))) throw new Error('private');
+      return proxyImage(t.href, cache, request);
+    } catch (e) {
+      return new Response(`bad url: ${(e as Error).message}`, { status: 400, headers: CORS });
+    }
+  }
+
+  /* ---------- 3. R2 ---------- */
+  if (path === '/img' || path === '/img/') {
+    const key = url.searchParams.get('k');
+    if (!key || key.includes('..')) return new Response('missing ?k=', { status: 400, headers: CORS });
+
+    const width = pickWidth(url.searchParams.get('w'));
+
+    // 冇 R2 binding 但有公開網域 → 直接反代
+    if (!env.POSTERS) {
+      if (!env.PUBLIC_R2_BASE) return new Response('no R2', { status: 404, headers: CORS });
+      return proxyImage(`${env.PUBLIC_R2_BASE.replace(/\/$/, '')}/${key}`, cache, request, width);
+    }
+
+    const obj = await env.POSTERS.get(key);
+    if (!obj) return new Response('not found', { status: 404, headers: CORS });
+
+    const accept = request.headers.get('accept') ?? '';
+    const format = accept.includes('image/avif') ? 'avif' : accept.includes('image/webp') ? 'webp' : 'auto';
+    const etag = `${obj.httpEtag}-${width}-${format}`;
+
+    const baseHeaders: Record<string, string> = {
+      ...CORS,
+      'cache-control': 'public, max-age=31536000, immutable',
+      vary: 'Accept',
+      etag,
+    };
+
+    if (request.headers.get('if-none-match') === etag) {
+      return new Response(null, { status: 304, headers: baseHeaders });
+    }
+
+    const type = obj.httpMetadata?.contentType ?? 'image/jpeg';
+    if ((type === 'image/webp' && width >= 780) || format === 'auto') {
+      return new Response(obj.body, { headers: { ...baseHeaders, 'content-type': type } });
+    }
+
+    // 有 Image Resizing 權限就會轉檔；冇就 fallback 原圖
+    try {
+      const pub = (env.PUBLIC_R2_BASE ?? '').replace(/\/$/, '');
+      if (!pub) throw new Error('no base');
+      const res = await fetch(`${pub}/${key}`, {
+        cf: { image: { width, quality: 78, format, fit: 'cover', metadata: 'none' } },
+      } as RequestInit);
+      if (!res.ok) throw new Error(String(res.status));
+      return new Response(res.body, {
+        headers: { ...baseHeaders, 'content-type': res.headers.get('content-type') ?? 'image/webp' },
+      });
+    } catch {
+      return new Response(obj.body, { headers: { ...baseHeaders, 'content-type': type } });
+    }
+  }
+
+  return new Response('not found', { status: 404, headers: CORS });
+};
+
+function pickWidth(v: string | null): number {
+  const n = Math.min(1600, Math.max(100, Number(v) || 342));
+  return WIDTHS.reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) ? b : a));
+}
+
+async function proxyImage(src: string, cache: Cache, request: Request, width?: number): Promise<Response> {
+  const range = request.headers.get('range') ?? '';
+  const key = new Request(`${src}#${range}#${width ?? 0}`, { method: 'GET' });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+
+  let up: Response;
+  try {
+    up = await fetch(src, {
+      headers: {
+        Referer: `${new URL(src).origin}/`,
+        'User-Agent': 'Mozilla/5.0',
+        Accept: 'image/avif,image/webp,image/*,*/*;q=0.8',
+        ...(range ? { Range: range } : {}),
+      },
+      redirect: 'follow',
+      cf: {
+        cacheEverything: true,
+        ...(width ? { image: { width, quality: 78, format: 'auto', fit: 'cover', metadata: 'none' } } : {}),
+      },
+    } as RequestInit);
+  } catch {
+    return new Response('upstream error', { status: 502, headers: CORS });
+  }
+
+  if (!up.ok && up.status !== 206) {
+    return new Response(`upstream ${up.status}`, { status: up.status, headers: CORS });
+  }
+
+  const type = up.headers.get('content-type') ?? 'image/jpeg';
+  const headers: Record<string, string> = {
+    ...CORS,
+    'content-type': type,
+    'cache-control': 'public, max-age=604800, stale-while-revalidate=86400',
+    vary: 'Accept',
+  };
+  const etag = up.headers.get('etag');
+  if (etag) headers.etag = etag;
+
+  const res = new Response(up.body, { status: up.status, headers });
+  if (up.status === 200 || up.status === 206) await cache.put(key, res.clone());
+  return res;
+}
