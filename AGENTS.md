@@ -12,22 +12,33 @@
 
 ```
 npm run check    → 0 errors / 0 warnings
-npm run build    → 44 頁
-npx playwright test → 12 passed + 1 skipped（未採集，正常）
-npm run test:smoke  → sync 9 項 + build 19 項全過
-git              → repo 已 init，單一 commit「init: …」（9880723）
+npm run build    → 45 頁（有真採集資料時會去到 300+ 頁）
+npx playwright test → 13 passed + 1 skipped（冇 generated 資料時）
+npm run test:smoke  → sync + build 全過
+git              → master，最新 commit「feat: 直播電視頁…」
 ```
+
+**已經有真片源！** `scripts/sources.mjs` 有 4 個 macCMS 接口
+（lzi / dytt / wwzy / ikun），`npm run sync` + `npm run probe` 之後
+`src/data/generated/library.json` 會有約 250–290 部真片、312 個 `/watch/*` 頁。
+m3u8 實測存活率 ~97%（抽 40 條死 1 條）。
 
 ### 最後完成咗咩
 
-1. **分類頁即時篩選／排序**（`src/lib/filters.ts` + `PosterCard` data-* 屬性）＋ e2e
-2. **首頁地區分頁過濾海報軌**（`index.astro` `#railTabs`）＋ e2e
-3. **搜尋口語別名**（`search.astro` `ALIAS`：「韓劇→韩国」「短剧/动漫/综艺/电影」→ 分類）
-4. **簡繁切換**（`src/lib/zh.ts` + `Base.astro` `#langBtn`）：OpenCC 詞庫級轉換，
+1. **真片源接入**：`scripts/sources.mjs` 填咗 4 個 macCMS 接口；
+   `npm run sync`（多頁並行）+ `npm run probe`（帶 Referer 防誤判死鏈）→ 250+ 部真片
+2. **直播電視模組 `/live`**：`src/data/live.ts`（頻道清單，暫時係示範流，等你換真源）
+   + `LivePlayer.astro`（hls.js、代理→直連 fallback、記住上次睇嘅台、分類過濾）
+   ＋ e2e「直播頁可以揀台」
+3. **分類頁即時篩選／排序**（`src/lib/filters.ts` + `PosterCard` data-* 屬性）＋ e2e
+4. **首頁地區分頁過濾海報軌**（`index.astro` `#railTabs`）＋ e2e
+5. **搜尋口語別名**（`search.astro` `ALIAS`：「韓劇→韩国」「短剧/动漫/综艺/电影」→ 分類）
+6. **簡繁切換**（`src/lib/zh.ts` + `Base.astro` `#langBtn`）：OpenCC 詞庫級轉換，
    有 `nameTw` 嘅片名用片庫官方譯名（`data-tw`），OpenCC「面→麵」陷阱用 `fixMian()` 修正 ＋ e2e
-5. **自訂 404 頁**（`src/pages/404.astro`）
-6. **dev 圖片代理問題**：client render 一律用 `src/lib/poster.ts` → `clientPoster()`（dev 直連、prod 走 `/img`）
-7. **修好三個 production bug**（本機 `wrangler pages dev` 實測通過）：
+   （SSR 版位 + 搜尋 / 追劇 / 榜單 / 後台嘅 client 渲染位都滲透晒）
+7. **自訂 404 頁**（`src/pages/404.astro`）
+8. **dev 圖片代理問題**：client render 一律用 `src/lib/poster.ts` → `clientPoster()`（dev 直連、prod 走 `/img`）
+9. **修好三個 production bug**（本機 `wrangler pages dev` 實測通過）：
    - `functions/img.ts` → 搬去 **`functions/img/[[path]].ts`**（原本 `/img/tmdb/*` 根本中唔到 Function）
    - `public/_routes.json` 重疊規則（`/api/*` + `/api/admin/*`）會令 wrangler 拒絕啟動 → 改成 `/m3u8*`,`/img`,`/img/*`,`/track`,`/api/*`
    - Pages Function `throw new Response()` 變 500 → 加 `functions/api/admin/_auth.ts` 嘅 **`withAuth()`** wrapper
@@ -48,14 +59,12 @@ npm run build ; npx wrangler pages dev dist --port 8788
 
 ### 接落手最值得做（優先次序）
 
-1. **真片源入庫**：`scripts/sources.mjs` 仲係空陣列 —— 貼 macCMS 接口落去跑 `npm run sync`，
-   或者喺 `/sources` 用介面匯出 `library.json`（可以用 `npm run mock:api` 先試流程）。
-   冇真資料之前，`/watch/*` 播緊示範流。
-2. **Cloudflare 實際部署**：D1 id 未填（`wrangler.toml` 仍係 `REPLACE_WITH_YOUR_D1_ID`）、
+1. **Cloudflare 實際部署**：D1 id 未填（`wrangler.toml` 仍係 `REPLACE_WITH_YOUR_D1_ID`）、
    `GH_*` / `DEPLOY_HOOK` / `ACCESS_TEAM,AUD` 未設。照 TUTORIAL 第 7 步做。
-3. **直播電視模組**（原計劃有，未做）＋ 繁體模式補埋 client 動態渲染位
-   （`me.astro` / `rank.astro` / `admin.astro` 由 localStorage／API render，冇 `data-tw`）。
-4. `me.astro` 追劇清單只存 `name`，切繁體靠機器轉（可接受）；想靚就存埋 `nameTw`。
+2. **直播真源**：`src/data/live.ts` 仲係示範流；加 iptv-org／電視台官方 m3u8（記得版權）。
+3. **定時同步**：`.github/workflows/sync.yml` 每 6 小時跑一次採集＋probe＋commit；
+   部署之後開 `MIRROR_ENABLED` / `MEILI_ENABLED` var 就會一齊行鏡像同索引。
+4. 繼續豐富片庫：`MAX_PAGES=40 npm run sync` 可以抓到幾千部（而家只係每源 6 頁）。
 
 ### 換人前注意
 
