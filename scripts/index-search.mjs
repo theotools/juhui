@@ -45,6 +45,8 @@ const docs = [...merged.values()]
     rating: t.rating ?? 0,
     views: t.views ?? 0,
     poster: t.poster ?? '',
+    director: Array.isArray(t.director) ? t.director : [],
+    actors: Array.isArray(t.actors) ? t.actors : [],
     synopsis: t.synopsis ?? '',
     updatedAt: t.updatedAt ?? Date.now(),
   }));

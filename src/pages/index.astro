@@ -11,6 +11,8 @@ const genreChips = ['古装权谋', '悬疑犯罪', '科幻冒险', '都市甜�
 /** 地區分頁：由實際片庫動態生成，保證唔會出現「撳完空白」嘅分頁 */
 const tabRegions = ['全部', ...new Set(featured.map((t) => t.region).filter(Boolean))].slice(0, 6);
 const tabs = tabRegions;
+/** 首頁橫欄只擺頭幾張，否則片庫過千時整頁 HTML 會爆大 */
+const RAIL_N = 15;
 ---
 <Base title="剧汇 JUHUI — 热播剧集、电影、短剧与动漫高清线上看">
   <section class="hero" id="hero">
@@ -57,6 +59,14 @@ const tabs = tabRegions;
     </div>
   </div>
 
+  <section class="sec" id="cwSec" hidden>
+    <div class="shd">
+      <h2><em>继续观看</em></h2>
+      <a class="more" href="/me">我的追剧 ›</a>
+    </div>
+    <div class="rail" id="cwRail"></div>
+  </section>
+
   <section class="sec" data-hero-rail>
     <div class="shd">
       <h2><em>热门剧集</em></h2>
@@ -81,7 +91,7 @@ const tabs = tabRegions;
       <h2><em>沉浸短剧</em></h2>
       <a class="more" href="/short">查看全部 ›</a>
     </div>
-    <Rail items={byKind('short')} />
+    <Rail items={byKind('short').slice(0, RAIL_N)} />
   </section>
 
   <section class="sec">
@@ -89,7 +99,7 @@ const tabs = tabRegions;
       <h2><em>精选电影</em></h2>
       <a class="more" href="/movie">查看全部 ›</a>
     </div>
-    <Rail items={byKind('movie')} />
+    <Rail items={byKind('movie').slice(0, RAIL_N)} />
   </section>
 
   <section class="sec">
@@ -97,7 +107,7 @@ const tabs = tabRegions;
       <h2><em>热血动漫</em></h2>
       <a class="more" href="/anime">查看全部 ›</a>
     </div>
-    <Rail items={byKind('anime')} />
+    <Rail items={byKind('anime').slice(0, RAIL_N)} />
   </section>
 
   <section class="sec">
@@ -105,7 +115,7 @@ const tabs = tabRegions;
       <h2><em>下饭综艺</em></h2>
       <a class="more" href="/variety">查看全部 ›</a>
     </div>
-    <Rail items={byKind('variety')} />
+    <Rail items={byKind('variety').slice(0, RAIL_N)} />
   </section>
 
   <section class="sec">
@@ -132,6 +142,10 @@ const tabs = tabRegions;
   </div>
 
   <script>
+    import { history, fmtTime } from '../lib/watchlist';
+    import { clientPoster } from '../lib/poster';
+    import { convert, storedLang } from '../lib/zh';
+
     const slides = [...document.querySelectorAll<HTMLElement>('.hero .slide')];
     const dots = [...document.querySelectorAll<HTMLElement>('.dots button')];
     let cur = 0;
@@ -148,6 +162,49 @@ const tabs = tabRegions;
 
     dots.forEach((d) => d.addEventListener('click', () => go(Number(d.dataset.i))));
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) go(0);
+
+    // ---- 繼續观看（觀看歷史，純 localStorage，唔使登入）----
+    const esc = (s: string) =>
+      String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    const cwSec = document.getElementById('cwSec');
+    const cwRail = document.getElementById('cwRail');
+
+    const renderCW = () => {
+      if (!cwSec || !cwRail) return;
+      // 排除而家播緊嘅片冇意義——首頁冇 slug，直接全部顯示
+      const list = history();
+      cwSec.hidden = !list.length;
+      if (!list.length) {
+        cwRail.innerHTML = '';
+        return;
+      }
+      const KIND2: Record<string, string> = { tv: '剧集', movie: '电影', short: '短剧', anime: '动漫', variety: '综艺' };
+      const lang = storedLang();
+
+      cwRail.innerHTML = list
+        .slice(0, 12)
+        .map((e) => {
+          const name = convert(lang === 'tw' && e.nameTw ? e.nameTw : e.name, lang);
+          const kind = convert(KIND2[e.kind] ?? e.kind ?? '', lang);
+          const pct = e.dur && e.dur > 0 ? Math.min(96, Math.round(((e.t ?? 0) / e.dur) * 100)) : 0;
+          const twAttr = e.nameTw ? ` data-tw="${esc(e.nameTw)}"` : '';
+          return `<div class="cell">
+            <a class="card" href="/watch/${esc(e.slug)}?ep=${e.ep || 1}">
+              <div class="ph"><div class="top"><span class="kind">${kind}</span><span class="yr">${e.year || ''}</span></div>
+                <div class="tt"${twAttr}>${name}</div><div style="height:8px"></div></div>
+              <img src="${clientPoster(e.poster)}" alt="" loading="lazy" onerror="this.style.display='none'">
+              <div class="ov"><span class="badge">第 ${e.ep || 1} 集 · ${fmtTime(e.t)}</span>
+                <span class="t"${twAttr}>${name}</span>
+                ${pct ? `<i class="cwbar" style="width:${pct}%"></i>` : ''}
+              </div>
+            </a>
+          </div>`;
+        })
+        .join('');
+    };
+
+    renderCW();
+    addEventListener('fav:change', renderCW);
 
     // 地區分頁：即場過濾海報軌（全部 / 华语 / 韩国 / 欧美 / 日本）
     const tabBox = document.getElementById('railTabs');
@@ -181,6 +238,5 @@ const tabs = tabRegions;
       } else if (hint) {
         hint.style.display = 'none';
       }
-    });
-  </script>
+    });  </script>
 </Base>

@@ -27,6 +27,9 @@ export interface Title {
   region: string;
   poster: string;
   synopsis: string;
+  /** 導演／主要演員（macCMS vod_director / vod_actor） */
+  director?: string[];
+  actors?: string[];
   views?: number;
   updatedAt?: number;
   lines?: Line[];
@@ -89,8 +92,9 @@ export const posterUrl = (p: string, size = 'w342') => {
 
 /** 手寫種子片庫（沒有採集資料時用這個） */
 export const seedCatalog: Title[] = [
-  { slug: 'liangjing15', kind: 'tv', name: '两京十五日', year: 2026, rating: 7.5, status: '更新至18集', episodes: 18,
+  { slug: 'liangjing15', kind: 'tv', name: '两京十五日', nameTw: '兩京十五日', year: 2026, rating: 7.5, status: '更新至18集', episodes: 18,
     genres: ['古装', '权谋'], region: '华语', poster: 'https://pic.feifeixiang.com/upload/vod/20261120-1/558efb8af00300f75c19c5d2742e09cf.jpg',
+    director: ['李承澤'], actors: ['沈亦舟', '顧清讓', '白一寧'],
     synopsis: '洪熙元年，太子朱瞻基必须在十五日内从南京赶回北京继承大统。一路追杀不断，他与小捕快吴定缘、女医苏荆溪结成生死同盟。' },
   { slug: 'youzui', kind: 'tv', name: '我的有罪之人', nameTw: '偽裝戀愛', year: 2026, rating: 9.0, status: '全12集', episodes: 12,
     genres: ['喜剧', '爱情'], region: '韩国', poster: 'mYHOyGFCQXOZClvDiMfxVJQJzyi.jpg',
@@ -100,6 +104,7 @@ export const seedCatalog: Title[] = [
     synopsis: '一宗沉寂十年的连环失踪案重燃，听障法医凭着对声音残响的异常敏感，从无声处听见凶手的呼吸。' },
   { slug: 'taiyangyu', kind: 'tv', name: '今天是太阳雨', nameTw: '今天是太陽雨', year: 2026, rating: 8.1, status: '全26集', episodes: 26,
     genres: ['爱情', '青春'], region: '华语', poster: 'reDzSqynyCv734aXv9NflnpflMo.jpg',
+    director: ['許南風'], actors: ['鄭雨喬', '陳硯舟'],
     synopsis: '倔强少女郑雨与孤独少年陈砚周，两人从校园竞争对手逐渐成为彼此生命中的光，共同面对人生暴雨。' },
   { slug: 'xiaocheng', kind: 'tv', name: '小城良方', year: 2026, rating: 8.5, status: '全29集', episodes: 29,
     genres: ['剧情', '医疗'], region: '华语', poster: 'fONYOXlKcphO290BSGxSCjnMPZg.jpg',

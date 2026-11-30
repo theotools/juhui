@@ -30,12 +30,19 @@ const ov = overrides as Record<string, Override>;
 
 function normalize(t: Title): Title {
   const o = ov[t.slug];
+  const list = (v: unknown, max: number): string[] =>
+    (Array.isArray(v) ? v : String(v ?? '').split(/[,，、]/))
+      .map((s) => String(s).trim())
+      .filter(Boolean)
+      .slice(0, max);
   const base: Title = {
     ...t,
     genres: Array.isArray(t.genres) ? t.genres : String(t.genres ?? '').split(',').filter(Boolean),
     region: t.region ?? '',
     status: t.status ?? '',
     episodes: t.episodes ?? 1,
+    director: list(t.director, 3),
+    actors: list(t.actors, 8),
   };
   return o ? { ...base, name: o.name ?? base.name, status: o.status ?? base.status } : base;
 }
@@ -101,6 +108,7 @@ export const searchIndex = () =>
     p: t.poster,
     st: t.status,
     sc: t.rating ?? 0,
+    a: (t.actors ?? []).join(','),
   }));
 
 export const stats = () => ({

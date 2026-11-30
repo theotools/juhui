@@ -50,6 +50,14 @@ const slugify = (name, year) =>
 
 const posterOf = (url) => (IMAGE_PROXY && url ? `${IMAGE_PROXY}${encodeURIComponent(url)}` : url);
 
+/** 演職員：macCMS 的 vod_director / vod_actor，用「,、/」切 */
+const splitCast = (raw, max) =>
+  String(raw ?? '')
+    .split(/[,，、\/]/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, max);
+
 /** vod_play_from / vod_play_url → Line[] */
 function parseLines(from, urls, weight) {
   const froms = String(from ?? '').split('$$$').filter(Boolean);
@@ -156,6 +164,9 @@ for (const src of sources) {
         prev.status = String(v.vod_remarks ?? '').slice(0, 40) || prev.status;
         prev.lastSeen = now;
         if (!prev.poster && v.vod_pic) prev.poster = posterOf(v.vod_pic);
+        // 演職員：邊個源有就補邊個（唔覆蓋已有）
+        if (!prev.director?.length && v.vod_director) prev.director = splitCast(v.vod_director, 3);
+        if (!prev.actors?.length && v.vod_actor) prev.actors = splitCast(v.vod_actor, 8);
       } else {
         lib.set(key, {
           slug: key,
@@ -173,6 +184,8 @@ for (const src of sources) {
           region: String(v.vod_area ?? '').slice(0, 20),
           poster: posterOf(String(v.vod_pic ?? '')),
           synopsis: strip(v.vod_content).slice(0, 300),
+          director: splitCast(v.vod_director, 3),
+          actors: splitCast(v.vod_actor, 8),
           views: 0,
           lines,
           source: src.id,

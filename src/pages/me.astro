@@ -8,8 +8,14 @@ import Base from '../layouts/Base.astro';
   </div>
   <div id="out"></div>
 
+  <div class="cathead" style="padding-top:26px">
+    <h2 style="font-size:15px;font-weight:800">最近睇過</h2>
+  </div>
+  <div id="hist"></div>
+
   <script>
     import { clientPoster } from '../lib/poster';
+    import { history, removeHistory } from '../lib/watchlist';
 
     type Entry = {
       slug: string;
@@ -78,6 +84,47 @@ import Base from '../layouts/Base.astro';
     document.getElementById('clear')?.addEventListener('click', () => {
       if (confirm('清空全部追劇？')) write([]);
     });
+
+    // ---- 最近睇過（觀看歷史）----
+    const histBox = document.getElementById('hist');
+
+    const fmt = (t?: number) => {
+      const s = Math.max(0, Math.round(t ?? 0));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    };
+
+    function renderHist() {
+      if (!histBox) return;
+      const list = history();
+      if (!list.length) {
+        histBox.innerHTML = '<div class="empty" style="padding:20px 16px">仲未有觀看紀錄<br><span style="font-size:11px">睇片就會自動記低進度，唔使加入追劇</span></div>';
+        return;
+      }
+      histBox.innerHTML =
+        '<div class="rlist">' +
+        list
+          .map(
+            (e) => `<div class="rrow">
+              <a href="/watch/${e.slug}?ep=${e.ep || 1}" style="display:flex;gap:11px;align-items:center;flex:1;min-width:0">
+                <img src="${poster(e.poster)}" loading="lazy" onerror="this.style.visibility='hidden'">
+                <span class="m"><span class="t"${e.nameTw ? ` data-tw="${e.nameTw}"` : ''}>${e.name}</span>
+                <span class="s">第 ${e.ep || 1} 集 · 睇到 ${fmt(e.t)}</span></span>
+              </a>
+              <button class="rm" data-hist="${e.slug}" aria-label="移除紀紀錄">✕</button>
+            </div>`
+          )
+          .join('') +
+        '</div>';
+
+      histBox.querySelectorAll<HTMLButtonElement>('[data-hist]').forEach((b) =>
+        b.addEventListener('click', () => {
+          removeHistory(b.dataset.hist!);
+          renderHist();
+        })
+      );
+    }
+
+    renderHist();
 
     render();
     addEventListener('fav:change', render);

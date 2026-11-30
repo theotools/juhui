@@ -9,7 +9,7 @@ test('首頁渲染無 console error', async ({ page }) => {
 
   await page.goto('/');
   await expect(page.locator('h1').first()).toBeVisible();
-  await expect(page.locator('.rail').first()).toBeVisible();
+  await expect(page.locator('[data-hero-rail] .rail')).toBeVisible();
   expect(errs.filter((e) => !/favicon|img\/|Failed to load resource/i.test(e))).toEqual([]);
 });
 
@@ -50,6 +50,51 @@ test('播放頁有播放器同選集', async ({ page }) => {
   await expect(page.locator('.stage video')).toBeAttached();
   await expect(page.locator('.eps a').count()).resolves.toBeGreaterThan(0);
   await expect(page.locator('.lines button').first()).toBeVisible();
+});
+
+test('播放頁顯示演職員，演員名可搜尋', async ({ page }) => {
+  await page.goto('/watch/liangjing15');
+  await expect(page.locator('.castbox .lab').first()).toHaveText('导演');
+  await expect(page.locator('.castbox')).toContainText('沈亦舟');
+
+  // 撳演員名 → 搜尋應該搵到同一部片
+  await page.locator('.castbox a', { hasText: '沈亦舟' }).first().click();
+  await page.waitForURL(/\/search\?q=/);
+  await expect(page.locator('#out .card').first()).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('.sres, #out .sres, #out div').first()).toContainText('結果');
+});
+
+test('繼續观看：首頁會出現上次睇到嘅片', async ({ page }) => {
+  const hist = [
+    {
+      slug: 'liangjing15',
+      name: '两京十五日',
+      kind: 'tv',
+      year: 2026,
+      poster: '',
+      status: '更新至18集',
+      ep: 3,
+      t: 120,
+      dur: 600,
+      at: Date.now(),
+    },
+  ];
+  await page.goto('/');
+  // 加頁面載入後先塞（唔用 addInitScript，否則每次導航都會重新塞返）
+  await page.evaluate((h) => localStorage.setItem('juhui_hist', JSON.stringify(h)), hist);
+  await page.reload();
+
+  await expect(page.locator('#cwSec')).toBeVisible();
+  const card = page.locator('#cwRail .card').first();
+  await expect(card).toHaveAttribute('href', /watch\/liangjing15\?ep=3/);
+
+  // 刪除紀錄後橫欄要消失
+  await page.goto('/me');
+  await page.locator('[data-hist]').first().click();
+  await expect(page.locator('#hist .rrow')).toHaveCount(0);
+
+  await page.goto('/');
+  await expect(page.locator('#cwSec')).toBeHidden();
 });
 
 test('直播頁可以揀台（換台唔使刷新）', async ({ page }) => {

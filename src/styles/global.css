@@ -201,6 +201,10 @@ button { font-family: inherit; }
 }
 .card .ov .r { font-size: 10px; color: rgba(255, 255, 255, .68); margin-top: 2px; display: flex; gap: 6px; }
 .card .ov .r b { color: var(--acc); }
+.card .cwbar {
+  display: block; height: 3px; margin-top: 6px; border-radius: 3px;
+  background: var(--acc); box-shadow: 0 0 6px rgba(0, 0, 0, .5);
+}
 
 /* ---------------- topic + genre ---------------- */
 .tgrid2 { display: grid; grid-template-columns: 1fr; gap: 9px; padding: 0 16px; }
@@ -297,6 +301,22 @@ button { font-family: inherit; }
   font-size: 10.5px; color: rgba(255, 255, 255, .62); border: 1px solid var(--line);
   background: rgba(255, 255, 255, .04); padding: 4px 10px; border-radius: 999px;
 }
+.tagrow a:hover { color: #fff; border-color: var(--ring); }
+
+/* ---------------- 演職員 ---------------- */
+.castbox {
+  margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.castbox p { font-size: 11.5px; line-height: 2; color: rgba(255, 255, 255, .8); }
+.castbox .lab {
+  font-size: 9.5px; font-weight: 700; color: var(--acc);
+  margin-right: 8px; padding: 2px 8px; border-radius: 999px;
+  background: var(--soft); box-shadow: inset 0 0 0 1px var(--ring);
+}
+.castbox a { color: rgba(255, 255, 255, .88); }
+.castbox a:hover { color: var(--acc); }
+.castbox i { font-style: normal; color: rgba(255, 255, 255, .28); margin: 0 6px; }
 .epbox {
   margin: 20px 16px 0; border: 1px solid rgba(255, 255, 255, .08);
   border-radius: 14px; background: rgba(255, 255, 255, .025); padding: 13px;

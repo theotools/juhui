@@ -8,37 +8,38 @@
 
 ## ⭐ 接手狀態（handoff 時睇呢段先）
 
-**更新日期：2026-11-30。基本盤全部綠燈，唔使由頭排查：**
+**更新日期：2026-12-01。基本盤全部綠燈，唔使由頭排查：**
 
 ```
 npm run check    → 0 errors / 0 warnings
-npm run build    → 45 頁（有真採集資料時會去到 300+ 頁）
-npx playwright test → 13 passed + 1 skipped（冇 generated 資料時）
+npm run build    → 1,922 頁（2,060 部真片，probe 清理死線後）
+npx playwright test → 16 passed + 1 skipped
 npm run test:smoke  → sync + build 全過
-git              → master，最新 commit「feat: 直播電視頁…」
+git              → master，「feat: 片庫大升級…」起有演職員＋繼續观看
 ```
 
-**已經有真片源！** `scripts/sources.mjs` 有 4 個 macCMS 接口
-（lzi / dytt / wwzy / ikun），`npm run sync` + `npm run probe` 之後
-`src/data/generated/library.json` 會有約 250–290 部真片、312 個 `/watch/*` 頁。
-m3u8 實測存活率 ~97%（抽 40 條死 1 條）。
+**片庫已經係真・規模**：`MAX_PAGES` 預設 40 頁／源 × 4 源 → **2,060 部**
+（剧集 777 / 短劇 450 / 動漫 333 / 綜藝 300 / 電影 200），probe 三輪清走 250+ 死線路。
+`library.json` 約 8 MB（git 忽略）——**新 clone 唔會有**，要自己 `npm run sync && npm run probe×3`。
+
+### 性能紅線（改版面時要守）
+
+片庫過千之後，**任何「全量 render」嘅頁面都會令 HTML 爆 MB 級**。現時守則：
+- 首頁每條橫欄最多 `RAIL_N = 15` 張卡（index.astro）
+- 專題頁 `/topic/[slug]` 上限 60 張（其餘跳去分類頁）
+- `/search` 內建索引 JSON island ~560 KB、`/rank` meta island ~600 KB —— 再加欄位前先諗清楚
 
 ### 最後完成咗咩
 
-1. **真片源接入**：`scripts/sources.mjs` 填咗 4 個 macCMS 接口；
-   `npm run sync`（多頁並行）+ `npm run probe`（帶 Referer 防誤判死鏈）→ 250+ 部真片
-2. **直播電視模組 `/live`**：`src/data/live.ts`（頻道清單，暫時係示範流，等你換真源）
-   + `LivePlayer.astro`（hls.js、代理→直連 fallback、記住上次睇嘅台、分類過濾）
-   ＋ e2e「直播頁可以揀台」
-3. **分類頁即時篩選／排序**（`src/lib/filters.ts` + `PosterCard` data-* 屬性）＋ e2e
-4. **首頁地區分頁過濾海報軌**（`index.astro` `#railTabs`）＋ e2e
-5. **搜尋口語別名**（`search.astro` `ALIAS`：「韓劇→韩国」「短剧/动漫/综艺/电影」→ 分類）
-6. **簡繁切換**（`src/lib/zh.ts` + `Base.astro` `#langBtn`）：OpenCC 詞庫級轉換，
-   有 `nameTw` 嘅片名用片庫官方譯名（`data-tw`），OpenCC「面→麵」陷阱用 `fixMian()` 修正 ＋ e2e
-   （SSR 版位 + 搜尋 / 追劇 / 榜單 / 後台嘅 client 渲染位都滲透晒）
-7. **自訂 404 頁**（`src/pages/404.astro`）
-8. **dev 圖片代理問題**：client render 一律用 `src/lib/poster.ts` → `clientPoster()`（dev 直連、prod 走 `/img`）
-9. **修好三個 production bug**（本機 `wrangler pages dev` 實測通過）：
+1. **片庫大升級（升級路線①）**：`MAX_PAGES=40` → **2,060 部真片**、probe 三輪清死線
+2. **演職員（升級路線②）**：sync 抓 `vod_director` / `vod_actor`
+   → watch 頁新增「导演／主演」區塊（.castbox，演員名可撳去搜尋）
+   → 搜尋索引加 `a:` 欄位：**打演員名都搵到戲**
+3. **繼續观看（升級路線③）**：
+   - `src/lib/watchlist.ts` 新增 `juhui_hist` store（24 部上限、記 ep＋秒數＋片長）
+   - Player 攞 stage data-* 記錄播放進度；返嚟會自動跳上上次睇嘅位（>30 秒先記）
+   - 首頁「继续观看」橫欄（有進度條 .cwbar 顯示睇咗幾 %）
+   - `/me` 加「最近睇過」區塊，可逐條刪除 ＋ e2e×2
    - `functions/img.ts` → 搬去 **`functions/img/[[path]].ts`**（原本 `/img/tmdb/*` 根本中唔到 Function）
    - `public/_routes.json` 重疊規則（`/api/*` + `/api/admin/*`）會令 wrangler 拒絕啟動 → 改成 `/m3u8*`,`/img`,`/img/*`,`/track`,`/api/*`
    - Pages Function `throw new Response()` 變 500 → 加 `functions/api/admin/_auth.ts` 嘅 **`withAuth()`** wrapper

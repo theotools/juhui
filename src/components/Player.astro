@@ -1,11 +1,13 @@
 ---
 import type { Line } from '../data/catalog';
 
-const { poster, lines, ep, slug } = Astro.props as {
+const { poster, lines, ep, slug, meta = {} as Record<string, string> } = Astro.props as {
   poster: string;
   lines: Line[];
   ep: number;
   slug: string;
+  /** 給「繼續观看」記錄用 */
+  meta?: { name?: string; nameTw?: string; kind?: string; year?: number | string; posterPath?: string; status?: string };
 };
 
 const valid = lines.filter((l) => l.episodes.length);
@@ -16,7 +18,17 @@ const payload = JSON.stringify(
   }))
 );
 ---
-<div class="stage" data-slug={slug} data-ep={ep}>
+<div
+  class="stage"
+  data-slug={slug}
+  data-ep={ep}
+  data-name={meta.name ?? ''}
+  data-nametw={meta.nameTw ?? ''}
+  data-kind={meta.kind ?? ''}
+  data-year={String(meta.year ?? '')}
+  data-posterpath={meta.posterPath ?? ''}
+  data-status={meta.status ?? ''}
+>
   <video id="v" poster={poster} playsinline controls preload="metadata"></video>
   <div class="top">
     <span>正片 · 第 {ep} 集</span>
@@ -43,7 +55,7 @@ const payload = JSON.stringify(
 
 <script>
   import Hls from 'hls.js';
-  import { setProgress } from '../lib/watchlist';
+  import { setProgress, recordHistory, getProgress } from '../lib/watchlist';
   import { track } from '../lib/track';
 
   type LineInfo = { name: string; url: string };
@@ -123,6 +135,15 @@ const payload = JSON.stringify(
           health[lines[i].url] = (health[lines[i].url] ?? 0) + 1;
           saveHealth();
           track('play', { slug, line: lines[i].name, ep });
+
+          // 續播：上次同一集睇過超過 30 秒，就跳返去嗰個位
+          const prog = getProgress(slug);
+          if (prog?.ep === ep && (prog.t ?? 0) > 30 && video!.duration > (prog.t ?? 0) + 15) {
+            video!.currentTime = prog.t!;
+          }
+
+          recordPlay(video!.currentTime || 0);
+
           fetch('/api/play', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
@@ -130,7 +151,7 @@ const payload = JSON.stringify(
             keepalive: true,
           }).catch(() => {});
           video!.play().catch(() => {});
-          if (resume) video!.currentTime = resume;
+          if (resume) video!.currentTime = Math.max(video!.currentTime, resume);
         });
 
         hls.on(Hls.Events.ERROR, (_e, data) => {
@@ -208,12 +229,29 @@ const payload = JSON.stringify(
     });
     if (routeTxt) routeTxt.textContent = useProxy ? '代理' : '直連';
 
-    // 記住觀看進度（每 10 秒一次）
+    // 記住觀看進度（每 10 秒一次）：追劇清單 + 觀看歷史一齊記
     let lastSaved = 0;
+    const recordPlay = (t: number) => {
+      if (t < 30) return;
+      recordHistory({
+        slug,
+        name: stage.dataset.name ?? slug,
+        nameTw: stage.dataset.nametw || undefined,
+        kind: stage.dataset.kind ?? 'tv',
+        year: Number(stage.dataset.year) || 0,
+        poster: stage.dataset.posterpath ?? '',
+        status: stage.dataset.status ?? '',
+        ep,
+        t: Math.round(t),
+        dur: Number.isFinite(video.duration) ? Math.round(video.duration) : undefined,
+      });
+      setProgress(slug, ep);
+    };
+
     video.addEventListener('timeupdate', () => {
       if (video.currentTime - lastSaved < 10) return;
       lastSaved = video.currentTime;
-      setProgress(slug, ep);
+      recordPlay(video.currentTime);
     });
 
     if (btns.length) {

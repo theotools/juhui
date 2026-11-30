@@ -9,7 +9,9 @@ export function getStaticPaths() {
 }
 
 const t = byTopicSlug(Astro.params.slug!)!;
-const list = byKind(t.kind).filter((x) => !t.genre || x.genres.includes(t.genre));
+/** 專題係策展位，唔係全量列表——限 60 部，其餘叫用戶去分類頁 */
+const all = byKind(t.kind).filter((x) => !t.genre || x.genres.includes(t.genre));
+const list = all.slice(0, 60);
 ---
 <Base title={`${t.title} — 剧汇 JUHUI`} desc={`${t.desc} · 共 ${list.length} 部。`}>
   <div class="crumb">
@@ -18,12 +20,16 @@ const list = byKind(t.kind).filter((x) => !t.genre || x.genres.includes(t.genre)
 
   <div class="rhead">
     <h1>{t.title}</h1>
-    <p>{t.desc} · 共 {list.length} 部</p>
+    <p>{t.desc} · 共 {all.length} 部{all.length > list.length ? `（此頁顯示 ${list.length} 部）` : ''}</p>
   </div>
 
   <div class="grid">
     {list.map((item) => <PosterCard item={item} />)}
   </div>
+
+  {all.length > list.length && (
+    <div class="pager"><a href={`/${t.kind}`}>睇晒全部 ›</a></div>
+  )}
 
   {list.length === 0 && <div class="empty">呢個專題暫時未有作品，去 <a href="/" style="color:var(--acc)">首頁</a> 睇下。</div>}
 </Base>

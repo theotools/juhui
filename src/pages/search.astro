@@ -46,7 +46,7 @@ const kindChips: [string, string][] = [
   <script>
     import { clientPoster } from '../lib/poster';
 
-    type LocalRow = { s: string; n: string; n2: string; k: string; y: number; g: string; r: string; p: string; st: string };
+    type LocalRow = { s: string; n: string; n2: string; k: string; y: number; g: string; r: string; p: string; st: string; a?: string };
 
     const out = document.getElementById('out') as HTMLElement;
     const input = document.getElementById('q') as HTMLInputElement;
@@ -111,6 +111,7 @@ const kindChips: [string, string][] = [
               norm(x.n2).includes(t) ||
               norm(x.g).includes(t) ||
               norm(x.r).includes(t) ||
+              norm(x.a ?? '').includes(t) ||
               norm(KIND[x.k] ?? x.k).includes(t)
           )
         );

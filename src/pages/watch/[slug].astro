@@ -54,7 +54,20 @@ const sub = related(item, 6);
     <span style="color:rgba(255,255,255,.7)">{item.name}</span>
   </div>
 
-  <Player poster={posterUrl(item.poster, 'w780')} lines={lines} ep={ep} slug={item.slug} />
+  <Player
+    poster={posterUrl(item.poster, 'w780')}
+    lines={lines}
+    ep={ep}
+    slug={item.slug}
+    meta={{
+      name: item.name,
+      nameTw: item.nameTw,
+      kind: item.kind,
+      year: item.year,
+      posterPath: item.poster,
+      status: item.status,
+    }}
+  />
 
   <div class="wtitle">
     <h1 data-tw={item.nameTw || undefined}>{item.name}</h1>
@@ -85,6 +98,33 @@ const sub = related(item, 6);
       {item.region && <a href={`/${item.kind}`}>{item.region}</a>}
       {item.year ? <a href={`/${item.kind}`}>{item.year}</a> : null}
     </div>
+
+    {(item.director?.length || item.actors?.length) && (
+      <div class="castbox">
+        {item.director?.length ? (
+          <p>
+            <span class="lab">导演</span>
+            {item.director.map((d, i) => (
+              <>
+                {i > 0 && <i> / </i>}
+                <a href={`/search?q=${encodeURIComponent(d)}`}>{d}</a>
+              </>
+            ))}
+          </p>
+        ) : null}
+        {item.actors?.length ? (
+          <p>
+            <span class="lab">主演</span>
+            {item.actors.map((a, i) => (
+              <>
+                {i > 0 && <i> / </i>}
+                <a href={`/search?q=${encodeURIComponent(a)}`}>{a}</a>
+              </>
+            ))}
+          </p>
+        ) : null}
+      </div>
+    )}
   </div>
 
   <div class="epbox">
