@@ -30,7 +30,8 @@
     "build:full": "npm run sync && npm run probe && npm run images && npm run pull && npm run index:search && npm run build",
     "test:sync": "node scripts/_sync-smoke.mjs",
     "test:smoke": "node scripts/_sync-smoke.mjs && node scripts/_build-smoke.mjs",
-    "mock:api": "node scripts/_mock-api.mjs 8099"
+    "mock:api": "node scripts/_mock-api.mjs 8099",
+    "bundle": "node scripts/bundle.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",

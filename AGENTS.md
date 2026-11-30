@@ -6,6 +6,67 @@
 
 ---
 
+## ⭐ 接手狀態（handoff 時睇呢段先）
+
+**更新日期：2026-11-30。基本盤全部綠燈，唔使由頭排查：**
+
+```
+npm run check    → 0 errors / 0 warnings
+npm run build    → 44 頁
+npx playwright test → 12 passed + 1 skipped（未採集，正常）
+npm run test:smoke  → sync 9 項 + build 19 項全過
+git              → repo 已 init，單一 commit「init: …」（9880723）
+```
+
+### 最後完成咗咩
+
+1. **分類頁即時篩選／排序**（`src/lib/filters.ts` + `PosterCard` data-* 屬性）＋ e2e
+2. **首頁地區分頁過濾海報軌**（`index.astro` `#railTabs`）＋ e2e
+3. **搜尋口語別名**（`search.astro` `ALIAS`：「韓劇→韩国」「短剧/动漫/综艺/电影」→ 分類）
+4. **簡繁切換**（`src/lib/zh.ts` + `Base.astro` `#langBtn`）：OpenCC 詞庫級轉換，
+   有 `nameTw` 嘅片名用片庫官方譯名（`data-tw`），OpenCC「面→麵」陷阱用 `fixMian()` 修正 ＋ e2e
+5. **自訂 404 頁**（`src/pages/404.astro`）
+6. **dev 圖片代理問題**：client render 一律用 `src/lib/poster.ts` → `clientPoster()`（dev 直連、prod 走 `/img`）
+7. **修好三個 production bug**（本機 `wrangler pages dev` 實測通過）：
+   - `functions/img.ts` → 搬去 **`functions/img/[[path]].ts`**（原本 `/img/tmdb/*` 根本中唔到 Function）
+   - `public/_routes.json` 重疊規則（`/api/*` + `/api/admin/*`）會令 wrangler 拒絕啟動 → 改成 `/m3u8*`,`/img`,`/img/*`,`/track`,`/api/*`
+   - Pages Function `throw new Response()` 變 500 → 加 `functions/api/admin/_auth.ts` 嘅 **`withAuth()`** wrapper
+8. **後台本機可用**：`overrides.ts` 冇 `GH_*` 時走記憶體模式（回 `local:true`）、
+   `_auth.ts` dev 放行判斷移到 token 檢查之前、`sync.mjs` 改多頁並行（`CONCURRENCY`）
+
+### 已實測通過嘅本機驗證（可信，唔使重做）
+
+```powershell
+npm run db:migrate:local
+npm run build ; npx wrangler pages dev dist --port 8788
+# /img/tmdb/w185/nKhiK99WZohc3fJsTXJLf4SrSEY.jpg → 200 image/webp
+# /m3u8?u=https%3A%2F%2Ftest-streams.mux.dev%2Fx36xhzz%2Fx36xhzz.m3u8 → 200 mpegurl
+# POST /api/play {slug:nimen,ep:1} → 204；GET /api/rank?h=24 → rows[0].plays=1（再 POST 去重）
+# GET /api/admin/{audit,titles,overrides} → 200；PUT overrides → {"ok":true,"local":true}
+# POST /api/admin/import（中文 JSON）→ 匯入成功、audit 有紀錄、DELETE/PATCH 正常
+```
+
+### 接落手最值得做（優先次序）
+
+1. **真片源入庫**：`scripts/sources.mjs` 仲係空陣列 —— 貼 macCMS 接口落去跑 `npm run sync`，
+   或者喺 `/sources` 用介面匯出 `library.json`（可以用 `npm run mock:api` 先試流程）。
+   冇真資料之前，`/watch/*` 播緊示範流。
+2. **Cloudflare 實際部署**：D1 id 未填（`wrangler.toml` 仍係 `REPLACE_WITH_YOUR_D1_ID`）、
+   `GH_*` / `DEPLOY_HOOK` / `ACCESS_TEAM,AUD` 未設。照 TUTORIAL 第 7 步做。
+3. **直播電視模組**（原計劃有，未做）＋ 繁體模式補埋 client 動態渲染位
+   （`me.astro` / `rank.astro` / `admin.astro` 由 localStorage／API render，冇 `data-tw`）。
+4. `me.astro` 追劇清單只存 `name`，切繁體靠機器轉（可接受）；想靚就存埋 `nameTw`。
+
+### 換人前注意
+
+- **唔好貼超過 4 張截圖入對話**（模型圖片輸入上限會令成個 session 卡死）；
+  驗 UI 用 DOM 讀取（TUTORIAL 第 4 步個 snippet）。
+- `dev.log` / `mock.log` / `.wrangler/` 已入 `.gitignore`，唔使理。
+- 改完最低門檻：`npm run check && npm run build && npm run test:smoke && npx playwright test`。
+
+
+---
+
 ## 0. 一分鐘版
 
 ```
@@ -16,6 +77,7 @@ npm run preview  → 用 dist 預覽
 npm run check    → astro check（型別，0 error 0 warning）
 npm run test:smoke  → 假 macCMS 接口跑 sync + 假資料跑 build（唔使網絡）
 npx playwright test  → E2E
+npm run bundle   → 打包全部原始碼做一個 md（俾另一個模型食）
 ```
 
 - Node **>= 22.18**（`package.json` engines）。
@@ -173,6 +235,12 @@ Pages Functions **唔會**幫你轉（只有 Remix / React Router 會），結�
 （之前試過讀 `import.meta.env` 搞到唔一致，已經改死 24。）
 
 ---
+
+- **簡繁切換**：`Base.astro` 嘅 `#langBtn`（header 工具膠囊，繁時顯示「繁」）。
+  邏輯全在 `src/lib/zh.ts`（OpenCC + `fixMian()` 修正「面→麵」陷阱）。
+  片名有官方繁體譯名就用 `data-tw` 屬性（PosterCard / hero / watch h1 已加），
+  新嘅 client-render 片名想用官方譯名就照樣加 `data-tw={nameTw}`。
+  偏好存 `localStorage.juhui_lang`。
 
 ## 4. 前端慣例
 
