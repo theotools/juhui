@@ -46,7 +46,6 @@ function parseCatalog(src) {
   return out;
 }
 
-const catalogSrc = await readFile(OUT_SEED, 'utf8');
 const seeds = parseCatalog(catalogSrc);
 const lib = JSON.parse(await readFile(OUT_LIB, 'utf8'));
 
@@ -69,11 +68,9 @@ for (const s of seeds) {
   if (s.nameTw) keys.push(normTitle(s.nameTw));
 
   let hit = null;
-  let matchedKey = '';
   for (const k of keys) {
     if (idx.has(k)) {
       hit = idx.get(k)[0];
-      matchedKey = k;
       break;
     }
   }
@@ -82,7 +79,6 @@ for (const s of seeds) {
     for (const [k, arr] of idx) {
       if (k.startsWith(normTitle(s.name).slice(0, 8))) {
         hit = arr[0];
-        matchedKey = k;
         break;
       }
     }
