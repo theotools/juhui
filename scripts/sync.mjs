@@ -48,6 +48,16 @@ const slugify = (name, year) =>
     .replace(/^-|-$/g, '')
     .slice(0, 40)}-${year || 0}`;
 
+/** 種子片名 normalize —— 用嚟同採集做「跨源片名合併」對比 */
+const normTitle = (s) =>
+  String(s ?? '')
+    // 去掉「第N季」「第N集」「S1」「Season X」等後綴
+    .replace(/第[一二三四五六七八九十\d]+[季集]/g, '')
+    .replace(/Season\s*\d+/gi, '')
+    .replace(/\s+/g, '')
+    .replace(/[\s·・:：,，.。·\-—_()（）\[\]【】]/g, '')
+    .toLowerCase();
+
 const posterOf = (url) => (IMAGE_PROXY && url ? `${IMAGE_PROXY}${encodeURIComponent(url)}` : url);
 
 /** 演職員：macCMS 的 vod_director / vod_actor，用「,、/」切 */
