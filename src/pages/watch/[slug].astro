@@ -192,6 +192,19 @@ const sub = related(item, 6);
     const eps = document.getElementById('eps');
     const rng = document.querySelector('.ephd .rng');
 
+    // static build 嘅 aria-current 係硬編碼 ep 1；照 ?ep= 改返高亮
+    const cur = Number(new URLSearchParams(location.search).get('ep') || 0);
+    if (cur >= 1) {
+      eps?.querySelectorAll('a[data-n]').forEach((a) => {
+        const n = Number(a.getAttribute('data-n'));
+        if (n === cur) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+      // 如果當前集唔喺第一個範圍，自動跳去相應範圍按鈕
+      const btn = rng?.querySelector<HTMLButtonElement>(`button[data-from="${Math.floor((cur - 1) / 60) * 60 + 1}"]`);
+      if (btn) btn.click();
+    }
+
     const render = (from, rev) => {
       if (!eps) return;
       const list = [];

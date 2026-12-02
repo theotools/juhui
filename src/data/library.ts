@@ -25,6 +25,15 @@ const pick = (name: string): Title[] => {
 const scraped = pick('library');
 const fromDb = pick('db');
 
+/**
+ * seed-links.json（scripts/seed-merge.mjs --write 產生）
+ * 記住手寫種子喺採集庫配對到嘅真 m3u8 線路，以片名做 join key
+ * （種子 slug 同採集 slug 唔對應，唔可以用 slug join）
+ */
+type SeedLink = { seedSlug: string; matchedVia: string; lines: Line[] };
+const seedLinks = pick('seed-links') as unknown as SeedLink[];
+const linkByName = new Map(seedLinks.map((s) => [s.seedSlug, s.lines]));
+
 type Override = { hidden?: boolean; pinned?: number; name?: string; status?: string };
 const ov = overrides as Record<string, Override>;
 
@@ -51,6 +60,12 @@ const merged = new Map<string, Title>();
 for (const t of seedCatalog) if (t?.slug) merged.set(t.slug, t);
 for (const t of scraped) if (t?.slug) merged.set(t.slug, { ...merged.get(t.slug), ...t });
 for (const t of fromDb) if (t?.slug) merged.set(t.slug, { ...merged.get(t.slug), ...t });
+
+/** 種子片有 seed-links 配對到真 m3u8 就貼上去（種子自身冇 lines 先貼，唔好蓋採集結果） */
+for (const [, t] of merged) {
+  const real = linkByName.get(t.name) ?? linkByName.get(t.nameTw ?? '');
+  if (!t.lines?.length && real?.length) t.lines = real;
+}
 
 export const catalog: Title[] = [...merged.values()]
   .map(normalize)
@@ -93,7 +108,6 @@ export const linesOf = (t: Title): Line[] => {
 /** 有真實線路？（示範流唔算） */
 export const hasRealLines = (t: Title) =>
   !!t.lines?.length && t.lines.some((l) => l.episodes?.some((e) => !/test-streams|tears-of-steel/.test(e.url)));
-
 
 /** 搜尋索引（給 /search 內建 fallback 用） */
 export const searchIndex = () =>

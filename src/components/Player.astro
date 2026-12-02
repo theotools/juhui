@@ -15,6 +15,7 @@ const payload = JSON.stringify(
   valid.map((l) => ({
     name: l.name,
     url: l.episodes.find((e) => e.n === ep)?.url ?? l.episodes[0]?.url ?? '',
+    eps: Object.fromEntries(l.episodes.map((e) => [e.n, e.url])),
   }))
 );
 ---
@@ -31,7 +32,7 @@ const payload = JSON.stringify(
 >
   <video id="v" poster={poster} playsinline controls preload="metadata"></video>
   <div class="top">
-    <span>正片 · 第 {ep} 集</span>
+    <span id="epNow">正片 · 第 {ep} 集</span>
     <span id="st">待機</span>
   </div>
   <div class="msg" id="msg">選擇線路開始播放</div>
@@ -58,15 +59,21 @@ const payload = JSON.stringify(
   import { setProgress, recordHistory, getProgress } from '../lib/watchlist';
   import { track } from '../lib/track';
 
-  type LineInfo = { name: string; url: string };
+  type LineInfo = { name: string; url: string; eps?: Record<string, string> };
 
   const stage = document.querySelector<HTMLElement>('.stage');
   const video = document.getElementById('v') as HTMLVideoElement | null;
 
   if (stage && video) {
     const slug = stage.dataset.slug || '';
-    const ep = Number(stage.dataset.ep || 1);
     const lines = JSON.parse(document.getElementById('lineData')?.textContent || '[]') as LineInfo[];
+
+    // static build 嘅 data-ep 係 build time 硬編碼；真正想播嘅集數由 ?ep= 讀返先準
+    const qEp = Number(new URLSearchParams(location.search).get('ep') || 0);
+    let ep = Number(stage.dataset.ep || 1);
+    if (qEp >= 1) ep = qEp;
+    const epNow = document.getElementById('epNow');
+    if (epNow) epNow.textContent = `正片 · 第 ${ep} 集`;
     const msg = document.getElementById('msg');
     const st = document.getElementById('st');
     const btns = [...document.querySelectorAll<HTMLButtonElement>('#lineRow button[data-i]')];
@@ -135,7 +142,6 @@ const payload = JSON.stringify(
           health[lines[i].url] = (health[lines[i].url] ?? 0) + 1;
           saveHealth();
           track('play', { slug, line: lines[i].name, ep });
-
           // 續播：上次同一集睇過超過 30 秒，就跳返去嗰個位
           const prog = getProgress(slug);
           if (prog?.ep === ep && (prog.t ?? 0) > 30 && video!.duration > (prog.t ?? 0) + 15) {
@@ -193,6 +199,9 @@ const payload = JSON.stringify(
       }
     }
 
+    /** 揀選集 URL：?ep= 優先，冇就返 build 時嗰集 */
+    const pickUrl = (l: LineInfo) => l.eps?.[ep] || l.url;
+
     function play(i: number, keepTime = true) {
       const line = lines[i];
       if (!line?.url) return;
@@ -202,10 +211,9 @@ const payload = JSON.stringify(
       btns.forEach((b, k) => b.classList.toggle('on', k === i));
 
       const resume = keepTime ? video!.currentTime : 0;
-      const list = candidates(line.url);
+      const list = candidates(pickUrl(line));
       mount(i, list[0], resume);
     }
-
     // 按健康度排序，健康嘅排前
     const sorted = btns
       .map((b) => ({ b, i: Number(b.dataset.i), s: health[lines[Number(b.dataset.i)]?.url] ?? 0 }))
