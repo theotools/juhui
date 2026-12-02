@@ -6,11 +6,8 @@
  * by fuzzy normalized title comparison (incl. 繁/簡, season suffixes, punctuation).
  *
  * Output: a JSON patch file that maps each seed slug to a list of real macCMS
- * lines. You can then:
- *   1) paste the matching lines into catalog.ts seed entries directly (Option A), OR
- *   2) add them to a "seed-links.json" that library.ts will overlay (Option B)
- *
- * Recommended: Option B — cleanest and auto-refreshes with every sync.
+ * lines. library.ts then imports this JSON and overlays it onto the seed catalog,
+ * so that seeds automatically pick up real macCMS m3u8 lines.
  *
  * Usage:
  *   node scripts/seed-merge.mjs                # preview mode (console)
@@ -46,6 +43,7 @@ function parseCatalog(src) {
   return out;
 }
 
+const catalogSrc = await readFile(OUT_SEED, 'utf8');
 const seeds = parseCatalog(catalogSrc);
 const lib = JSON.parse(await readFile(OUT_LIB, 'utf8'));
 
