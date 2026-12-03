@@ -90,8 +90,9 @@ export function bindFilters(opts: { grid?: string; count?: string; empty?: strin
     const cards = cardsOf();
     const num = (c: HTMLElement, k: string) => Number(c.dataset[k]) || 0;
 
+    // 註：data-sort 值係簡體（['最新更新','评分最高','最多播放']），比對要用同一套字
     const sorted = cards.sort((a, b) => {
-      if (key === '評分最高') return num(b, 'rating') - num(a, 'rating');
+      if (key === '评分最高') return num(b, 'rating') - num(a, 'rating');
       if (key === '最多播放') return num(b, 'views') - num(a, 'views');
       // 最新更新：年份 → 評分
       return num(b, 'year') - num(a, 'year') || num(b, 'rating') - num(a, 'rating');

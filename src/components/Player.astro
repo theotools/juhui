@@ -166,7 +166,7 @@ const payload = JSON.stringify(
           hls = null;
 
           // 1. 先試同一條線路嘅另一個來源（代理 vs 直連）
-          const list = candidates(lines[i].url);
+          const list = candidates(pickUrl(lines[i]));
           if (cand + 1 < list.length) {
             cand += 1;
             mount(i, list[cand], video!.currentTime);
