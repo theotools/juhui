@@ -252,10 +252,17 @@ button { font-family: inherit; }
   display: flex; justify-content: space-between; align-items: center;
   font-size: 10px; color: rgba(255, 255, 255, .8); pointer-events: none;
 }
-.stage .top span:first-child {
+.stage .top .tools { display: flex; gap: 6px; align-items: center; pointer-events: auto; }
+.stage .top .tools > span:first-child {
   background: rgba(0, 0, 0, .55); border: 1px solid rgba(255, 255, 255, .12);
   border-radius: 999px; padding: 3px 9px; backdrop-filter: blur(8px);
 }
+.stage .top #fsBtn {
+  background: rgba(0, 0, 0, .55); border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 999px; padding: 2px 9px; color: #fff; font-size: 12px; cursor: pointer;
+  backdrop-filter: blur(8px); line-height: 1.4;
+}
+.stage .top #fsBtn:hover { background: var(--soft); border-color: var(--ring); }
 .stage #st { background: rgba(0, 0, 0, .55); border-radius: 999px; padding: 3px 9px; }
 .stage #st.ok { color: #34d399; }
 .stage .msg {

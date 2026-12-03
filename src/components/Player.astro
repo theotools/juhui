@@ -33,7 +33,10 @@ const payload = JSON.stringify(
   <video id="v" poster={poster} playsinline controls preload="metadata"></video>
   <div class="top">
     <span id="epNow">正片 · 第 {ep} 集</span>
-    <span id="st">待機</span>
+    <span class="tools">
+      <span id="st">待機</span>
+      <button id="fsBtn" aria-label="放大至全螢幕" title="放大（全螢幕）">⛶</button>
+    </span>
   </div>
   <div class="msg" id="msg">選擇線路開始播放</div>
 </div>
@@ -79,6 +82,28 @@ const payload = JSON.stringify(
     const btns = [...document.querySelectorAll<HTMLButtonElement>('#lineRow button[data-i]')];
     const routeBtn = document.getElementById('routeBtn');
     const routeTxt = document.getElementById('routeTxt');
+
+    // 自訂放大掣：原生控制列嗰粒 fullscreen 掣喺某啲瀏覽器會冇反應，自己整粒保證得
+    const fsBtn = document.getElementById('fsBtn');
+    const toggleFs = () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else if (video.requestFullscreen) {
+        video.requestFullscreen().catch(() => {});
+      } else if ((video as any).webkitEnterFullscreen) {
+        // iOS Safari 要用呢個
+        (video as any).webkitEnterFullscreen();
+      } else {
+        setStatus('此裝置唔支援全螢幕');
+      }
+    };
+    fsBtn?.addEventListener('click', toggleFs);
+    document.addEventListener('fullscreenchange', () => {
+      if (fsBtn) {
+        fsBtn.textContent = document.fullscreenElement ? '⤡' : '⛶';
+        fsBtn.setAttribute('aria-label', document.fullscreenElement ? '縮細視窗' : '放大至全螢幕');
+      }
+    });
 
     const health: Record<string, number> = (() => {
       try {
