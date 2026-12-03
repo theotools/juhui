@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Rail from '../components/Rail.astro';
+import AdSlot from '../components/AdSlot.astro';
 import { byKind, top10, posterUrl, newest } from '../data/library';
 import { topics } from '../data/topics';
 
@@ -49,6 +50,8 @@ const RAIL_N = 15;
       {heroes.map((_, i) => <button class={i === 0 ? 'on' : ''} data-i={i} aria-label={`第 ${i + 1} 張`}></button>)}
     </div>
   </section>
+
+  <AdSlot slot="homeTop" />
 
   <div class="hub">
     <div class="in">

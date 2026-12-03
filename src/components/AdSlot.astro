@@ -1,0 +1,23 @@
+---
+import { ads, liveAds } from '../data/ads';
+import { clientPoster } from '../lib/poster';
+
+interface Props {
+  /** 版位：homeTop / watchSide / watchBelow */
+  slot: 'homeTop' | 'watchSide' | 'watchBelow';
+  class?: string;
+}
+const { slot, class: cls } = Astro.props;
+const items = liveAds(ads[slot]);
+---
+
+{items.length > 0 && (
+  <div class={`adbox ${cls ?? ''}`} data-adbox={slot}>
+    {items.map((a) => (
+      <a class="ad" href={a.link} target="_blank" rel="noopener nofollow sponsored" aria-label={a.label}>
+        <img src={clientPoster(a.img)} alt={a.label} loading="lazy" onerror="this.parentElement.style.display='none'" />
+      </a>
+    ))}
+    <span class="adtag">贊助</span>
+  </div>
+)}

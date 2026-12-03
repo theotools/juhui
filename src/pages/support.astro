@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+
+/**
+ * 支持劇匯 — 贊助 / 打賞頁
+ * 收款渠道填落下面 SUPPORT 常數就得，唔使改其他嘢。
+ * 冇填嘅渠道自動唔顯示。
+ */
+const SUPPORT = [
+  {
+    key: 'payme',
+    label: 'PayMe',
+    desc: '香港人最常用，掃碼即過數',
+    // 填你嘅 PayMe 過數連結或者 QR 圖 URL（ https://payme.hsbc/xxxx ）
+    link: '',
+    qr: '',
+  },
+  {
+    key: 'alipay',
+    label: '支付寶',
+    desc: 'Alipay HK 掃碼',
+    link: '',
+    qr: '',
+  },
+  {
+    key: 'afdian',
+    label: '愛發電',
+    desc: '月費贊助，支持長期營運',
+    link: '',
+    qr: '',
+  },
+  {
+    key: 'kofi',
+    label: 'Ko-fi',
+    desc: '國際用戶，買杯咖啡支持',
+    link: '',
+    qr: '',
+  },
+].filter((c) => c.link || c.qr);
+
+/** 呢啲係「為何要支持」嘅賣點，可以自己改 */
+const USES = [
+  ['🚀 伺服器與頻寬', '播放代理、圖片代理同搜尋索引全部要跑在雲端，每月有實際開支。'],
+  ['🎞 片庫更新', '每日定時採集新片、清理失效線路，維持「撳開即播」嘅體驗。'],
+  ['🧹 純淨零廣告', '唔賣彈窗、唔賣跳轉、唔塞追蹤器 —— 用戶體驗優先，需要你哋支持先撐得起。'],
+  ['✨ 新功能開發', '繁體化、播放榜、追劇同步…… 全部靠業餘時間慢慢砌。'],
+];
+---
+<Base title="支持劇匯 — 贊助與打賞" desc="劇匯 JUHUI 係永久免費、純淨零廣告嘅影視站。歡迎用 PayMe / 支付寶 / 愛發電 / Ko-fi 贊助我哋，支持伺服器同片庫營運。">
+  <div class="cathead">
+    <h1>支持劇匯</h1>
+    <p>劇匯永遠免費、零廣告。如果覺得好用，歡迎請我哋飲杯奶茶 ☕</p>
+  </div>
+
+  <div class="gbox" style="line-height:1.9">
+    <h3>你嘅支持用喺邊？</h3>
+    <ul style="font-size:12.5px;color:rgba(255,255,255,.66);padding-left:18px;display:grid;gap:8px">
+      {USES.map(([t, d]) => (
+        <li><b style="color:rgba(255,255,255,.85)">{t}</b> — {d}</li>
+      ))}
+    </ul>
+  </div>
+
+  {SUPPORT.length > 0 ? (
+    <div class="supgrid">
+      {SUPPORT.map((c) => (
+        <div class="supcard">
+          <h3>{c.label}</h3>
+          <p>{c.desc}</p>
+          {c.qr && <img src={c.qr} alt={`${c.label}收款 QR`} loading="lazy" />}
+          {c.link && <a class="supbtn" href={c.link} target="_blank" rel="noopener">前往 {c.label}</a>}
+        </div>
+      ))}
+    </div>
+  ) : (
+    <div class="gbox" style="margin-top:14px">
+      <p style="font-size:12.5px;color:rgba(255,255,255,.66)">
+        收款渠道準備緊 —— 站長要喺 <code style="color:var(--acc)">src/pages/support.astro</code> 嘅
+        <code style="color:var(--acc)">SUPPORT</code> 常數填入 PayMe / 愛發電等連結，呢度就會顯示收款卡。
+      </p>
+    </div>
+  )}
+
+  <div class="gbox" style="margin-top:14px">
+    <h3>其他支持方式</h3>
+    <p style="font-size:12.5px;color:rgba(255,255,255,.66)">
+      唔使錢都可以幫手：<b style="color:rgba(255,255,255,.85)">分享俾朋友</b>、
+      加入 <a href="/" style="color:var(--acc)">Telegram 頻道</a>（快開）、
+      或者幫手<a href="https://github.com" target="_blank" rel="noopener" style="color:var(--acc)">回報失效線路</a>。
+      每一個都係實際支持。
+    </p>
+  </div>
+
+  <div class="pager"><a href="/">回首頁</a></div>
+</Base>
+
+<style>
+  .supgrid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px; margin: 14px 16px 0;
+  }
+  .supcard {
+    border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+    background: rgba(255, 255, 255, .03); display: grid; gap: 8px; justify-items: start;
+  }
+  .supcard h3 { font-size: 14px; font-weight: 700; }
+  .supcard p { font-size: 11.5px; color: rgba(255, 255, 255, .55); }
+  .supcard img { width: 100%; max-width: 180px; border-radius: 8px; border: 1px solid var(--line); }
+  .supbtn {
+    font-size: 12px; padding: 7px 14px; border-radius: 999px;
+    background: var(--soft); border: 1px solid var(--ring); color: var(--acc); font-weight: 600;
+  }
+  .supbtn:hover { background: var(--acc); color: #0a0a0a; }
+</style>

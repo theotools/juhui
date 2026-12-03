@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Player from '../../components/Player.astro';
 import WatchButton from '../../components/WatchButton.astro';
+import AdSlot from '../../components/AdSlot.astro';
 import { catalog, bySlug, related, posterUrl, KINDS, linesOf, hasRealLines } from '../../data/library';
 import { ld, titleLd, breadcrumb } from '../../lib/jsonld';
 
@@ -127,6 +128,8 @@ const sub = related(item, 6);
     )}
   </div>
 
+  <AdSlot slot="watchBelow" />
+
   <div class="epbox">
     <div class="ephd">
       <h2>选集</h2>
@@ -157,9 +160,10 @@ const sub = related(item, 6);
     </div>
   )}
 
+  <AdSlot slot="watchSide" class="in-side" />
+
   <div class="sidebox">
-    <h3>相关推荐</h3>
-    {sub.map((r) => (
+    <h3>相关推荐</h3>    {sub.map((r) => (
       <a class="sitem" href={`/watch/${r.slug}`}>
         <img src={posterUrl(r.poster)} alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
         <span class="m">

@@ -64,6 +64,8 @@ button { font-family: inherit; }
   background: none; color: rgba(255, 255, 255, .72); border-radius: 999px; transition: .18s;
 }
 .tools button:hover, .tools a:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.tools a.sup-link { color: var(--acc); font-size: 15px; font-weight: 700; }
+.tools a.sup-link:hover { background: var(--soft); }
 .tools svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #langBtn {
   font-size: 11px; font-weight: 700; line-height: 1;
@@ -263,6 +265,7 @@ button { font-family: inherit; }
   backdrop-filter: blur(8px); line-height: 1.4;
 }
 .stage .top #fsBtn:hover { background: var(--soft); border-color: var(--ring); }
+.lines { margin: 10px 16px 0; }
 .stage #st { background: rgba(0, 0, 0, .55); border-radius: 999px; padding: 3px 9px; }
 .stage #st.ok { color: #34d399; }
 .stage .msg {
@@ -270,6 +273,22 @@ button { font-family: inherit; }
   font-size: 12px; color: rgba(255, 255, 255, .7); pointer-events: none;
   background: rgba(0, 0, 0, .35);
 }
+
+/* ---------- 自售廣告位（ads.ts 驅動，留空即零廣告） ---------- */
+.adbox {
+  position: relative; margin: 14px 16px 0; border-radius: 12px; overflow: hidden;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, .03);
+}
+.adbox .ad { display: block; }
+.adbox .ad img { width: 100%; height: auto; display: block; }
+.adbox .adtag {
+  position: absolute; right: 8px; top: 8px; z-index: 1;
+  font-size: 9px; letter-spacing: .08em; color: rgba(255, 255, 255, .55);
+  background: rgba(0, 0, 0, .5); border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 999px; padding: 2px 7px; backdrop-filter: blur(6px);
+}
+/* watchSide：側欄窄位，同 sidebox 對齊 */
+.adbox.in-side { margin: 0 0 12px; }
 .lines { margin: 10px 16px 0; }
 .lines .lb { font-size: 10px; letter-spacing: .1em; color: rgba(255, 255, 255, .45); margin-bottom: 7px; text-transform: uppercase; }
 .lines .row { display: flex; gap: 6px; flex-wrap: wrap; }
