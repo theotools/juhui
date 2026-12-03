@@ -85,19 +85,44 @@ const payload = JSON.stringify(
 
     // 自訂放大掣：原生控制列嗰粒 fullscreen 掣喺某啲瀏覽器會冇反應，自己整粒保證得
     const fsBtn = document.getElementById('fsBtn');
-    const toggleFs = () => {
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      } else if (video.requestFullscreen) {
-        video.requestFullscreen().catch(() => {});
-      } else if ((video as any).webkitEnterFullscreen) {
-        // iOS Safari 要用呢個
-        (video as any).webkitEnterFullscreen();
-      } else {
-        setStatus('此裝置唔支援全螢幕');
+    const toggleFs = async () => {
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+          return;
+        }
+        // iOS Safari要先原生 API
+        const wvideo = video as HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+        if (wvideo.webkitEnterFullscreen) {
+          wvideo.webkitEnterFullscreen();
+          return;
+        }
+        if (video.requestFullscreen) {
+          await video.requestFullscreen();
+          return;
+        }
+        // Safari 桌面版有時只准 container element 全螢幕
+        if (stage.requestFullscreen) {
+          await stage.requestFullscreen();
+          return;
+        }
+        setStatus('此瀏覽器唔支援全螢幕');
+      } catch (err) {
+        // 唔知點解失敗就將原因顯示出嚟，唔好靜靜哋
+        const reason = err instanceof Error ? `${err.name}` : '未知原因';
+        setStatus(`全螢幕失敗：${reason}`);
+        setTimeout(() => setStatus('線路正常', true), 3000);
       }
     };
     fsBtn?.addEventListener('click', toggleFs);
+    // 鍵盤 f 都可以 toggle（撳完掣焦點唔喺 video 都照得）
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'f' || e.key === 'F') {
+        const tag = (e.target as HTMLElement)?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        toggleFs();
+      }
+    });
     document.addEventListener('fullscreenchange', () => {
       if (fsBtn) {
         fsBtn.textContent = document.fullscreenElement ? '⤡' : '⛶';
