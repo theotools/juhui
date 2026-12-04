@@ -13,7 +13,7 @@ PUBLIC_R2_BASE = ""
 [[d1_databases]]
 binding = "DB"
 database_name = "juhui"
-database_id = "REPLACE_WITH_YOUR_D1_ID"
+database_id = "9fdfce48-1394-4817-a1f1-380676ca835d"
 migrations_dir = "migrations"
 
 [[r2_buckets]]

@@ -1574,169 +1574,6 @@
     ]
   },
   {
-    "seedSlug": "嫁金钗",
-    "matchedVia": "嫁金钗",
-    "lines": [
-      {
-        "name": "ikm3u8",
-        "weight": 5,
-        "health": "ok",
-        "episodes": [
-          {
-            "n": 1,
-            "label": "第01集",
-            "url": "https://bfikuncdn.com/20261016/Pqnv5UFr/index.m3u8"
-          },
-          {
-            "n": 2,
-            "label": "第02集",
-            "url": "https://bfikuncdn.com/20261016/hE0FNLn1/index.m3u8"
-          },
-          {
-            "n": 3,
-            "label": "第03集",
-            "url": "https://bfikuncdn.com/20261016/m9gPNx2e/index.m3u8"
-          },
-          {
-            "n": 4,
-            "label": "第04集",
-            "url": "https://bfikuncdn.com/20261016/W9bx0vYq/index.m3u8"
-          },
-          {
-            "n": 5,
-            "label": "第05集",
-            "url": "https://bfikuncdn.com/20261017/he2rTKHd/index.m3u8"
-          },
-          {
-            "n": 6,
-            "label": "第06集",
-            "url": "https://bfikuncdn.com/20261017/axgLExdw/index.m3u8"
-          },
-          {
-            "n": 7,
-            "label": "第07集",
-            "url": "https://bfikuncdn.com/20261018/ZnceuNwY/index.m3u8"
-          },
-          {
-            "n": 8,
-            "label": "第08集",
-            "url": "https://bfikuncdn.com/20261018/r4GUup9L/index.m3u8"
-          },
-          {
-            "n": 9,
-            "label": "第09集",
-            "url": "https://bfikuncdn.com/20261019/oO08UsJL/index.m3u8"
-          },
-          {
-            "n": 10,
-            "label": "第10集",
-            "url": "https://bfikuncdn.com/20261019/bQTmUSs4/index.m3u8"
-          },
-          {
-            "n": 11,
-            "label": "第11集",
-            "url": "https://bfikuncdn.com/20261020/E2Z1C1w7/index.m3u8"
-          },
-          {
-            "n": 12,
-            "label": "第12集",
-            "url": "https://bfikuncdn.com/20261020/Ra4BeXao/index.m3u8"
-          },
-          {
-            "n": 13,
-            "label": "第13集",
-            "url": "https://bfikuncdn.com/20261021/L8iNanaT/index.m3u8"
-          },
-          {
-            "n": 14,
-            "label": "第14集",
-            "url": "https://bfikuncdn.com/20261021/dTnVpAYj/index.m3u8"
-          },
-          {
-            "n": 15,
-            "label": "第15集",
-            "url": "https://bfikuncdn.com/20261022/3KZgSvW1/index.m3u8"
-          },
-          {
-            "n": 16,
-            "label": "第16集",
-            "url": "https://bfikuncdn.com/20261023/3TGISfj8/index.m3u8"
-          },
-          {
-            "n": 17,
-            "label": "第17集",
-            "url": "https://bfikuncdn.com/20261024/6dfNaFC1/index.m3u8"
-          },
-          {
-            "n": 18,
-            "label": "第18集",
-            "url": "https://bfikuncdn.com/20261025/ZGqbQmMF/index.m3u8"
-          },
-          {
-            "n": 19,
-            "label": "第19集",
-            "url": "https://bfikuncdn.com/20261026/JWAx8TBm/index.m3u8"
-          },
-          {
-            "n": 20,
-            "label": "第20集",
-            "url": "https://bfikuncdn.com/20261027/Jo4JGlkZ/index.m3u8"
-          },
-          {
-            "n": 21,
-            "label": "第21集",
-            "url": "https://bfikuncdn.com/20261028/WI4DVVBE/index.m3u8"
-          },
-          {
-            "n": 22,
-            "label": "第22集",
-            "url": "https://bfikuncdn.com/20261029/7MwJgUpE/index.m3u8"
-          },
-          {
-            "n": 23,
-            "label": "第23集",
-            "url": "https://bfikuncdn.com/20261030/fbV9PfuV/index.m3u8"
-          },
-          {
-            "n": 24,
-            "label": "第24集",
-            "url": "https://bfikuncdn.com/20261031/pg1CXcVQ/index.m3u8"
-          },
-          {
-            "n": 25,
-            "label": "第25集",
-            "url": "https://bfikuncdn.com/20261101/aCQ3Q2X6/index.m3u8"
-          },
-          {
-            "n": 26,
-            "label": "第26集",
-            "url": "https://bfikuncdn.com/20261102/aiSup6xX/index.m3u8"
-          },
-          {
-            "n": 27,
-            "label": "第27集",
-            "url": "https://bfikuncdn.com/20261103/nzx1fbJV/index.m3u8"
-          },
-          {
-            "n": 28,
-            "label": "第28集",
-            "url": "https://bfikuncdn.com/20261103/S032tmi5/index.m3u8"
-          },
-          {
-            "n": 29,
-            "label": "第29集",
-            "url": "https://bfikuncdn.com/20261103/lW2Stwz3/index.m3u8"
-          },
-          {
-            "n": 30,
-            "label": "第30集",
-            "url": "https://bfikuncdn.com/20261103/fTvOMJws/index.m3u8"
-          }
-        ]
-      }
-    ]
-  },
-  {
     "seedSlug": "贵妃欺人太甚",
     "matchedVia": "贵妃欺人太甚",
     "lines": [
@@ -2455,24 +2292,6 @@
     ]
   },
   {
-    "seedSlug": "生化危机：爆发夜",
-    "matchedVia": "生化危机：爆发夜",
-    "lines": [
-      {
-        "name": "ikm3u8",
-        "weight": 5,
-        "health": "ok",
-        "episodes": [
-          {
-            "n": 1,
-            "label": "正片",
-            "url": "https://bfikuncdn.com/20261102/yWMTKv1W/index.m3u8"
-          }
-        ]
-      }
-    ]
-  },
-  {
     "seedSlug": "奥德赛",
     "matchedVia": "奥德赛2026",
     "lines": [
@@ -2573,138 +2392,6 @@
             "n": 12,
             "label": "第12集",
             "url": "https://play.dyttzyv.com/20261126/35367_710eec06/index.m3u8"
-          }
-        ]
-      },
-      {
-        "name": "360zy",
-        "weight": 7,
-        "episodes": [
-          {
-            "n": 1,
-            "label": "第01集",
-            "url": "https://vod1.maowushi.com/20261126/eGJZkwz8/index.m3u8"
-          },
-          {
-            "n": 2,
-            "label": "第02集",
-            "url": "https://vod1.maowushi.com/20261126/qeMdqJd1/index.m3u8"
-          },
-          {
-            "n": 3,
-            "label": "第03集",
-            "url": "https://vod1.maowushi.com/20261126/70UlKCDS/index.m3u8"
-          },
-          {
-            "n": 4,
-            "label": "第04集",
-            "url": "https://vod1.maowushi.com/20261126/heMP3mYc/index.m3u8"
-          },
-          {
-            "n": 5,
-            "label": "第05集",
-            "url": "https://vod1.maowushi.com/20261126/YFYlpNrE/index.m3u8"
-          },
-          {
-            "n": 6,
-            "label": "第06集",
-            "url": "https://vod1.maowushi.com/20261126/bkoVqjTR/index.m3u8"
-          },
-          {
-            "n": 7,
-            "label": "第07集",
-            "url": "https://vod1.maowushi.com/20261126/P5pTJFDp/index.m3u8"
-          },
-          {
-            "n": 8,
-            "label": "第08集",
-            "url": "https://vod1.maowushi.com/20261126/b5IIb9Qc/index.m3u8"
-          },
-          {
-            "n": 9,
-            "label": "第09集",
-            "url": "https://vod1.maowushi.com/20261126/X6HxSV3Z/index.m3u8"
-          },
-          {
-            "n": 10,
-            "label": "第10集",
-            "url": "https://vod1.maowushi.com/20261126/dDNoLTWv/index.m3u8"
-          },
-          {
-            "n": 11,
-            "label": "第11集",
-            "url": "https://vod1.maowushi.com/20261126/AdcLPxxQ/index.m3u8"
-          },
-          {
-            "n": 12,
-            "label": "第12集",
-            "url": "https://vod1.maowushi.com/20261126/6zehmwpE/index.m3u8"
-          }
-        ]
-      },
-      {
-        "name": "ikm3u8",
-        "weight": 5,
-        "episodes": [
-          {
-            "n": 1,
-            "label": "第01集",
-            "url": "https://bfikuncdn.com/20261126/j59sSfPv/index.m3u8"
-          },
-          {
-            "n": 2,
-            "label": "第02集",
-            "url": "https://bfikuncdn.com/20261126/czjSLhop/index.m3u8"
-          },
-          {
-            "n": 3,
-            "label": "第03集",
-            "url": "https://bfikuncdn.com/20261126/4x0A6d0L/index.m3u8"
-          },
-          {
-            "n": 4,
-            "label": "第04集",
-            "url": "https://bfikuncdn.com/20261126/6Hl47bt2/index.m3u8"
-          },
-          {
-            "n": 5,
-            "label": "第05集",
-            "url": "https://bfikuncdn.com/20261126/HgKiNEaV/index.m3u8"
-          },
-          {
-            "n": 6,
-            "label": "第06集",
-            "url": "https://bfikuncdn.com/20261126/zhB249iZ/index.m3u8"
-          },
-          {
-            "n": 7,
-            "label": "第07集",
-            "url": "https://bfikuncdn.com/20261126/SJLhEA11/index.m3u8"
-          },
-          {
-            "n": 8,
-            "label": "第08集",
-            "url": "https://bfikuncdn.com/20261126/7tiEKbOp/index.m3u8"
-          },
-          {
-            "n": 9,
-            "label": "第09集",
-            "url": "https://bfikuncdn.com/20261126/XbqxzoFX/index.m3u8"
-          },
-          {
-            "n": 10,
-            "label": "第10集",
-            "url": "https://bfikuncdn.com/20261126/XD4xqaof/index.m3u8"
-          },
-          {
-            "n": 11,
-            "label": "第11集",
-            "url": "https://bfikuncdn.com/20261126/zfpNdhCT/index.m3u8"
-          },
-          {
-            "n": 12,
-            "label": "第12集",
-            "url": "https://bfikuncdn.com/20261126/Zz1ERyR0/index.m3u8"
           }
         ]
       }
@@ -3536,57 +3223,6 @@
             "n": 9,
             "label": "第09集",
             "url": "https://play.dyttzyv.com/20261127/35442_0ed3c996/index.m3u8"
-          }
-        ]
-      },
-      {
-        "name": "360zy",
-        "weight": 7,
-        "episodes": [
-          {
-            "n": 1,
-            "label": "第01集",
-            "url": "https://vod1.maowushi.com/20261002/526BJ4mt/index.m3u8"
-          },
-          {
-            "n": 2,
-            "label": "第02集",
-            "url": "https://vod1.maowushi.com/20261010/0WuFswqM/index.m3u8"
-          },
-          {
-            "n": 3,
-            "label": "第03集",
-            "url": "https://vod1.maowushi.com/20261016/VpIg8r02/index.m3u8"
-          },
-          {
-            "n": 4,
-            "label": "第04集",
-            "url": "https://vod1.maowushi.com/20261023/BRApkwdn/index.m3u8"
-          },
-          {
-            "n": 5,
-            "label": "第05集",
-            "url": "https://vod1.maowushi.com/20261031/Oel62Yc2/index.m3u8"
-          },
-          {
-            "n": 6,
-            "label": "第06集",
-            "url": "https://vod1.maowushi.com/20261106/o2FCFE3D/index.m3u8"
-          },
-          {
-            "n": 7,
-            "label": "第07集",
-            "url": "https://vod1.maowushi.com/20261114/oQVzAIF9/index.m3u8"
-          },
-          {
-            "n": 8,
-            "label": "第08集",
-            "url": "https://vod1.maowushi.com/20261120/plmcsZMP/index.m3u8"
-          },
-          {
-            "n": 9,
-            "label": "第09集",
-            "url": "https://vod1.maowushi.com/20261127/KUFmYoHE/index.m3u8"
           }
         ]
       },
@@ -8676,318 +8312,6 @@
     "matchedVia": "后会友期",
     "lines": [
       {
-        "name": "dyttm3u8",
-        "weight": 8,
-        "episodes": [
-          {
-            "n": 1,
-            "label": "20261022-01",
-            "url": "https://svip.dyttplay1.com/20261022/42254_5a9261e9/index.m3u8"
-          },
-          {
-            "n": 2,
-            "label": "20261022-02",
-            "url": "https://svip.dyttplay1.com/20261022/42253_d9a64501/index.m3u8"
-          },
-          {
-            "n": 3,
-            "label": "20261022沉浸版",
-            "url": "https://svip.dyttplay1.com/20261022/42259_e4732464/index.m3u8"
-          },
-          {
-            "n": 4,
-            "label": "20261023沉浸版",
-            "url": "https://svip.dyttplay1.com/20261023/42422_f3219629/index.m3u8"
-          },
-          {
-            "n": 5,
-            "label": "20261023加更版",
-            "url": "https://svip.dyttplay1.com/20261023/42426_7a0c35c6/index.m3u8"
-          },
-          {
-            "n": 6,
-            "label": "20261029上",
-            "url": "https://svip.dyttplay1.com/20261029/43123_417ac904/index.m3u8"
-          },
-          {
-            "n": 7,
-            "label": "20261029下",
-            "url": "https://svip.dyttplay1.com/20261029/43122_73e948ca/index.m3u8"
-          },
-          {
-            "n": 8,
-            "label": "20261030沉浸版上",
-            "url": "https://svip.dyttplay1.com/20261030/43275_c4539e88/index.m3u8"
-          },
-          {
-            "n": 9,
-            "label": "20261030沉浸版下",
-            "url": "https://svip.dyttplay1.com/20261030/43274_7894fb70/index.m3u8"
-          },
-          {
-            "n": 10,
-            "label": "20261030加更版",
-            "url": "https://svip.dyttplay1.com/20261030/43276_3e767120/index.m3u8"
-          },
-          {
-            "n": 11,
-            "label": "20261105上",
-            "url": "https://svip.dyttplay1.com/20261105/44064_4cfb97d5/index.m3u8"
-          },
-          {
-            "n": 12,
-            "label": "20261105下",
-            "url": "https://svip.dyttplay1.com/20261105/44065_04c7ec35/index.m3u8"
-          },
-          {
-            "n": 13,
-            "label": "20261106沉浸版上",
-            "url": "https://svip.dyttplay1.com/20261106/44242_f45451d5/index.m3u8"
-          },
-          {
-            "n": 14,
-            "label": "20261106沉浸版下",
-            "url": "https://svip.dyttplay1.com/20261106/44241_bf2df5ff/index.m3u8"
-          },
-          {
-            "n": 15,
-            "label": "20261106加更版",
-            "url": "https://svip.dyttplay1.com/20261106/44243_fef11c41/index.m3u8"
-          },
-          {
-            "n": 16,
-            "label": "20261106抢鲜版",
-            "url": "https://svip.dyttplay1.com/20261106/44311_7519fafc/index.m3u8"
-          },
-          {
-            "n": 17,
-            "label": "20261112上",
-            "url": "https://vip.dytt-kan.com/20261112/14790_f26990c5/index.m3u8"
-          },
-          {
-            "n": 18,
-            "label": "20261112下",
-            "url": "https://vip.dytt-kan.com/20261112/14792_1a4a5f89/index.m3u8"
-          },
-          {
-            "n": 19,
-            "label": "20261113沉浸版上",
-            "url": "https://vip.dytt-kan.com/20261113/14870_1d7466dd/index.m3u8"
-          },
-          {
-            "n": 20,
-            "label": "20261113沉浸版下",
-            "url": "https://vip.dytt-kan.com/20261113/14869_14d2bc47/index.m3u8"
-          },
-          {
-            "n": 21,
-            "label": "20261113加更版",
-            "url": "https://vip.dytt-kan.com/20261113/14867_c113d499/index.m3u8"
-          },
-          {
-            "n": 22,
-            "label": "20261119上",
-            "url": "https://vip.dytt-kan.com/20261119/15347_437d432e/index.m3u8"
-          },
-          {
-            "n": 23,
-            "label": "20261119下",
-            "url": "https://vip.dytt-kan.com/20261119/15348_3517fa42/index.m3u8"
-          },
-          {
-            "n": 24,
-            "label": "20261120沉浸版上",
-            "url": "https://vip.dytt-kan.com/20261120/15474_9f7a84b2/index.m3u8"
-          },
-          {
-            "n": 25,
-            "label": "20261120沉浸版下",
-            "url": "https://vip.dytt-kan.com/20261120/15473_9000b339/index.m3u8"
-          },
-          {
-            "n": 26,
-            "label": "20261120加更版",
-            "url": "https://vip.dytt-kan.com/20261120/15462_3aca6cc8/index.m3u8"
-          },
-          {
-            "n": 27,
-            "label": "20261126上",
-            "url": "https://vip.dytt-kan.com/20261126/15960_b3674596/index.m3u8"
-          },
-          {
-            "n": 28,
-            "label": "20261126下",
-            "url": "https://vip.dytt-kan.com/20261126/15961_ea95de08/index.m3u8"
-          },
-          {
-            "n": 29,
-            "label": "20261127沉浸版上",
-            "url": "https://vip.dytt-kan.com/20261127/16068_1b19b065/index.m3u8"
-          },
-          {
-            "n": 30,
-            "label": "20261127沉浸版下",
-            "url": "https://vip.dytt-kan.com/20261127/16069_870271b3/index.m3u8"
-          },
-          {
-            "n": 31,
-            "label": "20261127加更版",
-            "url": "https://vip.dytt-kan.com/20261127/16070_b2008ace/index.m3u8"
-          },
-          {
-            "n": 32,
-            "label": "20261127抢鲜版",
-            "url": "https://vip.dytt-kan.com/20261127/16133_9db4f695/index.m3u8"
-          }
-        ]
-      },
-      {
-        "name": "360zy",
-        "weight": 7,
-        "episodes": [
-          {
-            "n": 1,
-            "label": "第20261022期第01期",
-            "url": "https://vod1.maowushi.com/20261022/INq9RCd4/index.m3u8"
-          },
-          {
-            "n": 2,
-            "label": "第20261022期第02期",
-            "url": "https://vod1.maowushi.com/20261022/zmovpfKu/index.m3u8"
-          },
-          {
-            "n": 3,
-            "label": "第20261022期沉浸版",
-            "url": "https://vod1.maowushi.com/20261022/NWv6UYQ0/index.m3u8"
-          },
-          {
-            "n": 4,
-            "label": "第20261023期加更版",
-            "url": "https://vod1.maowushi.com/20261023/9CSaQf2f/index.m3u8"
-          },
-          {
-            "n": 5,
-            "label": "第20261023期沉浸版",
-            "url": "https://vod1.maowushi.com/20261023/mXKUczbZ/index.m3u8"
-          },
-          {
-            "n": 6,
-            "label": "第20261029期上",
-            "url": "https://vod1.maowushi.com/20261029/tOR4NqhR/index.m3u8"
-          },
-          {
-            "n": 7,
-            "label": "第20261029期下",
-            "url": "https://vod1.maowushi.com/20261030/aWOVpE5M/index.m3u8"
-          },
-          {
-            "n": 10,
-            "label": "第20261113期沉浸版下",
-            "url": "https://vod1.maowushi.com/20261113/SAGdkJQJ/index.m3u8"
-          },
-          {
-            "n": 11,
-            "label": "第20261113期加更",
-            "url": "https://vod1.maowushi.com/20261113/rgAf0dPq/index.m3u8"
-          },
-          {
-            "n": 12,
-            "label": "第20261030期抢鲜版",
-            "url": "https://vod1.maowushi.com/20261030/j5bkcFiA/index.m3u8"
-          },
-          {
-            "n": 13,
-            "label": "第20261030期沉浸版上",
-            "url": "https://vod1.maowushi.com/20261030/CyCutwb7/index.m3u8"
-          },
-          {
-            "n": 14,
-            "label": "第20261030期沉浸版下",
-            "url": "https://vod1.maowushi.com/20261030/PPIeExPf/index.m3u8"
-          },
-          {
-            "n": 15,
-            "label": "第20261105期上",
-            "url": "https://vod1.maowushi.com/20261105/2XZRYRx3/index.m3u8"
-          },
-          {
-            "n": 17,
-            "label": "第20261106期加更",
-            "url": "https://vod1.maowushi.com/20261106/HZsacfUQ/index.m3u8"
-          },
-          {
-            "n": 18,
-            "label": "第20261106期沉浸上",
-            "url": "https://vod1.maowushi.com/20261106/INBM5HOS/index.m3u8"
-          },
-          {
-            "n": 19,
-            "label": "第20261106期沉浸下",
-            "url": "https://vod1.maowushi.com/20261106/tub323F9/index.m3u8"
-          },
-          {
-            "n": 20,
-            "label": "第20261112期上",
-            "url": "https://vod1.maowushi.com/20261112/tKGd2EMC/index.m3u8"
-          },
-          {
-            "n": 21,
-            "label": "第20261112期下",
-            "url": "https://vod1.maowushi.com/20261112/K6gxTLp4/index.m3u8"
-          },
-          {
-            "n": 22,
-            "label": "第20261119期上",
-            "url": "https://vod1.maowushi.com/20261119/Q4GsnhnK/index.m3u8"
-          },
-          {
-            "n": 23,
-            "label": "第20261119期下",
-            "url": "https://vod1.maowushi.com/20261119/7hmfcfFq/index.m3u8"
-          },
-          {
-            "n": 24,
-            "label": "第20261120期加更",
-            "url": "https://vod1.maowushi.com/20261120/UFCOw6SI/index.m3u8"
-          },
-          {
-            "n": 25,
-            "label": "第20261120期沉浸版上",
-            "url": "https://vod1.maowushi.com/20261120/Ea0wSgZ6/index.m3u8"
-          },
-          {
-            "n": 26,
-            "label": "第20261120期沉浸版下",
-            "url": "https://vod1.maowushi.com/20261120/spGsZP9i/index.m3u8"
-          },
-          {
-            "n": 27,
-            "label": "第20261126期上",
-            "url": "https://vod1.maowushi.com/20261126/jdwXjYrv/index.m3u8"
-          },
-          {
-            "n": 28,
-            "label": "第20261126期下",
-            "url": "https://vod1.maowushi.com/20261126/UWedRbiF/index.m3u8"
-          },
-          {
-            "n": 29,
-            "label": "第20261127期",
-            "url": "https://vod1.maowushi.com/20261127/8l6i59te/index.m3u8"
-          },
-          {
-            "n": 30,
-            "label": "第20261127期沉浸版上",
-            "url": "https://vod1.maowushi.com/20261127/WfUGehMe/index.m3u8"
-          },
-          {
-            "n": 31,
-            "label": "第20261127期沉浸版下",
-            "url": "https://vod1.maowushi.com/20261127/2OYGQqkq/index.m3u8"
-          }
-        ]
-      },
-      {
         "name": "ikm3u8",
         "weight": 5,
         "episodes": [
@@ -9145,6 +8469,16 @@
             "n": 31,
             "label": "第20261127期沉浸版下",
             "url": "https://bfikuncdn.com/20261127/b5r741Iq/index.m3u8"
+          },
+          {
+            "n": 32,
+            "label": "第20261203期上",
+            "url": "https://bfikuncdn.com/20261203/vLfKZfbA/index.m3u8"
+          },
+          {
+            "n": 33,
+            "label": "第20261203期下",
+            "url": "https://bfikuncdn.com/20261203/tskdEPmr/index.m3u8"
           }
         ]
       }
@@ -9152,837 +8486,471 @@
   },
   {
     "seedSlug": "现在就出发",
-    "matchedVia": "现在就出发第4季",
+    "matchedVia": "现在就出发第四季",
     "lines": [
       {
-        "name": "lzm3u8",
-        "weight": 10,
+        "name": "ikm3u8",
+        "weight": 5,
         "episodes": [
           {
             "n": 1,
-            "label": "20260905回顾特辑",
-            "url": "https://v.cdnlz28.com/20260905/15336_342c8938/index.m3u8"
+            "label": "第20260905期回顾特辑",
+            "url": "https://bfikuncdn.com/20261001/2ipI4phX/index.m3u8"
           },
           {
             "n": 2,
-            "label": "20260906回顾特辑",
-            "url": "https://v.cdnlz28.com/20260906/15376_8a5f7ce4/index.m3u8"
+            "label": "第20260906期回顾特辑",
+            "url": "https://bfikuncdn.com/20261001/sBNQA8Pp/index.m3u8"
           },
           {
             "n": 3,
-            "label": "20260912回顾特辑",
-            "url": "https://v.cdnlz28.com/20260912/15641_35c0e1df/index.m3u8"
+            "label": "第20260912期回顾特辑",
+            "url": "https://bfikuncdn.com/20261001/3bTpsa8V/index.m3u8"
           },
           {
             "n": 4,
-            "label": "20260913回顾特辑",
-            "url": "https://v.cdnlz28.com/20260913/15681_e2df7dcd/index.m3u8"
+            "label": "第20260913期回顾特辑",
+            "url": "https://bfikuncdn.com/20261001/7nOd1n3Y/index.m3u8"
           },
           {
             "n": 5,
-            "label": "20260919回顾特辑",
-            "url": "https://v.cdnlz28.com/20260919/15935_92abf3ce/index.m3u8"
+            "label": "第20260919期回顾特辑",
+            "url": "https://bfikuncdn.com/20261001/EwS0m7tM/index.m3u8"
           },
           {
             "n": 6,
-            "label": "20260920回顾特辑",
-            "url": "https://v.cdnlz28.com/20260920/15972_d893cf41/index.m3u8"
+            "label": "第20260920期回顾特辑",
+            "url": "https://bfikuncdn.com/20261001/W5fEwDvj/index.m3u8"
           },
           {
             "n": 7,
-            "label": "20260926回顾特辑",
-            "url": "https://v.cdnlz28.com/20260926/16225_ce5ea8c3/index.m3u8"
+            "label": "第20260926期回顾特辑",
+            "url": "https://bfikuncdn.com/20261001/szpGu4jL/index.m3u8"
           },
           {
             "n": 8,
-            "label": "20260927回顾特辑",
-            "url": "https://v.cdnlz28.com/20260927/16261_2d72f1a1/index.m3u8"
+            "label": "第20260927期回顾特辑",
+            "url": "https://bfikuncdn.com/20261001/Cdj0rEAM/index.m3u8"
           },
           {
             "n": 9,
-            "label": "20261001先导片上",
-            "url": "https://v.cdnlz28.com/20261001/16452_53363dc4/index.m3u8"
+            "label": "第20261001期先导片上",
+            "url": "https://bfikuncdn.com/20261001/PwxYLZjX/index.m3u8"
           },
           {
             "n": 10,
-            "label": "20261001先导片下",
-            "url": "https://v.cdnlz28.com/20261001/16451_1a55d64c/index.m3u8"
+            "label": "第20261001期先导片下",
+            "url": "https://bfikuncdn.com/20261001/G7MK4yEz/index.m3u8"
           },
           {
             "n": 11,
-            "label": "20261001先导片·沙滩小黑脚纯享",
-            "url": "https://v.cdnlz28.com/20261001/16450_5fada031/index.m3u8"
+            "label": "第20261001期先导片·沙滩小黑脚纯享",
+            "url": "https://bfikuncdn.com/20261001/I4My72Y2/index.m3u8"
           },
           {
             "n": 12,
-            "label": "20261010上",
-            "url": "https://v.cdnlz28.com/20261010/16836_25608fa8/index.m3u8"
+            "label": "第20261010期上",
+            "url": "https://bfikuncdn.com/20261010/1CUy6WCg/index.m3u8"
           },
           {
             "n": 13,
-            "label": "20261010捣蛋鱼医生纯享",
-            "url": "https://v.cdnlz28.com/20261010/16835_978281bd/index.m3u8"
+            "label": "第20261010期上·捣蛋鱼医生纯享",
+            "url": "https://bfikuncdn.com/20261010/Np4GClVA/index.m3u8"
           },
           {
             "n": 14,
-            "label": "20261010慢速目击证人纯享",
-            "url": "https://v.cdnlz28.com/20261010/16834_ff4ca246/index.m3u8"
+            "label": "第20261010期上·慢速目击证人纯享",
+            "url": "https://bfikuncdn.com/20261010/11typ7vO/index.m3u8"
           },
           {
             "n": 15,
-            "label": "20261011下",
-            "url": "https://v.cdnlz28.com/20261011/16863_0daac57f/index.m3u8"
+            "label": "第20261011期下",
+            "url": "https://bfikuncdn.com/20261011/Fct9yiNJ/index.m3u8"
           },
           {
             "n": 16,
-            "label": "20261011森林演画师纯享",
-            "url": "https://v.cdnlz28.com/20261012/16901_646c2ffb/index.m3u8"
+            "label": "第20261011期下·森林演画师纯享",
+            "url": "https://bfikuncdn.com/20261011/ZdXXGyHk/index.m3u8"
           },
           {
             "n": 17,
-            "label": "20261011舞草目击狼人杀纯享",
-            "url": "https://v.cdnlz28.com/20261012/16900_41bad411/index.m3u8"
+            "label": "第20261011期下·舞草目击狼人杀纯享",
+            "url": "https://bfikuncdn.com/20261011/zYUEnrbb/index.m3u8"
           },
           {
             "n": 18,
-            "label": "20261012加更",
-            "url": "https://v.cdnlz28.com/20261012/16899_8f43dd5c/index.m3u8"
+            "label": "第20261012期加更",
+            "url": "https://bfikuncdn.com/20261012/7z9TffT5/index.m3u8"
           },
           {
             "n": 19,
-            "label": "20261013还有加更",
-            "url": "https://v.cdnlz28.com/20261013/16921_de6e3a2a/index.m3u8"
+            "label": "第20261013期还有加更",
+            "url": "https://bfikuncdn.com/20261013/INjoZ4K7/index.m3u8"
           },
           {
             "n": 20,
-            "label": "20261015花絮特辑",
-            "url": "https://v.cdnlz28.com/20261015/17003_686a8e68/index.m3u8"
+            "label": "第20261015期花絮特辑",
+            "url": "https://bfikuncdn.com/20261015/ufVhLYdL/index.m3u8"
           },
           {
             "n": 21,
-            "label": "20261017",
-            "url": "https://v.cdnlz28.com/20261017/17079_3d080078/index.m3u8"
+            "label": "第20261017期上",
+            "url": "https://bfikuncdn.com/20261017/5rxPF9AM/index.m3u8"
           },
           {
             "n": 22,
-            "label": "20261017二指追击战纯享",
-            "url": "https://v.cdnlz28.com/20261017/17080_fc54b7ee/index.m3u8"
+            "label": "第20261017期上·二指追击战纯享",
+            "url": "https://bfikuncdn.com/20261017/nCkvpx4w/index.m3u8"
           },
           {
             "n": 23,
-            "label": "20261017牦牛接话王纯享",
-            "url": "https://v.cdnlz28.com/20261017/17081_97529df8/index.m3u8"
+            "label": "第20261017期上·牦牛接话王纯享",
+            "url": "https://bfikuncdn.com/20261017/wUwNu9R2/index.m3u8"
           },
           {
             "n": 24,
-            "label": "20261018下",
-            "url": "https://v.cdnlz28.com/20261018/17102_a62e329e/index.m3u8"
+            "label": "第20261018期下",
+            "url": "https://bfikuncdn.com/20261018/CY62jnaU/index.m3u8"
           },
           {
             "n": 25,
-            "label": "20261018瞎掰故事王纯享",
-            "url": "https://v.cdnlz28.com/20261018/17113_9d955388/index.m3u8"
+            "label": "第20261018期下·热舞的哞哞纯享",
+            "url": "https://bfikuncdn.com/20261018/mFuuYO9c/index.m3u8"
           },
           {
             "n": 26,
-            "label": "20261019加更",
-            "url": "https://v.cdnlz28.com/20261019/17160_df34a5d0/index.m3u8"
+            "label": "第20261018期下·瞎掰故事王纯享",
+            "url": "https://bfikuncdn.com/20261018/7CXbF2fC/index.m3u8"
           },
           {
             "n": 27,
-            "label": "20261020还有加更",
-            "url": "https://v.cdnlz28.com/20261020/17181_ebd04826/index.m3u8"
+            "label": "第20261019期加更",
+            "url": "https://bfikuncdn.com/20261019/CPqlc5BA/index.m3u8"
           },
           {
             "n": 28,
-            "label": "20261022花絮特辑",
-            "url": "https://v.cdnlz28.com/20261022/17287_0ca542b2/index.m3u8"
+            "label": "第20261020期还有加更",
+            "url": "https://bfikuncdn.com/20261020/T7q045Ls/index.m3u8"
           },
           {
             "n": 29,
-            "label": "20261024上",
-            "url": "https://v.cdnlz28.com/20261024/17380_465c18c9/index.m3u8"
+            "label": "第20261022期花絮特辑",
+            "url": "https://bfikuncdn.com/20261022/TO35UFqO/index.m3u8"
           },
           {
             "n": 30,
-            "label": "20261024上·笨蛋杀手纯享",
-            "url": "https://v.cdnlz28.com/20261024/17379_81b3d5f3/index.m3u8"
+            "label": "第20261023期超前彩蛋",
+            "url": "https://bfikuncdn.com/20261023/dFzUoAZb/index.m3u8"
           },
           {
             "n": 31,
-            "label": "20261024上·偷题猜词纯享",
-            "url": "https://v.cdnlz28.com/20261024/17378_d827e35a/index.m3u8"
+            "label": "第20261024期上",
+            "url": "https://bfikuncdn.com/20261024/0k2OnFSC/index.m3u8"
           },
           {
             "n": 32,
-            "label": "20261025下",
-            "url": "https://v.cdnlz28.com/20261025/17406_9526e5ff/index.m3u8"
+            "label": "第20261024期上·偷题猜词纯享",
+            "url": "https://bfikuncdn.com/20261024/sso7afgU/index.m3u8"
           },
           {
             "n": 33,
-            "label": "20261025下纯享·反向剧情传声筒",
-            "url": "https://v.cdnlz28.com/20261025/17411_d4542ba2/index.m3u8"
+            "label": "第20261024期上·笨蛋杀手纯享",
+            "url": "https://bfikuncdn.com/20261024/9ZWV80kY/index.m3u8"
           },
           {
             "n": 34,
-            "label": "20261025下纯享·你认了吗",
-            "url": "https://v.cdnlz28.com/20261025/17410_bf4aa010/index.m3u8"
+            "label": "第20261024期直播回放",
+            "url": "https://bfikuncdn.com/20261025/AtXxP2Nu/index.m3u8"
           },
           {
             "n": 35,
-            "label": "20261026加更",
-            "url": "https://v.cdnlz28.com/20261026/17496_925512ef/index.m3u8"
+            "label": "第20261025期下",
+            "url": "https://bfikuncdn.com/20261025/ZEpqmvW9/index.m3u8"
           },
           {
             "n": 36,
-            "label": "20261027还有加更",
-            "url": "https://v.cdnlz28.com/20261027/17517_d89c8efc/index.m3u8"
+            "label": "第20261025期下纯享·反向剧情传声筒",
+            "url": "https://bfikuncdn.com/20261025/fM1l0ekC/index.m3u8"
           },
           {
             "n": 37,
-            "label": "20261029花絮特辑",
-            "url": "https://v.cdnlz28.com/20261029/17594_c046bafb/index.m3u8"
+            "label": "第20261025期下纯享·你认了吗",
+            "url": "https://bfikuncdn.com/20261025/9Xp0K6Yl/index.m3u8"
           },
           {
             "n": 38,
-            "label": "20261031上",
-            "url": "https://v.cdnlz28.com/20261031/17681_4eff06d5/index.m3u8"
+            "label": "第20261026期加更",
+            "url": "https://bfikuncdn.com/20261026/VegOJ485/index.m3u8"
           },
           {
             "n": 39,
-            "label": "20261031上纯享·不眨眼唱歌",
-            "url": "https://v.cdnlz28.com/20261031/17680_0f507a4d/index.m3u8"
+            "label": "第20261027期还有加更",
+            "url": "https://bfikuncdn.com/20261027/drxoUlsX/index.m3u8"
           },
           {
             "n": 40,
-            "label": "20261031上纯享·即兴MV",
-            "url": "https://v.cdnlz28.com/20261031/17678_831b5e7c/index.m3u8"
+            "label": "第20261029期花絮特辑",
+            "url": "https://bfikuncdn.com/20261029/i3BrsoF5/index.m3u8"
           },
           {
             "n": 41,
-            "label": "20261031上纯享·天黑吃香蕉",
-            "url": "https://v.cdnlz28.com/20261031/17679_dc998c16/index.m3u8"
+            "label": "第20261030期超前彩蛋",
+            "url": "https://bfikuncdn.com/20261030/Blv8ZkzE/index.m3u8"
           },
           {
             "n": 42,
-            "label": "20261101下",
-            "url": "https://v.cdnlz28.com/20261103/17778_4925e0d1/index.m3u8"
+            "label": "第20261031期上",
+            "url": "https://bfikuncdn.com/20261031/mfagEZQW/index.m3u8"
           },
           {
             "n": 43,
-            "label": "20261101下纯享·拍卖猜歌",
-            "url": "https://v.cdnlz28.com/20261101/17709_93204250/index.m3u8"
+            "label": "第20261031期上纯享·不眨眼唱歌",
+            "url": "https://bfikuncdn.com/20261031/Ivpi4BPf/index.m3u8"
           },
           {
             "n": 44,
-            "label": "20261101下纯享·小画家",
-            "url": "https://v.cdnlz28.com/20261101/17710_3eb5f163/index.m3u8"
+            "label": "第20261031期上纯享·即兴MV",
+            "url": "https://bfikuncdn.com/20261031/dPXCir6X/index.m3u8"
           },
           {
             "n": 45,
-            "label": "20261101下纯享·遥控器猜词",
-            "url": "https://v.cdnlz28.com/20261101/17711_5cf069d8/index.m3u8"
+            "label": "第20261031期上纯享·天黑吃香蕉",
+            "url": "https://bfikuncdn.com/20261031/pv7O9pjU/index.m3u8"
           },
           {
             "n": 46,
-            "label": "20261102加更",
-            "url": "https://v.cdnlz28.com/20261102/17756_c9ba1df0/index.m3u8"
+            "label": "第20261101期下纯享·拍卖猜歌",
+            "url": "https://bfikuncdn.com/20261101/8c79iXv8/index.m3u8"
           },
           {
             "n": 47,
-            "label": "20261103还有加更",
-            "url": "https://v.cdnlz28.com/20261103/17779_6b5c874f/index.m3u8"
+            "label": "第20261101期下纯享·小画家",
+            "url": "https://bfikuncdn.com/20261101/ViNGoWV0/index.m3u8"
           },
           {
             "n": 48,
-            "label": "20261105花絮特辑",
-            "url": "https://v.cdnlz28.com/20261105/17848_3ed5733c/index.m3u8"
+            "label": "第20261101期下纯享·遥控器猜词",
+            "url": "https://bfikuncdn.com/20261101/teJh0J0x/index.m3u8"
           },
           {
             "n": 49,
-            "label": "20261107上",
-            "url": "https://v.cdnlz28.com/20261107/17949_d4a10ba0/index.m3u8"
+            "label": "第20261101期下",
+            "url": "https://bfikuncdn.com/20261102/GNKx9gIT/index.m3u8"
           },
           {
             "n": 50,
-            "label": "20261107上纯享·感应门捣蛋鬼",
-            "url": "https://v.cdnlz28.com/20261107/17948_7ce69f78/index.m3u8"
+            "label": "第20261102期加更",
+            "url": "https://bfikuncdn.com/20261102/whiVpK9m/index.m3u8"
           },
           {
             "n": 51,
-            "label": "20261107上纯享·Ai问答",
-            "url": "https://v.cdnlz28.com/20261107/17947_fe3cdf8f/index.m3u8"
+            "label": "第20261103期还有加更",
+            "url": "https://bfikuncdn.com/20261103/zac9qi4J/index.m3u8"
           },
           {
             "n": 52,
-            "label": "20261108下",
-            "url": "https://v.cdnlz28.com/20261108/17968_040fa791/index.m3u8"
+            "label": "第20261105期花絮特辑",
+            "url": "https://bfikuncdn.com/20261105/gjxAqRop/index.m3u8"
           },
           {
             "n": 53,
-            "label": "20261108下纯享·氛围感聊天传声筒",
-            "url": "https://v.cdnlz28.com/20261108/17969_a5b334c1/index.m3u8"
+            "label": "第20261106期超前彩蛋",
+            "url": "https://bfikuncdn.com/20261106/qsSyHDvZ/index.m3u8"
           },
           {
             "n": 54,
-            "label": "20261108下纯享·歌词追击",
-            "url": "https://v.cdnlz28.com/20261108/17970_382ed86d/index.m3u8"
+            "label": "第20261107期上",
+            "url": "https://bfikuncdn.com/20261107/jSPROO6E/index.m3u8"
           },
           {
             "n": 55,
-            "label": "20261109加更",
-            "url": "https://v.cdnlz28.com/20261109/18015_bd1cdc0f/index.m3u8"
+            "label": "第20261107期上纯享·Ai问答",
+            "url": "https://bfikuncdn.com/20261107/FasNBuiH/index.m3u8"
           },
           {
             "n": 56,
-            "label": "20261110还有加更",
-            "url": "https://v.cdnlz28.com/20261110/18063_90424fef/index.m3u8"
+            "label": "第20261107期上纯享·感应门捣蛋鬼",
+            "url": "https://bfikuncdn.com/20261107/MMI0uNem/index.m3u8"
           },
           {
             "n": 57,
-            "label": "20261112花絮特辑",
-            "url": "https://v.cdnlz28.com/20261112/18131_5d99cedd/index.m3u8"
+            "label": "第20261108期下",
+            "url": "https://bfikuncdn.com/20261108/8sebZ7iy/index.m3u8"
           },
           {
             "n": 58,
-            "label": "20261114上",
-            "url": "https://v.cdnlz28.com/20261114/18226_100dda6d/index.m3u8"
+            "label": "第20261108期下纯享·氛围感聊天传声筒",
+            "url": "https://bfikuncdn.com/20261108/CRrMtxrU/index.m3u8"
           },
           {
             "n": 59,
-            "label": "20261114上纯享·笨蛋杀手",
-            "url": "https://v.cdnlz28.com/20261114/18225_1f1c4709/index.m3u8"
+            "label": "第20261108期下纯享·歌词追击",
+            "url": "https://bfikuncdn.com/20261108/oonCEWDj/index.m3u8"
           },
           {
             "n": 60,
-            "label": "20261114上纯享·脑洞猜题",
-            "url": "https://v.cdnlz28.com/20261114/18224_2f249f93/index.m3u8"
+            "label": "第20261109期加更",
+            "url": "https://bfikuncdn.com/20261109/axegRP7e/index.m3u8"
           },
           {
             "n": 61,
-            "label": "20261115下",
-            "url": "https://v.cdnlz28.com/20261115/18247_029a16cc/index.m3u8"
+            "label": "第20261110期还有加更",
+            "url": "https://bfikuncdn.com/20261110/ABzPL5rO/index.m3u8"
           },
           {
             "n": 62,
-            "label": "20261115下纯享·潜伏狼人杀",
-            "url": "https://v.cdnlz28.com/20261115/18246_b6731ef0/index.m3u8"
+            "label": "第20261112期花絮特辑",
+            "url": "https://bfikuncdn.com/20261112/Hx7tBhKz/index.m3u8"
           },
           {
             "n": 63,
-            "label": "20261116加更",
-            "url": "https://v.cdnlz28.com/20261116/18292_46fa22e8/index.m3u8"
+            "label": "第20261113期超前彩蛋",
+            "url": "https://bfikuncdn.com/20261113/pJMO8kAS/index.m3u8"
           },
           {
             "n": 64,
-            "label": "20261117还有加更",
-            "url": "https://v.cdnlz28.com/20261117/18326_acdd59ac/index.m3u8"
+            "label": "第20261114期上",
+            "url": "https://bfikuncdn.com/20261114/gX3Et2BK/index.m3u8"
           },
           {
             "n": 65,
-            "label": "20261119花絮特辑",
-            "url": "https://v.cdnlz28.com/20261119/18390_aaafe740/index.m3u8"
+            "label": "第20261114期上纯享·笨蛋杀手",
+            "url": "https://bfikuncdn.com/20261114/xZak0lZO/index.m3u8"
           },
           {
             "n": 66,
-            "label": "20261121上",
-            "url": "https://v.cdnlz28.com/20261121/18507_3f25788d/index.m3u8"
+            "label": "第20261114期上纯享·脑洞猜题",
+            "url": "https://bfikuncdn.com/20261114/K3ntfg1C/index.m3u8"
           },
           {
             "n": 67,
-            "label": "20261121上纯享·你是老几",
-            "url": "https://v.cdnlz28.com/20261121/18508_504b78f8/index.m3u8"
+            "label": "第20261115期下",
+            "url": "https://bfikuncdn.com/20261115/rZFawckw/index.m3u8"
           },
           {
             "n": 68,
-            "label": "20261121上纯享·情境伪装者",
-            "url": "https://v.cdnlz28.com/20261121/18509_027ed072/index.m3u8"
+            "label": "第20261115期下纯享·潜伏狼人杀",
+            "url": "https://bfikuncdn.com/20261115/QAKvCsyn/index.m3u8"
           },
           {
             "n": 69,
-            "label": "20261122下",
-            "url": "https://v.cdnlz28.com/20261122/18532_7a2893f8/index.m3u8"
+            "label": "第20261116期加更",
+            "url": "https://bfikuncdn.com/20261116/5HdWFFUY/index.m3u8"
           },
           {
             "n": 70,
-            "label": "20261122下纯享·双人运水目击证人",
-            "url": "https://v.cdnlz28.com/20261122/18531_54dbd4d4/index.m3u8"
+            "label": "第20261117期还有加更",
+            "url": "https://bfikuncdn.com/20261117/8YZtEKvP/index.m3u8"
           },
           {
             "n": 71,
-            "label": "20261122下纯享·暗夜追击",
-            "url": "https://v.cdnlz28.com/20261122/18542_62eeea3b/index.m3u8"
+            "label": "第20261119期花絮特辑",
+            "url": "https://bfikuncdn.com/20261119/2AFXmVsn/index.m3u8"
           },
           {
             "n": 72,
-            "label": "20261123加更",
-            "url": "https://v.cdnlz28.com/20261123/18576_a4a1bafc/index.m3u8"
+            "label": "第20261120期超前彩蛋",
+            "url": "https://bfikuncdn.com/20261120/UC8wgtIS/index.m3u8"
           },
           {
             "n": 73,
-            "label": "20261124还有加更",
-            "url": "https://v.cdnlz28.com/20261124/18602_9e3e8c6d/index.m3u8"
+            "label": "第20261121期上",
+            "url": "https://bfikuncdn.com/20261121/iKZb6GzF/index.m3u8"
           },
           {
             "n": 74,
-            "label": "20261126花絮特辑",
-            "url": "https://v.cdnlz28.com/20261126/18684_5ad244a0/index.m3u8"
+            "label": "第20261121期上纯享·你是老几",
+            "url": "https://bfikuncdn.com/20261121/qZS7P2vU/index.m3u8"
           },
           {
             "n": 75,
-            "label": "20261128上",
-            "url": "https://v.cdnlz28.com/20261128/18787_c847a216/index.m3u8"
+            "label": "第20261121期上纯享·情境伪装者",
+            "url": "https://bfikuncdn.com/20261121/w2FPbkhR/index.m3u8"
           },
           {
             "n": 76,
-            "label": "20261128上纯享·泼水猜词",
-            "url": "https://v.cdnlz28.com/20261128/18785_a79aaba0/index.m3u8"
+            "label": "第20261122期下",
+            "url": "https://bfikuncdn.com/20261122/z1DSef79/index.m3u8"
           },
           {
             "n": 77,
-            "label": "20261128上纯享·全员一致",
-            "url": "https://v.cdnlz28.com/20261128/18786_29743085/index.m3u8"
+            "label": "第20261122期下纯享·暗夜追击",
+            "url": "https://bfikuncdn.com/20261122/MWhUeBDB/index.m3u8"
           },
           {
             "n": 78,
-            "label": "20261129下",
-            "url": "https://v.cdnlz28.com/20261129/18809_001798a9/index.m3u8"
+            "label": "第20261122期下纯享·双人运水目击证人",
+            "url": "https://bfikuncdn.com/20261122/3xXYrUbV/index.m3u8"
           },
           {
             "n": 79,
-            "label": "20261129下纯享·大吵架家",
-            "url": "https://v.cdnlz28.com/20261129/18823_b73c0f10/index.m3u8"
+            "label": "第20261123期加更",
+            "url": "https://bfikuncdn.com/20261123/n3FZeKIi/index.m3u8"
           },
           {
             "n": 80,
-            "label": "20261129下纯享·秀导传声筒",
-            "url": "https://v.cdnlz28.com/20261129/18824_54c05b36/index.m3u8"
+            "label": "第20261124期还有加更",
+            "url": "https://bfikuncdn.com/20261124/NgOQW56N/index.m3u8"
           },
           {
             "n": 81,
-            "label": "20261130加更",
-            "url": "https://v.cdnlz28.com/20261130/18857_f3f40024/index.m3u8"
+            "label": "第20261126期花絮特辑",
+            "url": "https://bfikuncdn.com/20261126/LO5C7izV/index.m3u8"
           },
           {
             "n": 82,
-            "label": "20261201还有加更",
-            "url": "https://v.cdnlz28.com/20261201/18879_313fe78d/index.m3u8"
-          }
-        ]
-      },
-      {
-        "name": "dyttm3u8",
-        "weight": 8,
-        "episodes": [
-          {
-            "n": 1,
-            "label": "20260905回顾特辑",
-            "url": "https://svip.dyttplay1.com/20260905/35769_2831648e/index.m3u8"
-          },
-          {
-            "n": 2,
-            "label": "20260906回顾特辑",
-            "url": "https://svip.dyttplay1.com/20260906/35881_84415e43/index.m3u8"
-          },
-          {
-            "n": 3,
-            "label": "20260912回顾特辑",
-            "url": "https://svip.dyttplay1.com/20260912/36750_f86878b7/index.m3u8"
-          },
-          {
-            "n": 4,
-            "label": "20260913回顾特辑",
-            "url": "https://svip.dyttplay1.com/20260913/36880_52b01d1c/index.m3u8"
-          },
-          {
-            "n": 5,
-            "label": "20260919回顾特辑",
-            "url": "https://svip.dyttplay1.com/20260919/37699_21b1a812/index.m3u8"
-          },
-          {
-            "n": 6,
-            "label": "20260920回顾特辑",
-            "url": "https://svip.dyttplay1.com/20260920/37848_5f5addf7/index.m3u8"
-          },
-          {
-            "n": 7,
-            "label": "20260926回顾特辑",
-            "url": "https://svip.dyttplay1.com/20260926/38648_f1551a3b/index.m3u8"
-          },
-          {
-            "n": 8,
-            "label": "20260927回顾特辑",
-            "url": "https://svip.dyttplay1.com/20260927/38765_b0889565/index.m3u8"
-          },
-          {
-            "n": 9,
-            "label": "20261001先导片·沙滩小黑脚纯享",
-            "url": "https://svip.dyttplay1.com/20261001/39396_3bd669c7/index.m3u8"
-          },
-          {
-            "n": 10,
-            "label": "20261001先导片上",
-            "url": "https://svip.dyttplay1.com/20261001/39397_6ce9251b/index.m3u8"
-          },
-          {
-            "n": 11,
-            "label": "20261001先导片下",
-            "url": "https://svip.dyttplay1.com/20261001/39390_1f00e37d/index.m3u8"
-          },
-          {
-            "n": 12,
-            "label": "20261010上",
-            "url": "https://svip.dyttplay1.com/20261010/40641_5bfe535c/index.m3u8"
-          },
-          {
-            "n": 13,
-            "label": "20261010捣蛋鱼医生纯享",
-            "url": "https://svip.dyttplay1.com/20261010/40636_f119102d/index.m3u8"
-          },
-          {
-            "n": 14,
-            "label": "20261010慢速目击证人纯享",
-            "url": "https://svip.dyttplay1.com/20261010/40637_1d29da60/index.m3u8"
-          },
-          {
-            "n": 15,
-            "label": "20261011下",
-            "url": "https://svip.dyttplay1.com/20261011/40727_f1294e40/index.m3u8"
-          },
-          {
-            "n": 16,
-            "label": "20261011森林演画师纯享",
-            "url": "https://svip.dyttplay1.com/20261012/40872_78dd4688/index.m3u8"
-          },
-          {
-            "n": 17,
-            "label": "20261011舞草目击狼人杀纯享",
-            "url": "https://svip.dyttplay1.com/20261012/40871_9d818a05/index.m3u8"
-          },
-          {
-            "n": 18,
-            "label": "20261012加更",
-            "url": "https://svip.dyttplay1.com/20261012/40873_4c600743/index.m3u8"
-          },
-          {
-            "n": 19,
-            "label": "20261013还有加更",
-            "url": "https://svip.dyttplay1.com/20261013/40958_5ac050d4/index.m3u8"
-          },
-          {
-            "n": 20,
-            "label": "20261015花絮特辑",
-            "url": "https://svip.dyttplay1.com/20261015/41228_f6801344/index.m3u8"
-          },
-          {
-            "n": 21,
-            "label": "20261017上",
-            "url": "https://svip.dyttplay1.com/20261017/41591_96a100bf/index.m3u8"
-          },
-          {
-            "n": 22,
-            "label": "20261017二指追击战纯享",
-            "url": "https://svip.dyttplay1.com/20261017/41593_04a4c9f6/index.m3u8"
-          },
-          {
-            "n": 23,
-            "label": "20261017牦牛接话王纯享",
-            "url": "https://svip.dyttplay1.com/20261017/41594_b990329c/index.m3u8"
-          },
-          {
-            "n": 24,
-            "label": "20261018下",
-            "url": "https://svip.dyttplay1.com/20261018/41706_a72fbdc0/index.m3u8"
-          },
-          {
-            "n": 25,
-            "label": "20261018瞎掰故事王纯享",
-            "url": "https://svip.dyttplay1.com/20261018/41725_b2d2cf77/index.m3u8"
-          },
-          {
-            "n": 26,
-            "label": "20261019加更",
-            "url": "https://svip.dyttplay1.com/20261019/41849_3d506847/index.m3u8"
-          },
-          {
-            "n": 27,
-            "label": "20261020还有加更",
-            "url": "https://svip.dyttplay1.com/20261020/41918_2e8f1f7c/index.m3u8"
-          },
-          {
-            "n": 28,
-            "label": "20261022花絮特辑",
-            "url": "https://svip.dyttplay1.com/20261022/42283_90756747/index.m3u8"
-          },
-          {
-            "n": 29,
-            "label": "20261024上",
-            "url": "https://svip.dyttplay1.com/20261024/42591_b7acd6cf/index.m3u8"
-          },
-          {
-            "n": 30,
-            "label": "20261024上·笨蛋杀手纯享",
-            "url": "https://svip.dyttplay1.com/20261024/42592_4dad26de/index.m3u8"
-          },
-          {
-            "n": 31,
-            "label": "20261024上·偷题猜词纯享",
-            "url": "https://svip.dyttplay1.com/20261024/42593_55e643e7/index.m3u8"
-          },
-          {
-            "n": 32,
-            "label": "20261025下",
-            "url": "https://svip.dyttplay1.com/20261025/42687_f0d92a0e/index.m3u8"
-          },
-          {
-            "n": 33,
-            "label": "20261025下纯享·反向剧情传声筒",
-            "url": "https://svip.dyttplay1.com/20261025/42697_b5870aed/index.m3u8"
-          },
-          {
-            "n": 34,
-            "label": "20261025下纯享·你认了吗",
-            "url": "https://svip.dyttplay1.com/20261025/42692_90b629f4/index.m3u8"
-          },
-          {
-            "n": 35,
-            "label": "20261026加更",
-            "url": "https://svip.dyttplay1.com/20261026/42829_5479c08b/index.m3u8"
-          },
-          {
-            "n": 36,
-            "label": "20261027还有加更",
-            "url": "https://svip.dyttplay1.com/20261027/42894_607ad71b/index.m3u8"
-          },
-          {
-            "n": 37,
-            "label": "20261029花絮特辑",
-            "url": "https://svip.dyttplay1.com/20261029/43092_d6e46b0e/index.m3u8"
-          },
-          {
-            "n": 38,
-            "label": "20261031上",
-            "url": "https://svip.dyttplay1.com/20261031/43451_a6549983/index.m3u8"
-          },
-          {
-            "n": 39,
-            "label": "20261031上纯享·不眨眼唱歌",
-            "url": "https://svip.dyttplay1.com/20261031/43452_5d3f73c8/index.m3u8"
-          },
-          {
-            "n": 40,
-            "label": "20261031上纯享·即兴MV",
-            "url": "https://svip.dyttplay1.com/20261031/43453_a0a9b321/index.m3u8"
-          },
-          {
-            "n": 41,
-            "label": "20261031上纯享·天黑吃香蕉",
-            "url": "https://svip.dyttplay1.com/20261031/43450_8a6adfad/index.m3u8"
-          },
-          {
-            "n": 42,
-            "label": "20261101下",
-            "url": "https://svip.dyttplay1.com/20261103/43818_8d6bd2da/index.m3u8"
-          },
-          {
-            "n": 43,
-            "label": "20261101下纯享·拍卖猜歌",
-            "url": "https://svip.dyttplay1.com/20261101/43559_f9ec877d/index.m3u8"
-          },
-          {
-            "n": 44,
-            "label": "20261101下纯享·小画家",
-            "url": "https://svip.dyttplay1.com/20261101/43561_15dbcea8/index.m3u8"
-          },
-          {
-            "n": 45,
-            "label": "20261101下纯享·遥控器猜词",
-            "url": "https://svip.dyttplay1.com/20261101/43560_e08d2ab0/index.m3u8"
-          },
-          {
-            "n": 46,
-            "label": "20261102加更",
-            "url": "https://svip.dyttplay1.com/20261102/43722_4f71fed0/index.m3u8"
-          },
-          {
-            "n": 47,
-            "label": "20261103还有加更",
-            "url": "https://svip.dyttplay1.com/20261103/43819_c07c69d7/index.m3u8"
-          },
-          {
-            "n": 48,
-            "label": "20261105花絮特辑",
-            "url": "https://svip.dyttplay1.com/20261105/44058_05e41bc5/index.m3u8"
-          },
-          {
-            "n": 49,
-            "label": "20261107上",
-            "url": "https://vip.dytt-kan.com/20261107/14358_5dc624e8/index.m3u8"
-          },
-          {
-            "n": 50,
-            "label": "20261107上纯享·感应门捣蛋鬼",
-            "url": "https://vip.dytt-kan.com/20261107/14359_2d0122e6/index.m3u8"
-          },
-          {
-            "n": 51,
-            "label": "20261107上纯享·Ai问答",
-            "url": "https://vip.dytt-kan.com/20261107/14360_a64a1476/index.m3u8"
-          },
-          {
-            "n": 52,
-            "label": "20261108下",
-            "url": "https://vip.dytt-kan.com/20261108/14408_79bb27cf/index.m3u8"
-          },
-          {
-            "n": 53,
-            "label": "20261108下纯享·氛围感聊天传声筒",
-            "url": "https://vip.dytt-kan.com/20261108/14409_746206d6/index.m3u8"
-          },
-          {
-            "n": 54,
-            "label": "20261108下纯享·歌词追击",
-            "url": "https://vip.dytt-kan.com/20261108/14410_a1d41c14/index.m3u8"
-          },
-          {
-            "n": 55,
-            "label": "20261109加更",
-            "url": "https://vip.dytt-kan.com/20261109/14509_153541c1/index.m3u8"
-          },
-          {
-            "n": 56,
-            "label": "20261110还有加更",
-            "url": "https://vip.dytt-kan.com/20261110/14634_54af6860/index.m3u8"
-          },
-          {
-            "n": 57,
-            "label": "20261112花絮特辑",
-            "url": "https://vip.dytt-kan.com/20261112/14761_ad100897/index.m3u8"
-          },
-          {
-            "n": 58,
-            "label": "20261114上",
-            "url": "https://vip.dytt-kan.com/20261114/14946_15bc005c/index.m3u8"
-          },
-          {
-            "n": 59,
-            "label": "20261114上纯享·笨蛋杀手",
-            "url": "https://vip.dytt-kan.com/20261114/14948_ca2269a1/index.m3u8"
-          },
-          {
-            "n": 60,
-            "label": "20261114上纯享·脑洞猜题",
-            "url": "https://vip.dytt-kan.com/20261114/14944_fc32f8c1/index.m3u8"
-          },
-          {
-            "n": 61,
-            "label": "20261115下",
-            "url": "https://vip.dytt-kan.com/20261115/15000_3f74a886/index.m3u8"
-          },
-          {
-            "n": 62,
-            "label": "20261115下纯享·潜伏狼人杀",
-            "url": "https://vip.dytt-kan.com/20261115/15002_5496f408/index.m3u8"
-          },
-          {
-            "n": 63,
-            "label": "20261116加更",
-            "url": "https://vip.dytt-kan.com/20261116/15091_21f08cc6/index.m3u8"
-          },
-          {
-            "n": 64,
-            "label": "20261117还有加更",
-            "url": "https://vip.dytt-kan.com/20261117/15176_3d76cc27/index.m3u8"
-          },
-          {
-            "n": 65,
-            "label": "20261119花絮特辑",
-            "url": "https://vip.dytt-kan.com/20261119/15338_50075d29/index.m3u8"
-          },
-          {
-            "n": 66,
-            "label": "20261121上",
-            "url": "https://vip.dytt-kan.com/20261121/15576_b57fac77/index.m3u8"
-          },
-          {
-            "n": 67,
-            "label": "20261121上纯享·你是老几",
-            "url": "https://vip.dytt-kan.com/20261121/15581_ab3dfe49/index.m3u8"
-          },
-          {
-            "n": 68,
-            "label": "20261121上纯享·情境伪装者",
-            "url": "https://vip.dytt-kan.com/20261121/15580_80e95d40/index.m3u8"
-          },
-          {
-            "n": 69,
-            "label": "20261122下",
-            "url": "https://vip.dytt-kan.com/20261122/15646_5aa69473/index.m3u8"
-          },
-          {
-            "n": 70,
-            "label": "20261122下纯享·双人运水目击证人",
-            "url": "https://vip.dytt-kan.com/20261122/15647_b71db38e/index.m3u8"
-          },
-          {
-            "n": 71,
-            "label": "20261122下纯享·暗夜追击",
-            "url": "https://vip.dytt-kan.com/20261122/15651_83d10539/index.m3u8"
-          },
-          {
-            "n": 72,
-            "label": "20261123加更",
-            "url": "https://vip.dytt-kan.com/20261123/15743_cc685cba/index.m3u8"
+            "label": "第20261127期超前彩蛋",
+            "url": "https://bfikuncdn.com/20261127/uYdESoS6/index.m3u8"
           },
           {
-            "n": 73,
-            "label": "20261124还有加更",
-            "url": "https://vip.dytt-kan.com/20261124/15792_c91b95ca/index.m3u8"
+            "n": 83,
+            "label": "第20261128期上",
+            "url": "https://bfikuncdn.com/20261128/UoWV0XNK/index.m3u8"
           },
           {
-            "n": 74,
-            "label": "20261126花絮特辑",
-            "url": "https://vip.dytt-kan.com/20261126/15965_87da3a68/index.m3u8"
+            "n": 84,
+            "label": "第20261128期上纯享·接力英语猜词",
+            "url": "https://bfikuncdn.com/20261128/P6NRamAF/index.m3u8"
           },
           {
-            "n": 75,
-            "label": "20261128上",
-            "url": "https://vip.dytt-kan.com/20261128/16219_38f6986c/index.m3u8"
+            "n": 85,
+            "label": "第20261128期上纯享·泼水猜词",
+            "url": "https://bfikuncdn.com/20261128/6Hd5THi6/index.m3u8"
           },
           {
-            "n": 76,
-            "label": "20261128上纯享·泼水猜词",
-            "url": "https://vip.dytt-kan.com/20261128/16220_b4de0635/index.m3u8"
+            "n": 86,
+            "label": "第20261128期上纯享·全员一致",
+            "url": "https://bfikuncdn.com/20261128/d19eQHh2/index.m3u8"
           },
           {
-            "n": 77,
-            "label": "20261128上纯享·全员一致",
-            "url": "https://vip.dytt-kan.com/20261128/16221_02fcf87d/index.m3u8"
+            "n": 87,
+            "label": "第20261129期下",
+            "url": "https://bfikuncdn.com/20261129/nWA26ohM/index.m3u8"
           },
           {
-            "n": 78,
-            "label": "20261129下",
-            "url": "https://vip.dytt-kan.com/20261129/16286_50a63cdd/index.m3u8"
+            "n": 88,
+            "label": "第20261129期下纯享·大吵架家",
+            "url": "https://bfikuncdn.com/20261129/grQ7VFqA/index.m3u8"
           },
           {
-            "n": 79,
-            "label": "20261129下纯享·大吵架家",
-            "url": "https://vip.dytt-kan.com/20261129/16350_ea2566ec/index.m3u8"
+            "n": 89,
+            "label": "第20261129期下纯享·秀导传声筒",
+            "url": "https://bfikuncdn.com/20261129/xAB5MMwo/index.m3u8"
           },
           {
-            "n": 80,
-            "label": "20261129下纯享·秀导传声筒",
-            "url": "https://vip.dytt-kan.com/20261129/16351_dcb8e02b/index.m3u8"
+            "n": 90,
+            "label": "第20261130期加更",
+            "url": "https://bfikuncdn.com/20261130/ZyU8sYJt/index.m3u8"
           },
           {
-            "n": 81,
-            "label": "20261130加更",
-            "url": "https://vip.dytt-kan.com/20261130/16469_4009fb33/index.m3u8"
+            "n": 91,
+            "label": "第20261201期还有加更",
+            "url": "https://bfikuncdn.com/20261201/IG2k2nLs/index.m3u8"
           },
           {
-            "n": 82,
-            "label": "20261201还有加更",
-            "url": "https://vip.dytt-kan.com/20261201/16503_86d241e5/index.m3u8"
+            "n": 92,
+            "label": "第20261203期花絮特辑",
+            "url": "https://bfikuncdn.com/20261203/hvXrwffe/index.m3u8"
           }
         ]
       }
