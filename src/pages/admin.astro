@@ -25,6 +25,16 @@ const withLines = catalog.filter((t) => t.lines?.length).length;
     <p>共 {catalog.length} 部 · {withLines} 部有播放線路 · 改動會 commit 到 repo 並自動重建</p>
   </div>
 
+  <div class="gbox">
+    <h3>後台分區</h3>
+    <div class="navgrid">
+      <a class="navcard" href="/admin"><b>片庫管理</b><span>上下架 / 置頂 / 匯入 / 審計（本頁）</span></a>
+      <a class="navcard" href="/admin-health"><b>線路健康</b><span>即時探活各源 m3u8，睇死鏈率同延遲</span></a>
+      <a class="navcard" href="/admin-settings"><b>版面設定</b><span>四套主題預覽 + 本機功能開關</span></a>
+      <a class="navcard" href="/admin-ads"><b>廣告管理</b><span>三個版位狀態 / 預覽 / 產生設定 JSON</span></a>
+    </div>
+  </div>
+
   <div class="sbox">
     <div class="f">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.34-4.34"></path></svg>

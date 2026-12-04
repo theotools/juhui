@@ -610,6 +610,17 @@ footer .cp {
 }
 .abar button:disabled { opacity: .4; cursor: default; }
 .b2 {
+/* 後台分區導航卡 */
+.navgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.navcard {
+  display: grid; gap: 4px; padding: 14px; border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .03);
+  transition: .15s;
+}
+.navcard:hover { border-color: var(--ring); background: var(--soft); }
+.navcard b { font-size: 13px; }
+.navcard span { font-size: 10.5px; color: rgba(255, 255, 255, .45); line-height: 1.5; }
+.b2 {
   padding: 8px 18px; border-radius: 999px; border: 0; background: #fff; color: #09090b;
   font-size: 12px; font-weight: 700; cursor: pointer;
 }

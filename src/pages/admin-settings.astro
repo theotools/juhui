@@ -1,0 +1,118 @@
+---
+import Base from '../layouts/Base.astro';
+
+/**
+ * 版面設定 — 站長預覽各主題同功能開關
+ * 主題已經有全域掣（Base header ⚙️），呢頁係「一站式預覽 + 設默認」。
+ * 默認主題存 localStorage.juhui_theme（用戶自己揀嘅優先過呢個）。
+ */
+const THEMES: [string, string, string][] = [
+  ['gold', '香檳黑金', '#f5c518'],
+  ['violet', '紫羅蘭星雲', '#a78bfa'],
+  ['obsidian', '曜石極簡', '#e4e4e7'],
+  ['emerald', '極光翡翠', '#34d399'],
+];
+---
+<Base title="版面設定 — 后台" noindex>
+  <div class="cathead">
+    <h1>版面設定</h1>
+    <p>預覽四套主題 · 設自己默認 · 功能開關測試場</p>
+  </div>
+
+  <div class="gbox">
+    <h3>主題預覽（即撳即變，全站生效）</h3>
+    <div class="thgrid">
+      {THEMES.map(([key, label, color]) => (
+        <button class="thcard" data-theme-key={key} style={`--sw:${color}`}>
+          <i class="sw"></i>
+          <b>{label}</b>
+          <span>{key}</span>
+        </button>
+      ))}
+    </div>
+    <p style="font-size:11px;color:rgba(255,255,255,.45);margin-top:10px">
+      而家默認：<b id="curTheme" style="color:var(--acc)">—</b>。
+      用戶自己撳 ⚙️ 揀過嘅主題會優先；呢度設定嘅係「你自己瀏覽器」嘅默認。
+    </p>
+  </div>
+
+  <div class="gbox">
+    <h3>功能開關（本機測試用）</h3>
+    <p style="font-size:11.5px;color:rgba(255,255,255,.55);margin-bottom:10px">
+      呢啲開關存本機 localStorage，用嚟快速試新功能效果；正式全站開關要改 build 設定。
+    </p>
+    <div class="flist">
+      <label class="frow">
+        <input type="checkbox" id="fProxy" checked />
+        <span>播放器默認走代理（關咗 = 直連優先，本地測試用）</span>
+      </label>
+      <label class="frow">
+        <input type="checkbox" id="fAds" />
+        <span>顯示廣告位（ads.ts 有填先有效；測試版位效果用）</span>
+      </label>
+      <label class="frow">
+        <input type="checkbox" id="fTrack" checked />
+        <span>播放數據上報（/api/play + /track）</span>
+      </label>
+    </div>
+    <p style="font-size:11px;color:rgba(255,255,255,.4);margin-top:8px" id="fMsg"></p>
+  </div>
+
+  <div class="pager"><a href="/admin">返回片庫後台</a></div>
+
+  <script>
+    // 主題即撳即變
+    document.querySelectorAll<HTMLButtonElement>('.thcard').forEach((b) => {
+      b.addEventListener('click', () => {
+        const key = b.dataset.themeKey!;
+        document.documentElement.dataset.theme = key;
+        try { localStorage.setItem('juhui_theme', key); } catch {}
+        const cur = document.getElementById('curTheme');
+        if (cur) cur.textContent = key;
+        document.querySelectorAll('.thcard').forEach((x) => x.classList.toggle('on', x === b));
+      });
+      if (document.documentElement.dataset.theme === b.dataset.themeKey) b.classList.add('on');
+    });
+    const ct = document.getElementById('curTheme');
+    if (ct) ct.textContent = document.documentElement.dataset.theme ?? 'gold';
+
+    // 功能開關（本機 flag）
+    const FLAGS: [string, string][] = [
+      ['fProxy', 'juhui_route'],
+      ['fAds', 'juhui_ads_test'],
+      ['fTrack', 'juhui_track'],
+    ];
+    for (const [id, store] of FLAGS) {
+      const el = document.getElementById(id) as HTMLInputElement | null;
+      if (!el) continue;
+      try { el.checked = localStorage.getItem(store) !== 'off'; } catch {}
+      el.addEventListener('change', () => {
+        try { localStorage.setItem(store, el.checked ? 'on' : 'off'); } catch {}
+        const msg = document.getElementById('fMsg');
+        if (msg) msg.textContent = `已存（只影響本瀏覽器）`;
+        setTimeout(() => { if (msg) msg.textContent = ''; }, 2000);
+      });
+    }
+  </script>
+</Base>
+
+<style>
+  .thgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .thcard {
+    display: grid; gap: 5px; justify-items: start; padding: 14px; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, .1); border-radius: 12px;
+    background: rgba(255, 255, 255, .03); text-align: left; color: inherit;
+  }
+  .thcard:hover { border-color: var(--sw); }
+  .thcard.on { border-color: var(--sw); box-shadow: 0 0 0 1px var(--sw); }
+  .thcard .sw { width: 26px; height: 26px; border-radius: 8px; background: var(--sw); }
+  .thcard b { font-size: 12.5px; }
+  .thcard span { font-size: 10px; color: rgba(255, 255, 255, .4); font-family: ui-monospace, monospace; }
+  .flist { display: grid; gap: 8px; }
+  .frow {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, .08); border-radius: 10px;
+    background: rgba(255, 255, 255, .03); font-size: 12.5px;
+  }
+  .frow input { accent-color: var(--acc); width: 15px; height: 15px; }
+</style>

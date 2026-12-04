@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { ads, liveAds } from '../data/ads';
+
+/**
+ * 廣告管理 — 視覺化填廣告位
+ * 淨係「預覽 + 產生 JSON」；正式修改要將 JSON 貼落 src/data/ads.ts
+ * （admin 係靜態站冇寫 file API，保持零後端簡單）
+ */
+const SLOTS = ['homeTop', 'watchSide', 'watchBelow'] as const;
+const SLOT_DESC: Record<string, string> = {
+  homeTop: '首頁 hero 下面 — 最貴版位',
+  watchSide: '播放頁側欄 — 長駐',
+  watchBelow: '播放頁選集下面 — 適合 App 推廣',
+};
+const counts = Object.fromEntries(SLOTS.map((s) => [s, liveAds(ads[s]).length]));
+const hasAny = SLOTS.some((s) => counts[s] > 0);
+---
+<Base title="廣告管理 — 后台" noindex>
+  <div class="cathead">
+    <h1>廣告管理</h1>
+    <p>三個版位 · 現有 {SLOTS.reduce((a, s) => a + counts[s], 0)} 個生效廣告 · 全空 = 真・零廣告</p>
+  </div>
+
+  <div class="gbox">
+    <h3>版位狀態</h3>
+    <div class="plist">
+      {SLOTS.map((s) => (
+        <div class="prow">
+          <div class="pn"><code style="font-size:11px">{s}</code></div>
+          <div class="pc" style="flex:1">{SLOT_DESC[s]}</div>
+          <div class="pr">
+            {counts[s] > 0
+              ? `<span style="color:#34d399">生效 ${counts[s]} 個</span>`
+              : '<span style="color:rgba(255,255,255,.35)">空置</span>'}
+          </div>
+        </div>
+      ))}
+    </div>
+    {!hasAny && (
+      <p style="font-size:11.5px;color:rgba(255,255,255,.5);margin-top:10px">
+        全站而家係<b style="color:var(--acc)">零廣告狀態</b> — 下面填資料產生 JSON，貼落
+        <code style="color:var(--acc)">src/data/ads.ts</code> 就會生效。
+      </p>
+    )}
+  </div>
+
+  <div class="gbox">
+    <h3>實際版位預覽（真・渲染）</h3>
+    <div style="max-width:640px">
+      <AdSlot slot="homeTop" />
+    </div>
+    {liveAds(ads.homeTop).length === 0 && (
+      <p style="font-size:11px;color:rgba(255,255,255,.35);margin-top:6px">（homeTop 空 — 版面完全唔會出現，唔會留白）</p>
+    )}
+  </div>
+
+  <div class="gbox">
+    <h3>產生廣告設定 JSON</h3>
+    <p style="font-size:11.5px;color:rgba(255,255,255,.55);margin-bottom:10px">
+      填好撳「產生」，將下面 JSON 貼落 <code style="color:var(--acc)">src/data/ads.ts</code> 嘅
+      <code style="color:var(--acc)">ads</code> 常數就得（唔使改其他 code）。
+    </p>
+    <div class="agrid">
+      <label>版位
+        <select id="gSlot">
+          {SLOTS.map((s) => <option value={s}>{s}（{SLOT_DESC[s]}）</option>)}
+        </select>
+      </label>
+      <label>橫額圖 URL（https://…）
+        <input id="gImg" placeholder="https://cdn.example.com/banner.jpg" />
+      </label>
+      <label>連結（https://…）
+        <input id="gLink" placeholder="https://sponsor.com" />
+      </label>
+      <label>標籤（無障礙 + fallback）
+        <input id="gLabel" placeholder="XX 網店 — 香港最快代購" />
+      </label>
+      <label>到期日（可空，YYYY-MM-DD）
+        <input id="gTill" placeholder="2027-01-31" />
+      </label>
+    </div>
+    <button class="b2" id="genGo" style="margin-top:10px">產生 JSON</button>
+    <textarea id="genOut" class="ta" rows="6" readonly style="margin-top:10px" placeholder='撳「產生 JSON」之後呢度會出 code，直接 copy 貼落 ads.ts'></textarea>
+  </div>
+
+  <div class="pager"><a href="/admin">返回片庫後台</a></div>
+
+  <script>
+    document.getElementById('genGo')?.addEventListener('click', () => {
+      const slot = (document.getElementById('gSlot') as unknown as HTMLSelectElement).value;
+      const img = (document.getElementById('gImg') as HTMLInputElement).value.trim();
+      const link = (document.getElementById('gLink') as HTMLInputElement).value.trim();
+      const label = (document.getElementById('gLabel') as HTMLInputElement).value.trim();
+      const till = (document.getElementById('gTill') as HTMLInputElement).value.trim();
+      const out = document.getElementById('genOut') as HTMLTextAreaElement;
+
+      if (!img || !link || !label) {
+        out.value = '⚠ 圖 URL、連結、標籤三樣都要填';
+        return;
+      }
+      const ad: Record<string, string> = { img, link, label };
+      if (till) ad.till = till;
+      // 產生「加落現有陣列」嘅片段
+      out.value = [
+        `'${slot}': [`,
+        `  // …保留原有廣告（如有）…`,
+        `  ${JSON.stringify(ad, null, 2).replace(/\n/g, '\n  ')},`,
+        `],`,
+      ].join('\n');
+    });
+  </script>
+</Base>
+
+<style>
+  .plist { display: grid; gap: 8px; }
+  .prow {
+    display: flex; align-items: center; gap: 12px; padding: 9px 12px;
+    border: 1px solid rgba(255, 255, 255, .08); border-radius: 10px;
+    background: rgba(255, 255, 255, .03);
+  }
+  .prow .pn { font-size: 12px; font-weight: 600; min-width: 110px; }
+  .prow .pc { font-size: 11px; color: rgba(255, 255, 255, .5); }
+  .prow .pr { font-size: 11px; }
+  .agrid { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+  .agrid label { display: grid; gap: 4px; font-size: 11px; color: rgba(255, 255, 255, .55); }
+  .agrid input, .agrid select {
+    background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 8px; padding: 7px 10px; color: #fff; font-size: 12px;
+  }
+</style>

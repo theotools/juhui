@@ -1,0 +1,138 @@
+---
+import Base from '../layouts/Base.astro';
+import { catalog } from '../data/library';
+
+/**
+ * 線路健康總覽 — 站長儀表板
+ * 數據全部由 catalog（build 時）統計：線路數、每源死鏈率、按鈕即場 probe。
+ * 探活係 client 直连 m3u8（HEAD），站長瀏覽器測出嚟嘅就係真實用戶體感。
+ */
+
+const lines = catalog.flatMap((t) => (t.lines ?? []).map((l) => ({ slug: t.slug, name: t.name, line: l })));
+const withLines = catalog.filter((t) => t.lines?.length).length;
+
+/** 按線路名統計（一個線路名 ≈ 一個源嘅 CDN） */
+const byLine = new Map<string, { total: number; urls: string[] }>();
+for (const { line } of lines) {
+  const key = line.name;
+  if (!byLine.has(key)) byLine.set(key, { total: 0, urls: [] });
+  const e = byLine.get(key)!;
+  e.total += 1;
+  if (line.episodes?.length) e.urls.push(line.episodes[0].url);
+}
+const stat = [...byLine.entries()]
+  .map(([name, e]) => ({ name, total: e.total, sample: [...new Set(e.urls)].slice(0, 3) }))
+  .sort((a, b) => b.total - a.total)
+  .slice(0, 12);
+
+const totalLines = lines.length;
+---
+<Base title="線路健康 — 后台" noindex>
+  <div class="cathead">
+    <h1>線路健康總覽</h1>
+    <p>{catalog.length} 部片 · {totalLines} 條線路 · {withLines} 部有播放線路 · 頭 12 大線路源</p>
+  </div>
+
+  <div class="gbox">
+    <h3>即時探活（站長瀏覽器實測）</h3>
+    <p style="font-size:11.5px;color:rgba(255,255,255,.55);margin-bottom:10px">
+      撳「開始探活」會逐個源抽樣 HEAD 條 m3u8（每源最多 3 條），
+      測出嚟嘅延遲就係真實用戶體感。結果只存本機，唔會影響正式線路排序。
+    </p>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="b2" id="probeGo">開始探活</button>
+      <span id="probeMsg" style="font-size:11px;color:rgba(255,255,255,.5)"></span>
+    </div>
+    <div id="probeRows" class="plist" style="margin-top:12px">
+      {stat.map((s) => (
+        <div class="prow" data-name={s.name}>
+          <div class="pn">{s.name}</div>
+          <div class="pc">{s.total} 條線路</div>
+          <div class="pr" data-urls={JSON.stringify(s.sample)}>待測</div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="gbox">
+    <h3>線路源分布（頭 12）</h3>
+    <div class="plist">
+      {stat.map((s) => {
+        const pct = totalLines ? Math.round((s.total / totalLines) * 100) : 0;
+        return (
+          <div class="prow">
+            <div class="pn">{s.name}</div>
+            <div class="pb"><i style={`width:${pct}%`}></i></div>
+            <div class="pc">{s.total}（{pct}%）</div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+
+  <div class="pager"><a href="/admin">返回片庫後台</a></div>
+
+  <script>
+    // 即時探活：每源抽樣 HEAD，R 日誌只係本機
+    document.getElementById('probeGo')?.addEventListener('click', async () => {
+      const btn = document.getElementById('probeGo') as HTMLButtonElement;
+      const msg = document.getElementById('probeMsg') as HTMLElement;
+      btn.disabled = true;
+      btn.textContent = '探活中…';
+
+      const rows = [...document.querySelectorAll<HTMLElement>('#probeRows .prow')];
+      for (const row of rows) {
+        const name = row.dataset.name ?? '';
+        const urlsEl = row.querySelector<HTMLElement>('.pr');
+        let urls: string[] = [];
+        try { urls = JSON.parse(urlsEl?.dataset.urls ?? '[]'); } catch {}
+        if (!urls.length) { if (urlsEl) urlsEl.textContent = '冇樣本'; continue; }
+
+        if (urlsEl) urlsEl.textContent = '測試中…';
+        const results = await Promise.allSettled(
+          urls.map(async (u) => {
+            const t0 = performance.now();
+            try {
+              const r = await fetch('/m3u8?u=' + encodeURIComponent(u), { method: 'HEAD', signal: AbortSignal.timeout(6000) });
+              return { ok: r.ok, ms: Math.round(performance.now() - t0) };
+            } catch {
+              return { ok: false, ms: 9999 };
+            }
+          })
+        );
+        const res = results.map((x) => (x.status === 'fulfilled' ? x.value : { ok: false, ms: 9999 }));
+        const okN = res.filter((r) => r.ok).length;
+        const avg = Math.round(res.filter((r) => r.ok).reduce((a, r) => a + r.ms, 0) / Math.max(1, okN));
+        const dead = res.length - okN;
+        if (urlsEl) {
+          urlsEl.innerHTML = okN === 0
+            ? `<span style="color:#f87171">全死（${dead}/${res.length}）</span>`
+            : `<span style="color:#34d399">OK ${okN}/${res.length}</span> · 均 ${avg}ms${dead ? ` · <span style="color:#fbbf24">${dead} 死</span>` : ''}`;
+        }
+        msg.textContent = `已測：${name}`;
+      }
+
+      btn.disabled = false;
+      btn.textContent = '重新探活';
+      msg.textContent = '✓ 全部完成';
+      setTimeout(() => (msg.textContent = ''), 3000);
+    });
+  </script>
+</Base>
+
+<style>
+  .plist { display: grid; gap: 8px; }
+  .prow {
+    display: flex; align-items: center; gap: 12px; padding: 9px 12px;
+    border: 1px solid rgba(255, 255, 255, .08); border-radius: 10px;
+    background: rgba(255, 255, 255, .03);
+  }
+  .prow .pn { font-size: 12.5px; font-weight: 600; min-width: 130px; }
+  .prow .pc { font-size: 11px; color: rgba(255, 255, 255, .5); white-space: nowrap; }
+  .prow .pr { font-size: 11px; margin-left: auto; }
+  .prow .pb {
+    flex: 1; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .07);
+    overflow: hidden;
+  }
+  .prow .pb i { display: block; height: 100%; background: var(--acc); border-radius: 999px; }
+</style>
