@@ -32,6 +32,63 @@ const CORS: Record<string, string> = {
   'access-control-expose-headers': 'content-length,content-range,accept-ranges,etag',
 };
 
+/**
+ * 每個 CDN host 嘅防盜鏈偽裝表
+ * =========================================================
+ * 採集源嘅 m3u8 CDN 會校 Referer，用錯就 403/444。
+ * 而家 proxy 用「同源 origin」做 Referer，但唔少源要「官網播放頁」先放行。
+ *
+ * 邊行填咩：host 匹配由上至下 first-match（endsWith 精確域＋子域）；
+ * referer 要帶埋路徑都得（例如播放頁格式）；UA 可以覆蓋默認。
+ *
+ * 實測紀錄（2026-12）：
+ *   ffzy-bofang / ffzy-play 系列 → 要 www.ffzyplay.com（200 OK 實測）
+ *   rstu6.com (索尼 4K) → 官網全套 referer 都 403，疑似 IP 白名單，先記低
+ *   fengbao14 / bvvvvvvvvv1f / ddbbffcdn (暴風) → 直鏈已 404（鏈接過期）
+ *   xluuss / jisuzyv (極速) → 444，疑 IP 白名單
+ *   ppqrrs.com (無盡) → 403
+ *   bfikuncdn (iKun) → 唔設防，直連就得（proxy 冇必要過）
+ */
+type Spoof = { match: string; referer: string; ua?: string };
+const SPOOF: Spoof[] = [
+  // 非凡資源各 CDN — 實測 www.ffzyplay.com referer 由 403 變 200
+  { match: 'ffzy-bofang.com', referer: 'https://www.ffzyplay.com/' },
+  { match: 'ffzy-online', referer: 'https://www.ffzyplay.com/' },
+  { match: 'ffzyplay.com', referer: 'https://www.ffzyplay.com/' },
+  { match: 'ffzy-plays.com', referer: 'https://www.ffzyplay.com/' },
+  // 索尼 4K（rstu6）— proxy 出口 IP 已解鎖（403→200 實測），referer 同步補上
+  { match: 'rstu6.com', referer: 'https://suonizy.com/' },
+  // 無盡資源（ppqrrs）— 同上，proxy 出口已過（403→200 實測）
+  { match: 'ppqrrs.com', referer: 'https://wujinzy.com/' },
+  // 電影天堂 — 官網域名
+  { match: 'dyttzyv.com', referer: 'https://www.dyttzyv.com/' },
+  { match: 'dytt-kan.com', referer: 'https://www.dyttzyv.com/' },
+  { match: 'dytt-cinema.com', referer: 'https://www.dyttzyv.com/' },
+  { match: 'dytt-cine.com', referer: 'https://www.dyttzyv.com/' },
+  // 暴風資源
+  { match: 'fengbao', referer: 'https://bfzy.tv/' },
+  { match: 'bvvvvvvvvv1f.com', referer: 'https://bfzy.tv/' },
+  { match: 'ddbbffcdn.com', referer: 'https://bfzy.tv/' },
+  // 量子／藍奏系
+  { match: 'lz-cdn', referer: 'https://lziapi.com/' },
+  { match: 'lzcdn', referer: 'https://lziapi.com/' },
+  { match: 'lfthirtytwo.com', referer: 'https://lziapi.com/' },
+  // iKun — 唔設防，但保險都帶返官域
+  { match: 'bfikuncdn.com', referer: 'https://ikunzyapi.com/' },
+];
+
+/** 幫 target URL 揾對應嘅偽裝設定（first-match endsWith） */
+function spoofFor(target: URL): { referer: string; ua?: string } {
+  const h = target.hostname.toLowerCase();
+  for (const s of SPOOF) {
+    if (h === s.match || h.endsWith(`.${s.match}`)) {
+      return { referer: s.referer, ua: s.ua };
+    }
+  }
+  // 冇配對就用舊邏輯：同源 origin
+  return { referer: `${target.origin}/` };
+}
+
 const enc = (u: string) => encodeURIComponent(u);
 const proxied = (u: string) => `/m3u8?u=${enc(u)}`;
 
@@ -102,12 +159,13 @@ async function handle({ request, env }: Parameters<PagesFunction<Env>>[0], head:
 
   let up: Response;
   try {
+    const spoof = spoofFor(target);
     up = await fetch(target.href, {
       method: head ? 'HEAD' : 'GET',
       headers: {
-        Referer: `${target.origin}/`,
-        Origin: target.origin,
-        'User-Agent': request.headers.get('user-agent') ?? 'Mozilla/5.0',
+        Referer: spoof.referer,
+        Origin: new URL(spoof.referer).origin,
+        'User-Agent': spoof.ua ?? request.headers.get('user-agent') ?? 'Mozilla/5.0',
         Accept: '*/*',
         ...(range ? { Range: range } : {}),
       },
