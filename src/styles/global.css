@@ -137,6 +137,21 @@ button { font-family: inherit; }
   border-radius: 999px; padding: 2px 9px;
 }
 
+/* ---------------- 追劇更新提醒版面 ---------------- */
+.updlist { display: grid; gap: 8px; padding: 0 16px; max-width: 720px; }
+.updrow {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+  border: 1px solid var(--ring); border-radius: 12px;
+  background: var(--soft); transition: .15s;
+}
+.updrow:hover { background: rgba(245, 197, 24, .2); }
+.updrow img { width: 44px; height: 60px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+.updrow .m { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.updrow .t { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.updrow .s { font-size: 11px; color: rgba(255, 255, 255, .55); }
+.updrow .s b { color: var(--acc); }
+.updrow .go { font-size: 11px; color: var(--acc); font-weight: 700; white-space: nowrap; }
+
 /* ---------------- section + rail ---------------- */
 .sec { padding: 24px 0 4px; }
 .shd { display: flex; align-items: flex-end; gap: 10px; padding: 0 16px 12px; flex-wrap: wrap; }

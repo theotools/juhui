@@ -104,3 +104,57 @@ export const getProgress = (slug: string): { ep: number; t?: number } | undefine
   const hit = readHist().find((x) => x.slug === slug);
   return hit ? { ep: hit.ep, t: hit.t } : undefined;
 };
+
+/* ---------------- 追劇更新提醒 ---------------- */
+/**
+ * 「你追緊嘅劇有更新」提醒 — 純 client，零後端。
+ *
+ * 原理：追劇清單（juhui_fav）嘅 status 係「加入當時」嘅集數快照
+ * （例：「更新至18集」）。用戶再訪時，同站方最新 catalog（build 時寫死
+ * 喺 HTML 嘅 data-status）比較；如果站方 status 數字更大 = 有更新。
+ *
+ * 上次已提醒過嘅 status 存 juhui_upd_seen，避免重複彈。
+ */
+
+/** 由 status 字串抽「最大集數」（更新至18集 → 18；全40集 → 40；20261203期 → 期數都當更新） */
+export const parseStatusEp = (status: string): number => {
+  const m = String(status ?? '').match(/(\d+)\s*[集期]/g);
+  if (!m?.length) return 0;
+  return Math.max(...m.map((x) => Number(x.replace(/\D/g, '')) || 0));
+};
+
+/** 追緊嘅劇入面，有邊啲 status 比加入嗰陣新（回傳更新項） */
+export const updatedFavs = (catalogStatus: Record<string, string>): { slug: string; name: string; nameTw?: string; kind: string; year: number; poster: string; oldStatus: string; newStatus: string; ep: number }[] => {
+  const out: ReturnType<typeof updatedFavs> = [];
+  for (const e of all()) {
+    const now = catalogStatus[e.slug];
+    if (!now || now === e.status) continue;
+    const oldN = parseStatusEp(e.status);
+    const newN = parseStatusEp(now);
+    // 數字有增先算更新（純文字變化唔出聲，例如「HD中字」→「HD粵語」）
+    if (newN > oldN) {
+      out.push({ slug: e.slug, name: e.name, nameTw: e.nameTw, kind: e.kind, year: e.year, poster: e.poster, oldStatus: e.status, newStatus: now, ep: newN });
+    } else if (newN === 0 && oldN === 0 && now !== e.status) {
+      // 冇數字嘅（例：電影「HD中字」→「HD」）都當有變，但排最後
+      out.push({ slug: e.slug, name: e.name, nameTw: e.nameTw, kind: e.kind, year: e.year, poster: e.poster, oldStatus: e.status, newStatus: now, ep: 0 });
+    }
+  }
+  return out;
+};
+
+/** 已提醒過嘅 slug→status（避免同一個更新彈兩次） */
+const UPD_KEY = 'juhui_upd_seen';
+export const seenUpdates = (): Record<string, string> => {
+  try {
+    return JSON.parse(localStorage.getItem(UPD_KEY) ?? '{}');
+  } catch {
+    return {};
+  }
+};
+export const markUpdateSeen = (slug: string, status: string) => {
+  try {
+    const s = seenUpdates();
+    s[slug] = status;
+    localStorage.setItem(UPD_KEY, JSON.stringify(s));
+  } catch {}
+};

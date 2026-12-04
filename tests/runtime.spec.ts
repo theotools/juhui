@@ -130,6 +130,32 @@ test('追劇清單可寫入 / 移除', async ({ page }) => {
   await expect(page.locator('.rrow')).toHaveCount(0);
 });
 
+test('追劇更新提醒：status 有新集先顯示', async ({ page }) => {
+  // 先攞一部真片嘅 slug 同 status
+  await page.goto('/tv');
+  const card = page.locator('.grid > .card').first();
+  const slug = (await card.getAttribute('href'))?.replace('/watch/', '').split('?')[0] ?? '';
+  expect(slug).toBeTruthy();
+
+  // 模擬用戶「舊快照」：status 集數比而家細
+  await page.evaluate(([s]) => {
+    const fav = [{ slug: s, name: '測試', kind: 'tv', year: 2026, poster: '', status: '更新至01集', ep: 1, at: Date.now() }];
+    localStorage.setItem('juhui_fav', JSON.stringify(fav));
+    // 唔設 juhui_upd_seen — 應該即刻彈
+  }, [slug]);
+
+  await page.goto('/');
+  await expect(page.locator('#updSec')).toBeVisible({ timeout: 8000 });
+  const row = page.locator('#updList .updrow').first();
+  await expect(row).toContainText('→');
+
+  // 撳入去之後 mark seen，再返首頁就唔會再彈同一個
+  await row.click();
+  await page.waitForLoadState('domcontentloaded');
+  await page.goto('/');
+  await expect(page.locator('#updSec')).toBeHidden();
+});
+
 test('搜尋有結果', async ({ page }) => {
   await page.goto('/search?q=泥面人');
   await expect(page.locator('.grid .card').first()).toBeVisible({ timeout: 10_000 });

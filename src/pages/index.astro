@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Rail from '../components/Rail.astro';
 import AdSlot from '../components/AdSlot.astro';
-import { byKind, top10, posterUrl, newest } from '../data/library';
+import { byKind, top10, posterUrl, newest, catalog } from '../data/library';
 import { topics } from '../data/topics';
 
 const tv = byKind('tv');
@@ -14,6 +14,11 @@ const tabRegions = ['全部', ...new Set(featured.map((t) => t.region).filter(Bo
 const tabs = tabRegions;
 /** 首頁橫欄只擺頭幾張，否則片庫過千時整頁 HTML 會爆大 */
 const RAIL_N = 15;
+
+/** 追劇更新提醒用：slug → 最新 status（只收錄有用嘅，控制 JSON island 大細）
+ *  注意：只收「追劇清單可能有嘅片」唔可能預知，所以收全部但字串短（status 只係十幾字） */
+const statusMap = Object.fromEntries(catalog.map((t) => [t.slug, t.status ?? '']));
+const STATUS_JSON = JSON.stringify(statusMap);
 ---
 <Base title="剧汇 JUHUI — 热播剧集、电影、短剧与动漫高清线上看">
   <section class="hero" id="hero">
@@ -61,6 +66,15 @@ const RAIL_N = 15;
       <span style="color:rgba(255,255,255,.45)">多站測速與備用導航 · 收藏防走失</span>
     </div>
   </div>
+
+  {/* 追劇更新提醒（client 比較 juhui_fav status 同 catalog 最新 status，有新集先顯示） */}
+  <section class="sec" id="updSec" hidden>
+    <div class="shd">
+      <h2><em>追紧嘅剧有更新</em></h2>
+      <a class="more" href="/me">我的追剧 ›</a>
+    </div>
+    <div class="updlist" id="updList"></div>
+  </section>
 
   <section class="sec" id="cwSec" hidden>
     <div class="shd">
@@ -145,7 +159,7 @@ const RAIL_N = 15;
   </div>
 
   <script>
-    import { history, fmtTime } from '../lib/watchlist';
+    import { history, fmtTime, updatedFavs, seenUpdates, markUpdateSeen } from '../lib/watchlist';
     import { clientPoster } from '../lib/poster';
     import { convert, storedLang } from '../lib/zh';
 
@@ -241,5 +255,43 @@ const RAIL_N = 15;
       } else if (hint) {
         hint.style.display = 'none';
       }
-    });  </script>
+    });
+
+    // ---- 追劇更新提醒（你追緊嘅劇有新集！）----
+    {
+      const updSec = document.getElementById('updSec');
+      const updList = document.getElementById('updList');
+      if (updSec && updList) {
+        const catalogStatus = JSON.parse(document.getElementById('statusData')?.textContent || '{}') as Record<string, string>;
+        const seen = seenUpdates();
+        const upd = updatedFavs(catalogStatus).filter((u) => seen[u.slug] !== u.newStatus);
+        updSec.hidden = !upd.length;
+        if (upd.length) {
+          const lang = storedLang();
+          const esc2 = (s: string) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+          updList.innerHTML = upd
+            .slice(0, 6)
+            .map((u) => {
+              const name = convert(lang === 'tw' && u.nameTw ? u.nameTw : u.name, lang);
+              const twAttr = u.nameTw ? ` data-tw="${esc2(u.nameTw)}"` : '';
+              return `<a class="updrow" href="/watch/${esc2(u.slug)}?ep=${u.ep || 1}">
+                <img src="${clientPoster(u.poster)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+                <span class="m">
+                  <span class="t"${twAttr}>${name}</span>
+                  <span class="s">${esc2(u.oldStatus)} → <b>${esc2(u.newStatus)}</b></span>
+                </span>
+                <span class="go">繼續睇 ›</span>
+              </a>`;
+            })
+            .join('');
+          // 撳入去睇嗰陣記低「呢個 status 已提醒過」
+          updList.addEventListener('click', () => {
+            upd.forEach((u) => markUpdateSeen(u.slug, u.newStatus));
+          }, { once: true });
+        }
+      }
+    }
+  </script>
 </Base>
+
+<script type="application/json" id="statusData" set:html={STATUS_JSON} />
