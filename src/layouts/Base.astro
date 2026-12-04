@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { ld, website } from '../lib/jsonld';
+import A2hs from '../components/A2hs.astro';
 
 interface Props {
   title: string;
@@ -39,6 +40,12 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
     <meta name="theme-color" content="#000000" />
     {noindex && <meta name="robots" content="noindex,nofollow" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="剧汇" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <link rel="alternate" type="application/rss+xml" title="剧汇最新上架" href="/feed.xml" />
     <link rel="canonical" href={new URL(path, site).href} />
     <meta property="og:type" content="website" />
@@ -164,6 +171,8 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
         </a>
       </div>
     </nav>
+
+    <A2hs />
 
     <script>
       import { applyLang, setLang, storedLang, type Lang } from '../lib/zh';

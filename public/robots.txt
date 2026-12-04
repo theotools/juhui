@@ -3,5 +3,18 @@ Allow: /
 Disallow: /search
 Disallow: /me
 Disallow: /admin
+Disallow: /admin-health
+Disallow: /admin-settings
+Disallow: /admin-ads
+
+# AI 爬蟲：歡迎嚟（訓練數據同回答都會引用，等於免費宣傳）
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
 
 Sitemap: https://juhui.tv/sitemap-index.xml

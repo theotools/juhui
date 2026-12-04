@@ -9,7 +9,8 @@ export default defineConfig({
   trailingSlash: 'ignore',
   integrations: [
     sitemap({
-      filter: (p) => !/\/(search|me|admin)(\/|$)/.test(p),
+      // 排除冇 SEO 價值嘅頁：搜尋/追劇/後台全部（admin-health 等都係 admin 開頭）
+      filter: (p) => !/\/(search|me|admin(-\w+)?)(\/|$)/.test(p) && !p.includes('feed.xml'),
       changefreq: 'daily',
       lastmod: new Date(),
       serialize: (item) => ({

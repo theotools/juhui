@@ -1,0 +1,100 @@
+---
+/**
+ * PWA 引導條 — 「加入主畫面 / 加書籤」一次性提示
+ *
+ * 邏輯：
+ *  - Android Chrome：有 beforeinstallprompt 事件 → 撳掣直接觸發安裝 dialog
+ *  - iOS Safari：冇 API，顯示「分享 → 加入主畫面」教學
+ *  - 桌面：Ctrl+D 書籤提示（純文字）
+ *  - 撳「唔再提示」存 juhui_a2hs_dismiss，永不彈
+ *  - 已安裝（display-mode: standalone）就完全唔顯示
+ */
+---
+<div class="a2hs" id="a2hs" hidden>
+  <span class="ic">📺</span>
+  <span class="tx" id="a2hsTx">將劇匯加入主畫面，下次一撳即開</span>
+  <button class="ok" id="a2hsOk" hidden>立即加入</button>
+  <button class="no" id="a2hsNo" aria-label="唔再提示">✕</button>
+</div>
+
+<script>
+  const bar = document.getElementById('a2hs');
+  const tx = document.getElementById('a2hsTx');
+  const okBtn = document.getElementById('a2hsOk') as HTMLButtonElement;
+  const noBtn = document.getElementById('a2hsNo') as HTMLButtonElement;
+
+  const dismissed = (() => {
+    try { return localStorage.getItem('juhui_a2hs_dismiss') === '1'; } catch { return false; }
+  })();
+  // 已經安裝咗（standalone 模式）就唔好嘥位
+  const installed = matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+  if (bar && !dismissed && !installed) {
+    let deferred: (Event & { prompt?: () => Promise<void> }) | null = null;
+
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
+    const isDesktop = matchMedia('(pointer: fine)').matches && !('ontouchstart' in window);
+
+    // Android / 桌面 Chrome：等 beforeinstallprompt
+    addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferred = e as Event & { prompt?: () => Promise<void> };
+      if (tx) tx.textContent = '將劇匯加入主畫面，一撳即開、無網址欄';
+      if (okBtn) okBtn.hidden = false;
+    });
+
+    // 揀啱文案
+    setTimeout(() => {
+      if (!bar) return;
+      if (isIOS && tx) {
+        tx.innerHTML = '想一撳即開？撳下方 <b style="color:var(--acc)">分享 ⬆</b> → 揀「加入主畫面」';
+        bar.hidden = false;
+      } else if (isDesktop && tx) {
+        tx.innerHTML = '按 <b style="color:var(--acc)">Ctrl+D</b> 收藏劇匯，追劇唔走甩';
+        bar.hidden = false;
+      } else if (deferred) {
+        bar.hidden = false;
+      }
+      // Android 但未收到事件：等 beforeinstallprompt 先算
+    }, 2500);
+
+    okBtn?.addEventListener('click', async () => {
+      if (deferred?.prompt) {
+        await deferred.prompt();
+        deferred = null;
+      }
+      if (bar) bar.hidden = true;
+      try { localStorage.setItem('juhui_a2hs_dismiss', '1'); } catch {}
+    });
+
+    noBtn?.addEventListener('click', () => {
+      if (bar) bar.hidden = true;
+      try { localStorage.setItem('juhui_a2hs_dismiss', '1'); } catch {}
+    });
+  }
+</script>
+
+<style>
+  .a2hs {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+    display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px);
+    padding: 10px 12px; border-radius: 999px;
+    background: rgba(20, 20, 24, .92); border: 1px solid var(--ring);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .5);
+  }
+  .a2hs .ic { font-size: 18px; }
+  .a2hs .tx { font-size: 11.5px; color: rgba(255, 255, 255, .85); white-space: nowrap; }
+  .a2hs .ok {
+    font-size: 11.5px; font-weight: 700; padding: 6px 13px; border-radius: 999px;
+    background: var(--acc); color: #0a0a0a; border: 0; cursor: pointer; white-space: nowrap;
+  }
+  .a2hs .no {
+    background: none; border: 0; color: rgba(255, 255, 255, .4); cursor: pointer;
+    font-size: 12px; padding: 4px;
+  }
+  @media (min-width: 768px) {
+    .a2hs { bottom: 20px; }
+  }
+</style>

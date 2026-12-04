@@ -1,0 +1,23 @@
+{
+  "name": "剧汇 JUHUI — 影視聚合",
+  "short_name": "剧汇",
+  "description": "热播剧集、电影、短剧与动漫高清线上看。永久免費、純淨零廣告。",
+  "start_url": "/?utm_source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e0e11",
+  "theme_color": "#0e0e11",
+  "lang": "zh-Hant",
+  "categories": ["entertainment"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "剧集", "url": "/tv", "description": "熱播剧集" },
+    { "name": "电影", "url": "/movie", "description": "精选电影" },
+    { "name": "搜索", "url": "/search", "description": "搜尋片庫" }
+  ]
+}
