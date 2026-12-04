@@ -80,6 +80,7 @@ const payload = JSON.stringify(
     const msg = document.getElementById('msg');
     const st = document.getElementById('st');
     const btns = [...document.querySelectorAll<HTMLButtonElement>('#lineRow button[data-i]')];
+    const lineRow = document.getElementById('lineRow');
     const routeBtn = document.getElementById('routeBtn');
     const routeTxt = document.getElementById('routeTxt');
 
@@ -269,6 +270,52 @@ const payload = JSON.stringify(
       .map((b) => ({ b, i: Number(b.dataset.i), s: health[lines[Number(b.dataset.i)]?.url] ?? 0 }))
       .sort((a, b) => b.s - a.s);
 
+    /** 並行測速：HEAD 每條線路，最快嘅排前。
+     *  「智能自愈」核心 — mount 前已知邊條線快，唔使靠 user 撞板。
+     *  計分：health（歷史健康度）為主，responseTime（毫秒）為輔。
+     *  注意：astro dev 冇 /m3u8 Function（404），所以 dev 直接連、prod 先行代理。 */
+    const probeUrl = (u: string) => (import.meta.env.DEV ? u : proxied(u));
+    const speedTest = async () => {
+      const probeMs: Record<number, number> = {};
+      const t0 = performance.now();
+      const ping = async (i: number) => {
+        const line = lines[i];
+        if (!line?.url) return;
+        try {
+          const r = await fetch(probeUrl(pickUrl(line)), {
+            method: 'HEAD',
+            signal: AbortSignal.timeout(3500),
+          });
+          r.body?.cancel().catch(() => {});
+          if (r.ok) probeMs[i] = Math.round(performance.now() - t0);
+          else probeMs[i] = 9999; // fail 都記低，排後
+        } catch {
+          probeMs[i] = 9999;
+        }
+      };
+      await Promise.allSettled(btns.map((b) => ping(Number(b.dataset.i))));
+
+      // 按「歷史健康度優先，然後最快」重排按鈕 DOM（視覺上都會跟住變）
+      const reSorted = [...btns]
+        .map((b) => {
+          const i = Number(b.dataset.i);
+          return { b, i, s: (health[lines[i]?.url] ?? 0) * 10000 - (probeMs[i] ?? 5000) };
+        })
+        .sort((a, b) => b.s - a.s);
+      reSorted.forEach(({ b }) => lineRow?.appendChild(b));
+      const rb = document.getElementById('routeBtn');
+      if (rb) lineRow?.appendChild(rb); // routeBtn 保持喺尾
+
+      const best = reSorted[0];
+      if (best && Number(best.b.dataset.i) !== idx && probeMs[best.i] < 9999 && probeMs[best.i] < (probeMs[idx] ?? 9999) - 300) {
+        // 測到明顯更快（>300ms 差距）而且而家未播得太耐，先切線（避免播到一半亂跳）
+        if (video.currentTime < 5) {
+          setStatus(`已切換至最快線路（${probeMs[best.i]}ms）`, true);
+          play(best.i, false);
+        }
+      }
+    };
+
     sorted.forEach(({ b, i }) => {
       b.addEventListener('click', () => {
         triedLines = new Set();
@@ -315,6 +362,9 @@ const payload = JSON.stringify(
     if (btns.length) {
       const first = sorted[0] ? Number(sorted[0].b.dataset.i) : 0;
       play(first, false);
+      // 並行測速喺背景跑 — mount 完第一條線之後，靜靜地測晒其他線
+      // 如果發現明顯更快嘅線路而影片未播過 5 秒，就自動切過去
+      speedTest();
     }
 
     document.addEventListener('astro:before-swap', () => hls?.destroy());

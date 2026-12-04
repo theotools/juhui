@@ -94,10 +94,11 @@ function parseLines(from, urls, weight) {
     .filter((l) => l.episodes.length);
 }
 
-async function fetchPage(src, page) {
+async function fetchPage(src, page, catId) {
   const u = new URL(src.api);
   u.searchParams.set('ac', 'detail');
   u.searchParams.set('pg', String(page));
+  if (catId) u.searchParams.set('t', String(catId));
   if (src.key) u.searchParams.set('key', src.key);
 
   const r = await fetch(u, {
@@ -122,91 +123,97 @@ const deadSources = [];
 
 for (const src of sources) {
   let ok = 0;
-  // 多頁並行抓（CONCURRENCY 控制同時開幾個 request），但逐頁順序併入 lib 保持穩定
-  const pages = Array.from({ length: MAX_PAGES }, (_, i) => i + 1);
-  const fetched = new Map();
+  // 源可以指定 cats（只抓某啲分類，例如索尼 4K 專區），冇就全站
+  const catJobs = src.cats?.length ? src.cats.map((c) => ({ ...src, catId: c.t, label: `${c.name}(t=${c.t})` })) : [{ ...src, catId: undefined, label: '全部' }];
 
-  for (let i = 0; i < pages.length; i += CONCURRENCY) {
-    const slice = pages.slice(i, i + CONCURRENCY);
-    const results = await Promise.allSettled(slice.map((pg) => fetchPage(src, pg)));
-    let stop = false;
+  for (const job of catJobs) {
+    // 多頁並行抓（CONCURRENCY 控制同時開幾個 request），但逐頁順序併入 lib 保持穩定
+    const pages = Array.from({ length: MAX_PAGES }, (_, i) => i + 1);
+    const fetched = new Map();
 
-    results.forEach((r, k) => {
-      const pg = slice[k];
-      if (r.status === 'rejected') {
-        if (pg === 1) deadSources.push(`${src.id}: ${r.reason?.message ?? r.reason}`);
-        stop = true;
-        return;
-      }
-      if (!r.value?.list?.length) {
-        stop = true;
-        return;
-      }
-      fetched.set(pg, r.value);
-    });
+    for (let i = 0; i < pages.length; i += CONCURRENCY) {
+      const slice = pages.slice(i, i + CONCURRENCY);
+      const results = await Promise.allSettled(slice.map((pg) => fetchPage(job, pg, job.catId)));
+      let stop = false;
 
-    if (stop) break;
-    await sleep(120);
-  }
-
-  for (const pg of [...fetched.keys()].sort((a, b) => a - b)) {
-    const json = fetched.get(pg);
-
-    for (const v of json?.list ?? []) {
-      if (!v?.vod_name || !v?.vod_play_url) continue;
-      const kind = kindOf(v.type_name);
-      const lines = parseLines(v.vod_play_from, v.vod_play_url, src.weight ?? 5);
-      if (!lines.length) continue;
-
-      const year = Number(String(v.vod_year ?? '').slice(0, 4)) || 0;
-      const key = slugify(v.vod_name, year);
-      const eps = Math.max(...lines.map((l) => l.episodes.length));
-
-      const prev = lib.get(key);
-      if (prev) {
-        // 同片多源：只補未出現過嘅線路名，避免重複
-        const seen = new Set(prev.lines.map((l) => l.name));
-        for (const l of lines) {
-          if (seen.has(l.name)) l.name = `${l.name} (${src.id})`;
-          prev.lines.push(l);
+      results.forEach((r, k) => {
+        const pg = slice[k];
+        if (r.status === 'rejected') {
+          if (pg === 1) deadSources.push(`${job.id}/${job.label}: ${r.reason?.message ?? r.reason}`);
+          stop = true;
+          return;
         }
-        prev.episodes = Math.max(prev.episodes, eps);
-        prev.status = String(v.vod_remarks ?? '').slice(0, 40) || prev.status;
-        prev.lastSeen = now;
-        if (!prev.poster && v.vod_pic) prev.poster = posterOf(v.vod_pic);
-        // 演職員：邊個源有就補邊個（唔覆蓋已有）
-        if (!prev.director?.length && v.vod_director) prev.director = splitCast(v.vod_director, 3);
-        if (!prev.actors?.length && v.vod_actor) prev.actors = splitCast(v.vod_actor, 8);
-      } else {
-        lib.set(key, {
-          slug: key,
-          kind,
-          name: String(v.vod_name).slice(0, 120),
-          year,
-          rating: Math.min(10, Number(v.vod_score) || 0) || undefined,
-          status: String(v.vod_remarks ?? '').slice(0, 40),
-          episodes: eps,
-          genres: String(v.vod_class ?? '')
-            .split(/[,，/]/)
-            .map((s) => s.trim())
-            .filter(Boolean)
-            .slice(0, 4),
-          region: String(v.vod_area ?? '').slice(0, 20),
-          poster: posterOf(String(v.vod_pic ?? '')),
-          synopsis: strip(v.vod_content).slice(0, 300),
-          director: splitCast(v.vod_director, 3),
-          actors: splitCast(v.vod_actor, 8),
-          views: 0,
-          lines,
-          source: src.id,
-          updatedAt: now,
-          lastSeen: now,
-        });
-        ok++;
+        if (!r.value?.list?.length) {
+          stop = true;
+          return;
+        }
+        fetched.set(pg, r.value);
+      });
+
+      if (stop) break;
+      await sleep(120);
+    }
+
+    for (const pg of [...fetched.keys()].sort((a, b) => a - b)) {
+      const json = fetched.get(pg);
+
+      for (const v of json?.list ?? []) {
+        if (!v?.vod_name || !v?.vod_play_url) continue;
+        const kind = kindOf(v.type_name);
+        const lines = parseLines(v.vod_play_from, v.vod_play_url, job.weight ?? 5);
+        if (!lines.length) continue;
+
+        const year = Number(String(v.vod_year ?? '').slice(0, 4)) || 0;
+        const key = slugify(v.vod_name, year);
+        const eps = Math.max(...lines.map((l) => l.episodes.length));
+
+        const prev = lib.get(key);
+        if (prev) {
+          // 同片多源：只補未出現過嘅線路名，避免重複
+          const seen = new Set(prev.lines.map((l) => l.name));
+          for (const l of lines) {
+            if (seen.has(l.name)) l.name = `${l.name} (${src.id})`;
+            prev.lines.push(l);
+          }
+          prev.episodes = Math.max(prev.episodes, eps);
+          prev.status = String(v.vod_remarks ?? '').slice(0, 40) || prev.status;
+          prev.lastSeen = now;
+          if (!prev.poster && v.vod_pic) prev.poster = posterOf(v.vod_pic);
+          // 演職員：邊個源有就補邊個（唔覆蓋已有）
+          if (!prev.director?.length && v.vod_director) prev.director = splitCast(v.vod_director, 3);
+          if (!prev.actors?.length && v.vod_actor) prev.actors = splitCast(v.vod_actor, 8);
+        } else {
+          lib.set(key, {
+            slug: key,
+            kind,
+            name: String(v.vod_name).slice(0, 120),
+            year,
+            rating: Math.min(10, Number(v.vod_score) || 0) || undefined,
+            status: String(v.vod_remarks ?? '').slice(0, 40),
+            episodes: eps,
+            genres: String(v.vod_class ?? '')
+              .split(/[,，/]/)
+              .map((s) => s.trim())
+              .filter(Boolean)
+              .slice(0, 4),
+            region: String(v.vod_area ?? '').slice(0, 20),
+            poster: posterOf(String(v.vod_pic ?? '')),
+            synopsis: strip(v.vod_content).slice(0, 300),
+            director: splitCast(v.vod_director, 3),
+            actors: splitCast(v.vod_actor, 8),
+            views: 0,
+            lines,
+            source: job.id,
+            updatedAt: now,
+            lastSeen: now,
+          });
+          ok++;
+        }
       }
     }
+    console.log(`[${job.id}/${job.label}] +${ok} 條 · 累計 ${lib.size}`);
+    ok = 0;
   }
-  console.log(`[${src.id}] +${ok} 條 · 累計 ${lib.size}`);
 }
 
 // 併入舊資料（保留 lastSeen，令 STALE_DAYS 有意義）

@@ -40,6 +40,29 @@ export const sources = [
     api: 'https://ikunzyapi.com/api.php/provide/vod',
     weight: 5,
   },
+  /**
+   * 索尼資源 — 主打「4K電影」分類（type_id=62，838 部真 4K 修復片）
+   * CDN（rstu6.com）本地直連會 403，但 /m3u8 proxy 帶 suonizy.com Referer
+   * 由 CF 出口已實測解鎖（403→200），播放走 proxy 就得。
+   */
+  {
+    id: 'sony',
+    name: '索尼资源',
+    api: 'https://suoniapi.com/api.php/provide/vod',
+    weight: 6,
+    /** 只抓 4K 專區（t=62），避免同其他源大量重複（150k 條多數撞） */
+    cats: [{ t: 62, name: '4K电影' }],
+  },
+  /**
+   * 無盡資源 — 老牌大庫（126k 條），CDN ppqrrs.com 同樣要 proxy + Referer 偽裝。
+   * 片庫同人哋重疊度高，用嚟做「線路冗餘」主力，唔靠佢帶新片。
+   */
+  {
+    id: 'wujin',
+    name: '无尽资源',
+    api: 'https://api.wujinapi.me/api.php/provide/vod',
+    weight: 6,
+  },
 ];
 
 /** 只保留呢幾類，其餘丟棄（對應 macCMS 的 type_name） */
