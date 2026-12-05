@@ -68,6 +68,7 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
 
   <div class="sortbar">
     已筛选 <b id="cnt">{slice.length}</b> 部
+    <span id="crossHint" style="margin-left:10px;font-size:11px;color:var(--acc);display:none"></span>
     <span style="margin-left:auto;display:flex;gap:5px" id="sorts">
       {SORTS.map((s, i) => <button class={i ? '' : 'on'} data-sort={s}>{s}</button>)}
     </span>
@@ -76,6 +77,9 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
   <div class="grid">
     {slice.map((item) => <PosterCard item={item} />)}
   </div>
+
+  <!-- 篩選時如果本頁結果太少，用全庫搜索索引跨頁補足（client render） -->
+  <div class="grid" id="crossGrid" style="display:none"></div>
 
   <div class="empty" id="empty" style="display:none">呢一類暫時未有作品。</div>
 
@@ -92,8 +96,100 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
 
   <script>
     import { bindFilters } from '../../lib/filters';
+    import { clientPoster } from '../../lib/poster';
 
     bindFilters({ count: '#cnt', empty: '#empty' });
+
+    // ---- 跨頁補足：本頁篩選結果 < 10 部時，用全庫索引（/search 頁同款 JSON） client render ----
+    const crossGrid = document.getElementById('crossGrid') as HTMLElement | null;
+    const crossHint = document.getElementById('crossHint') as HTMLElement | null;
+    const mainGrid = document.querySelector('.grid') as HTMLElement | null;
+    const pagerEl = document.querySelector('.pager') as HTMLElement | null;
+    const KIND: Record<string, string> = { tv: '剧集', movie: '电影', short: '短剧', anime: '动漫', variety: '综艺' };
+    const kindKey = location.pathname.split('/')[1] ?? '';
+    const KIND2: Record<string, string> = { 剧集: 'tv', 电影: 'movie', 短剧: 'short', 动漫: 'anime', 综艺: '综艺' };
+
+    async function crossFill(state: Record<string, string>) {
+      if (!crossGrid || !crossHint || !mainGrid) return;
+      const noFilter = Object.values(state).every((v) => !v || v === '全部');
+      if (noFilter) {
+        crossGrid.style.display = 'none';
+        mainGrid.style.display = '';
+        pagerEl && (pagerEl.style.display = '');
+        if (crossHint) crossHint.style.display = 'none';
+        return;
+      }
+      // 全庫索引：search 頁都有份 JSON island — 呢頁冇就 fetch search 頁拎
+      let idx: { s: string; n: string; n2: string; k: string; y: number; g: string; r: string; p: string; st: string; sc: number }[] = [];
+      try {
+        const r = await fetch('/search/', { signal: AbortSignal.timeout(8000) });
+        const html = await r.text();
+        const m = html.match(/<script type="application\/json" id="idx"[^>]*>([\s\S]*?)<\/script>/);
+        if (m) idx = JSON.parse(m[1]);
+      } catch {}
+
+      // 按同一套篩選條件過濾全庫
+      const hits = idx.filter((x) => {
+        if (x.k !== kindKey) return false;
+        if (state.type && state.type !== '全部' && !x.g.includes(state.type)) return false;
+        if (state.region && state.region !== '全部' && !x.r.includes(state.region)) return false;
+        if (state.year && state.year !== '全部') {
+          if (state.year.includes('更早')) {
+            const n = Number(state.year.replace(/[^\d]/g, ''));
+            if (Number.isFinite(n) && x.y > n) return false;
+          } else if (String(x.y) !== state.year.replace(/[^\d]/g, '')) return false;
+        }
+        return true;
+      });
+
+      if (hits.length > 6) {
+        // 跨頁結果足夠 → 顯示 crossGrid，收起本頁 24 張同分頁
+        const KINDL: Record<string, string> = { tv: '剧集', movie: '电影', short: '短剧', anime: '动漫', variety: '综艺' };
+        crossGrid.innerHTML = hits
+          .slice(0, 60)
+          .map(
+            (h) => `<a class="card" href="/watch/${h.s}">
+              <span class="poster-wrap">
+                <span class="ph"><span class="top"><span class="kind">${KINDL[h.k] ?? h.k}</span><span class="yr">${h.y || ''}</span></span></span>
+                <img src="${clientPoster(h.p)}" alt="" loading="lazy" onerror="this.style.display='none'">
+                <span class="ov"><span class="badge">${h.st ?? ''}</span><span class="t"${h.n2 ? ` data-tw="${h.n2}"` : ''}>${h.n}</span></span>
+              </span>
+              <span class="cap"><span class="n"${h.n2 ? ` data-tw="${h.n2}"` : ''}>${h.n}</span><span class="y"><span>${h.y || ''}</span><span style="color:rgba(255,255,255,.42)">${KINDL[h.k] ?? h.k}</span>${h.sc ? `<b>★ ${h.sc.toFixed(1)}</b>` : ''}</span></span>
+            </a>`
+          )
+          .join('');
+        crossGrid.style.display = '';
+        mainGrid.style.display = 'none';
+        pagerEl && (pagerEl.style.display = 'none');
+        if (crossHint) {
+          crossHint.textContent = `全庫共 ${hits.length} 部符合 — 跨頁搜尋中`;
+          crossHint.style.display = '';
+        }
+      } else {
+        // 少結果 → 維持本頁 hide/show，顯示「全庫得 N 部」提示
+        crossGrid.style.display = 'none';
+        mainGrid.style.display = '';
+        pagerEl && (pagerEl.style.display = '');
+        if (crossHint) {
+          crossHint.textContent = hits.length > 0 ? `全庫得 ${hits.length} 部 — 已顯示本頁結果` : '';
+          crossHint.style.display = hits.length > 0 ? '' : 'none';
+        }
+      }
+    }
+
+    // hook 埋 filters：apply() 之後會 dispatch 唔到，所以我哋直接監察 chip 點擊再補
+    document.querySelector('[data-filters]')?.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement)?.closest<HTMLElement>('[data-facet]');
+      if (!b) return;
+      // 等本頁 hide/show 先做（apply 同步），然後我哋做跨頁
+      setTimeout(() => {
+        const state: Record<string, string> = {};
+        document.querySelectorAll<HTMLElement>('[data-facet].on').forEach((x) => {
+          state[x.dataset.facet ?? ''] = (x.dataset.value ?? x.textContent ?? '').trim();
+        });
+        crossFill(state);
+      }, 30);
+    });
 
     // 排序 chip：同組只留一個 .on，再派 sort 事件
     document.getElementById('sorts')?.addEventListener('click', (e) => {
