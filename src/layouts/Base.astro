@@ -26,7 +26,8 @@ const navs: [string, string][] = [
   ['/short', '短剧'],
   ['/anime', '动漫'],
   ['/variety', '综艺'],
-  ['/live', '直播'],
+  // 直播頁暫時收起（只係示範流，未接真源；頁面保留，直接入 /live 仲睇到）
+  // ['/live', '直播'],
 ];
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
 ---

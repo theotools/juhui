@@ -188,7 +188,7 @@ button { font-family: inherit; }
 }
 /* 海報區：2/3 直度，片名移出卡外之後純粹係圖 */
 .card .poster-wrap {
-  position: relative; aspect-ratio: 2/3; border-radius: 12px; overflow: hidden;
+  display: block; position: relative; aspect-ratio: 2/3; border-radius: 12px; overflow: hidden;
   background: linear-gradient(145deg, #23222a, #15151a 55%, #0b0b0e);
 }
 .card:hover { transform: translateY(-4px); }
