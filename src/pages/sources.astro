@@ -212,10 +212,11 @@ import Base from '../layouts/Base.astro';
         .slice(0, 60)
         .map(
           (t) => `<a class="card" href="/watch/${t.slug}">
-            <div class="ph"><div class="top"><span class="kind">${t.kind}</span><span class="yr">${t.year || ''}</span></div><div class="tt">${t.name}</div></div>
+            <span class="poster-wrap"><span class="ph"><span class="top"><span class="kind">${t.kind}</span><span class="yr">${t.year || ''}</span></span><span class="tt">${t.name}</span></span>
             ${t.poster ? `<img src="${clientPoster(t.poster)}" loading="lazy" onerror="this.style.display='none'">` : ''}
-            <div class="ov"><span class="badge">${t.lines.length} 線路</span><span class="t">${t.name}</span>
-            <span class="r"><span>${t.episodes} 集</span></span></div></a>`
+            <span class="ov"><span class="badge">${t.lines.length} 線路</span><span class="t">${t.name}</span>
+            <span class="r"><span>${t.episodes} 集</span></span></span></span>
+            <span class="cap"><span class="n">${t.name}</span><span class="y"><span>${t.year || ''}</span><span style="color:rgba(255,255,255,.42)">${t.kind}</span></span></span></a>`
         )
         .join('');
 

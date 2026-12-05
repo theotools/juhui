@@ -15,27 +15,36 @@ const kindLabel = KINDS[item.kind]?.label ?? '剧集';
   data-rating={item.rating ?? 0}
   data-views={item.views ?? 0}
 >
-  <div class="ph">
-    <div class="top">
-      <span class="kind">{kindLabel}</span>
-      <span class="yr">{item.year || ''}</span>
-    </div>
-    <div class="tt" data-tw={item.nameTw || undefined}>{item.name}</div>
-    <div style="height:8px"></div>
-  </div>
-  <img
-    src={posterUrl(item.poster)}
-    alt={item.name}
-    loading={lazy ? 'lazy' : 'eager'}
-    onerror="this.style.display='none'"
-  />
-  <div class="ov">
-    <span class="badge">{item.status}</span>
-    <span class="t" data-tw={item.nameTw || undefined}>{item.name}</span>
-    <span class="r">
+  <span class="poster-wrap">
+    <span class="ph">
+      <span class="top">
+        <span class="kind">{kindLabel}</span>
+        <span class="yr">{item.year || ''}</span>
+      </span>
+      <span class="tt" data-tw={item.nameTw || undefined}>{item.name}</span>
+    </span>
+    <img
+      src={posterUrl(item.poster)}
+      alt={item.name}
+      loading={lazy ? 'lazy' : 'eager'}
+      onerror="this.style.display='none'"
+    />
+    <span class="ov">
+      <span class="badge">{item.status}</span>
+      <span class="t" data-tw={item.nameTw || undefined}>{item.name}</span>
+      <span class="r">
+        <span>{item.year || ''}</span>
+        {item.rating ? <b>★ {item.rating.toFixed(1)}</b> : null}
+      </span>
+    </span>
+  </span>
+  <span class="cap">
+    <span class="n" data-tw={item.nameTw || undefined}>{item.name}</span>
+    <span class="y">
       <span>{item.year || ''}</span>
+      <span style="color:rgba(255,255,255,.42)">{kindLabel}</span>
       {item.rating ? <b>★ {item.rating.toFixed(1)}</b> : null}
     </span>
-  </div>
+  </span>
   <WatchButton item={item} variant="card" />
 </a>

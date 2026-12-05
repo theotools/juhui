@@ -94,11 +94,12 @@ const kindChips: [string, string][] = [
 
     const poster = (p: string) => clientPoster(p, 'w342');
 
-    const cardHtml = (h: { slug: string; name: string; nameTw?: string; kind?: string; year?: number; poster?: string; status?: string }) =>
+    const cardHtml = (h: { slug: string; name: string; nameTw?: string; kind?: string; year?: number; poster?: string; status?: string; rating?: number }) =>
       `<a class="card" href="/watch/${h.slug}">
-        <div class="ph"><div class="top"><span class="kind">${KIND[h.kind ?? ''] ?? h.kind ?? ''}</span><span class="yr">${h.year || ''}</span></div><div class="tt"${h.nameTw ? ` data-tw="${h.nameTw}"` : ''}>${h.name}</div></div>
+        <span class="poster-wrap"><span class="ph"><span class="top"><span class="kind">${KIND[h.kind ?? ''] ?? h.kind ?? ''}</span><span class="yr">${h.year || ''}</span></span><span class="tt"${h.nameTw ? ` data-tw="${h.nameTw}"` : ''}>${h.name}</span></span>
         <img src="${poster(h.poster ?? '')}" loading="lazy" onerror="this.style.display='none'">
-        <div class="ov"><span class="badge">${h.status ?? ''}</span><span class="t"${h.nameTw ? ` data-tw="${h.nameTw}"` : ''}>${h.name}</span></div></a>`;
+        <span class="ov"><span class="badge">${h.status ?? ''}</span><span class="t"${h.nameTw ? ` data-tw="${h.nameTw}"` : ''}>${h.name}</span></span></span>
+        <span class="cap"><span class="n"${h.nameTw ? ` data-tw="${h.nameTw}"` : ''}>${h.name}</span><span class="y"><span>${h.year || ''}</span><span style="color:rgba(255,255,255,.42)">${KIND[h.kind ?? ''] ?? h.kind ?? ''}</span>${h.rating ? `<b>★ ${h.rating.toFixed(1)}</b>` : ''}</span></span></a>`;
 
     function localHits(term: string) {
       const ts = terms(term);

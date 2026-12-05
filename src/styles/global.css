@@ -171,8 +171,8 @@ button { font-family: inherit; }
   scrollbar-width: none; scroll-snap-type: x proximity;
 }
 .rail::-webkit-scrollbar { display: none; }
-.cell { flex: 0 0 126px; scroll-snap-align: start; }
-.rank { flex: 0 0 182px; position: relative; padding-left: 38px; }
+.cell { flex: 0 0 158px; scroll-snap-align: start; }
+.rank { flex: 0 0 210px; position: relative; padding-left: 40px; }
 .rank .num {
   position: absolute; left: 0; bottom: 20px; font-size: 50px; font-weight: 900;
   line-height: .8; color: transparent; -webkit-text-stroke: 2px rgba(255, 255, 255, .42);
@@ -180,13 +180,19 @@ button { font-family: inherit; }
 }
 .rank:nth-child(-n+3) .num { -webkit-text-stroke: 2px var(--acc); }
 
-/* ---------------- poster card ---------------- */
+/* ---------------- poster card（海報全顯 + 片名喺下方，似主流影視 App） ---------------- */
 .card {
-  position: relative; display: block; border-radius: 12px; overflow: hidden; aspect-ratio: 2/3;
+  position: relative; display: block; border-radius: 12px; overflow: hidden;
   background: linear-gradient(145deg, #23222a, #15151a 55%, #0b0b0e);
   transition: transform .25s, box-shadow .25s;
 }
-.card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(0, 0, 0, .65); }
+/* 海報區：2/3 直度，片名移出卡外之後純粹係圖 */
+.card .poster-wrap {
+  position: relative; aspect-ratio: 2/3; border-radius: 12px; overflow: hidden;
+  background: linear-gradient(145deg, #23222a, #15151a 55%, #0b0b0e);
+}
+.card:hover { transform: translateY(-4px); }
+.card:hover .poster-wrap { box-shadow: 0 14px 30px rgba(0, 0, 0, .65); }
 .card .ph { position: absolute; inset: 0; padding: 9px; display: flex; flex-direction: column; justify-content: space-between; }
 .card .ph .top { display: flex; justify-content: space-between; gap: 4px; }
 .card .kind {
@@ -194,14 +200,10 @@ button { font-family: inherit; }
   background: var(--soft); color: var(--acc); box-shadow: inset 0 0 0 1px var(--ring);
 }
 .card .yr { font-size: 9px; color: rgba(255, 255, 255, .42); }
-.card .tt {
-  font-size: 11px; font-weight: 700; line-height: 1.3; text-align: center;
-  color: rgba(255, 255, 255, .9);
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-}
+.card .tt { display: none; }
 .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .card .ov {
-  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end;
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; justify-content: flex-end;
   padding: 8px; background: linear-gradient(to top, rgba(0, 0, 0, .92), rgba(0, 0, 0, .35) 40%, transparent 62%);
   opacity: 0; transition: .25s;
 }
@@ -218,6 +220,19 @@ button { font-family: inherit; }
 }
 .card .ov .r { font-size: 10px; color: rgba(255, 255, 255, .68); margin-top: 2px; display: flex; gap: 6px; }
 .card .ov .r b { color: var(--acc); }
+/* 片名喺海報下方（常駐，唔使 hover） */
+.card .cap {
+  display: block; padding: 7px 2px 0;
+}
+.card .cap .n {
+  font-size: 12px; font-weight: 700; line-height: 1.35; color: rgba(255, 255, 255, .92);
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card .cap .y {
+  display: flex; justify-content: space-between; gap: 6px;
+  font-size: 10px; color: rgba(255, 255, 255, .42); margin-top: 2px;
+}
+.card .cap .y b { color: var(--acc); font-weight: 700; }
 .card .cwbar {
   display: block; height: 3px; margin-top: 6px; border-radius: 3px;
   background: var(--acc); box-shadow: 0 0 6px rgba(0, 0, 0, .5);
@@ -422,7 +437,7 @@ button { font-family: inherit; }
   color: rgba(255, 255, 255, .62); cursor: pointer; white-space: nowrap;
 }
 .sortbar button.on { background: var(--soft); border-color: var(--ring); color: #fff; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; padding: 0 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 14px; padding: 0 16px; }
 .empty { padding: 40px 16px; text-align: center; font-size: 12.5px; color: rgba(255, 255, 255, .45); line-height: 1.9; }
 .empty svg { width: 26px; height: 26px; margin: 0 auto 10px; stroke: rgba(255, 255, 255, .3); fill: none; stroke-width: 1.6; display: block; }
 
@@ -609,7 +624,6 @@ footer .cp {
   background: #fff; color: #09090b; font-size: 12.5px; font-weight: 700; cursor: pointer;
 }
 .abar button:disabled { opacity: .4; cursor: default; }
-.b2 {
 /* 後台分區導航卡 */
 .navgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
 .navcard {

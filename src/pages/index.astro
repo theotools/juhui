@@ -207,13 +207,16 @@ const STATUS_JSON = JSON.stringify(statusMap);
           const twAttr = e.nameTw ? ` data-tw="${esc(e.nameTw)}"` : '';
           return `<div class="cell">
             <a class="card" href="/watch/${esc(e.slug)}?ep=${e.ep || 1}">
-              <div class="ph"><div class="top"><span class="kind">${kind}</span><span class="yr">${e.year || ''}</span></div>
-                <div class="tt"${twAttr}>${name}</div><div style="height:8px"></div></div>
-              <img src="${clientPoster(e.poster)}" alt="" loading="lazy" onerror="this.style.display='none'">
-              <div class="ov"><span class="badge">第 ${e.ep || 1} 集 · ${fmtTime(e.t)}</span>
-                <span class="t"${twAttr}>${name}</span>
-                ${pct ? `<i class="cwbar" style="width:${pct}%"></i>` : ''}
-              </div>
+              <span class="poster-wrap">
+                <span class="ph"><span class="top"><span class="kind">${kind}</span><span class="yr">${e.year || ''}</span></span>
+                  <span class="tt"${twAttr}>${name}</span></span>
+                <img src="${clientPoster(e.poster)}" alt="" loading="lazy" onerror="this.style.display='none'">
+                <span class="ov"><span class="badge">第 ${e.ep || 1} 集 · ${fmtTime(e.t)}</span>
+                  <span class="t"${twAttr}>${name}</span>
+                  ${pct ? `<i class="cwbar" style="width:${pct}%"></i>` : ''}
+                </span>
+              </span>
+              <span class="cap"><span class="n"${twAttr}>${name}</span><span class="y"><span>${e.year || ''}</span><span style="color:rgba(255,255,255,.42)">${kind}</span></span></span>
             </a>
           </div>`;
         })
