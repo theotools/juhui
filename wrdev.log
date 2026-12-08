@@ -100,3 +100,47 @@ env.INDEXNOW_KEY ("b7271e18b54344deb1bd261f463aa94a")                     Enviro
     at async jsonError (file:///C:/Users/chuny/Documents/%E9%BB%98%E8%AE%A4%E9%A1%B9%E7%9B%AE/juhui/node_modules/wrangler/templates/middleware/middleware-miniflare3-json-error.ts:22:10)
     at async drainBody (file:///C:/Users/chuny/Documents/%E9%BB%98%E8%AE%A4%E9%A1%B9%E7%9B%AE/juhui/node_modules/wrangler/templates/middleware/middleware-ensure-req-body-drained.ts:5:10)
 [wrangler:info] GET /watch/zzzdebug 500 Internal Server Error (125ms)
+✨ Compiled Worker successfully
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 200 OK (104ms)
+[wrangler:info] GET /watch/zzzdebug 200 OK (105ms)
+[wrangler:info] GET /watch/12-12-12-2026 200 OK (105ms)
+[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 200 OK (28ms)
+✨ Compiled Worker successfully
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[wrangler:info] GET /watch/zzzdebug 200 OK (100ms)
+✨ Compiled Worker successfully
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[wrangler:info] GET /watch/zzzdebug 200 OK (113ms)
+✨ Compiled Worker successfully
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 200 OK (118ms)
+[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 200 OK (145ms)
+✨ Compiled Worker successfully
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 200 OK (224ms)
+✨ Compiled Worker successfully
+✨ Compiled Worker successfully
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[wrangler:info] GET /watch/aodesai 200 OK (27ms)
+[wrangler:info] GET /watch/12-12-12-2026 200 OK (190ms)
+[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 200 OK (15ms)
+[wrangler:info] GET /watch/zzz%E5%94%94%E5%AD%98%E5%9C%A8-9999 200 OK (23ms)
+[wrangler:info] GET /watch/aodesai 200 OK (20ms)
+[wrangler:info] GET /watch/12-12-12-2026 200 OK (13ms)
+[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 200 OK (9ms)
+[wrangler:info] GET /watch/zzz-missing-9999 200 OK (15ms)
+✨ Compiled Worker successfully
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+✨ Compiled Worker successfully
+⎔ Reloading local server...
+⎔ Local server updated and ready

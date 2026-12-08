@@ -15,3 +15,7 @@ wrangler.log
 dev.log
 mock.log
 preview.log
+
+# postbuild 分塊（生成物）
+public/lib/
+functions/_static-slugs.json
