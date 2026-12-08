@@ -1,4 +1,4 @@
----
+﻿---
 import { ads, liveAds } from '../data/ads';
 import { clientPoster } from '../lib/poster';
 
@@ -11,13 +11,22 @@ const { slot, class: cls } = Astro.props;
 const items = liveAds(ads[slot]);
 ---
 
+
 {items.length > 0 && (
   <div class={`adbox ${cls ?? ''}`} data-adbox={slot}>
-    {items.map((a) => (
-      <a class="ad" href={a.link} target="_blank" rel="noopener nofollow sponsored" aria-label={a.label}>
-        <img src={clientPoster(a.img)} alt={a.label} loading="lazy" onerror="this.parentElement.style.display='none'" />
-      </a>
-    ))}
+    {items.map((a) =>
+      a.kind === 'card' ? (
+        <a class="ad adcard" href={a.link} target="_blank" rel="noopener nofollow sponsored" aria-label={a.label}>
+          <span class="t">{a.title}</span>
+          {a.desc && <span class="d">{a.desc}</span>}
+          {a.cta && <span class="cta">{a.cta} ›</span>}
+        </a>
+      ) : (
+        <a class="ad" href={a.link} target="_blank" rel="noopener nofollow sponsored" aria-label={a.label}>
+          <img src={clientPoster(a.img!)} alt={a.label} loading="lazy" onerror="this.parentElement.style.display='none'" />
+        </a>
+      )
+    )}
     <span class="adtag">贊助</span>
   </div>
 )}
