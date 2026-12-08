@@ -49,3 +49,9 @@ env.INDEXNOW_KEY ("b7271e18b54344deb1bd261f463aa94a")                     Enviro
 ✨ Compiled Worker successfully
 ⎔ Reloading local server...
 ⎔ Local server updated and ready
+[wrangler:info] GET /m3u8 200 OK (1683ms)
+⎔ Reloading local server...
+⎔ Local server updated and ready
+✨ Compiled Worker successfully
+⎔ Reloading local server...
+⎔ Local server updated and ready

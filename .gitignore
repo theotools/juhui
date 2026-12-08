@@ -20,3 +20,4 @@ preview.log
 public/lib/
 functions/_static-slugs.json
 wrdev.log
+.wrangler-func-test/
