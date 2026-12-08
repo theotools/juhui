@@ -1,0 +1,111 @@
+/**
+ * Build 後處理（方案 B 輕量版動態 watch 頁）
+ *
+ * astro build 之後跑，做兩件事：
+ *  1. 將採集庫（library.json）拆做細分塊 → dist/lib/chunk-NNN.json
+ *     每塊 STATIC_CHUNK 部，邊緣 cache 友好；另寫 slug→分塊 index（dist/lib/index.json）
+ *  2. 掃 dist/watch/ 目錄列出「已預渲染」嘅 watch slug → functions/_static-slugs.json
+ *     Pages Function 用佢分辨：static 有頁 → env.ASSETS.fetch() 直出；
+ *     冇頁（長尾）→ 讀分塊 render 動態 watch 頁
+ *
+ * 唔使加任何 dependency：全部 Node 內建。
+ */
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
+import path from 'node:path';
+
+const LIB = 'src/data/generated/library.json';
+const PUB = 'public/lib';
+const DIST_LIB = 'dist/lib';
+const DIST_WATCH = 'dist/watch';
+const SEED_SLUGS = 'src/data/generated/static-watch.json';
+
+/** 每個分塊幾多部片（≈600KB 一塊，edge cache 甜區） */
+const CHUNK_SIZE = 500;
+
+const run = async () => {
+  // ── 1. 讀採集庫 ──────────────────────────────────────────────
+  let rows = [];
+  try {
+    rows = JSON.parse(await readFile(LIB, 'utf8'));
+  } catch {
+    console.log('postbuild: 冇 library.json，跳過分塊');
+    return;
+  }
+
+  // seed-links / db 呢啲 merge 完嘅嘢唔入分塊 — 分塊只收採集庫
+  // （watch Function 會將種子片交俾 static 頁，唔會行到呢度）
+
+  // ── 2. 拆分塊 ────────────────────────────────────────────────
+  await mkdir(PUB, { recursive: true });
+  await mkdir(DIST_LIB, { recursive: true });
+  // 舊分塊清走（數量會變，殘留檔案會浪費部署額度）
+  const { rm } = await import('node:fs/promises');
+  for (const dir of [PUB, DIST_LIB]) {
+    try {
+      for (const f of await readdir(dir)) if (/^chunk-\d+\.json$/.test(f)) await rm(path.join(dir, f));
+    } catch {}
+  }
+
+  /** slug → chunk id 映射（index.json，Function 常駐 bundle 外、經 ASSETS 拎） */
+  const index = {};
+  let nChunks = 0;
+  for (let i = 0; i < rows.length; i += CHUNK_SIZE) {
+    const slice = rows.slice(i, i + CHUNK_SIZE);
+    for (const t of slice) if (t?.slug) index[t.slug] = nChunks;
+    const body = JSON.stringify(slice);
+    const name = `chunk-${nChunks}.json`;
+    await writeFile(path.join(PUB, name), body);
+    await writeFile(path.join(DIST_LIB, name), body);
+    nChunks++;
+  }
+  const idxBody = JSON.stringify(index);
+  await writeFile(path.join(PUB, 'index.json'), idxBody);
+  await writeFile(path.join(DIST_LIB, 'index.json'), idxBody);
+
+  // ── 3. 列出 static watch slugs（astro build 已預渲染嗰啲）─────
+  let staticSlugs = [];
+  try {
+    staticSlugs = (await readFile(SEED_SLUGS, 'utf8')) ? JSON.parse(await readFile(SEED_SLUGS, 'utf8')) : [];
+  } catch {
+    staticSlugs = [];
+  }
+  // 以 build 產物為準（dist/watch/<slug>/ 實際存在先算）：目錄名即 slug
+  try {
+    const built = await readdir(DIST_WATCH);
+    if (built.length) staticSlugs = built.filter((d) => !d.startsWith('_'));
+  } catch {}
+
+  await writeFile('functions/_static-slugs.json', JSON.stringify(staticSlugs));
+  await writeFile('dist/_static-slugs.json', JSON.stringify(staticSlugs));
+
+  // ── 4. 長尾 sitemap（動態 watch 頁都要俾搜索引擎爬到）──────────
+  // astro sitemap 只收 static build 嘅 600 部 watch；其餘 6 萬部喺度補
+  // sitemap 協議單檔上限 50,000 URL — 拆 5 萬一檔
+  const staticSet = new Set(staticSlugs);
+  const tail = rows.filter((t) => t?.slug && !staticSet.has(t.slug));
+  const SITE = process.env.PUBLIC_SITE ?? 'https://juhui.tv';
+  const cap = 50_000;
+  const nFiles = Math.ceil(tail.length / cap);
+  for (let i = 0; i < nFiles; i++) {
+    const entries = tail
+      .slice(i * cap, (i + 1) * cap)
+      .map((t) => `<url><loc>${SITE}/watch/${encodeURIComponent(t.slug)}</loc><lastmod>${new Date().toISOString()}</lastmod></url>`)
+      .join('');
+    await writeFile(`dist/sitemap-tail-${i}.xml`, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries}</urlset>`);
+  }
+  // sitemap-index 加 tail entries
+  const idxPath = 'dist/sitemap-index.xml';
+  try {
+    let idx = await readFile(idxPath, 'utf8');
+    const today = new Date().toISOString();
+    const add = Array.from({ length: nFiles }, (_, i) => `<sitemap><loc>${SITE}/sitemap-tail-${i}.xml</loc><lastmod>${today}</lastmod></sitemap>`).join('');
+    idx = idx.replace('</sitemapindex>', `${add}</sitemapindex>`);
+    await writeFile(idxPath, idx);
+  } catch {}
+
+  console.log(
+    `postbuild: ${rows.length} 部 → ${nChunks} 個分塊 · static watch 頁 ${staticSlugs.length} 部 · sitemap-tail ${tail.length} 條 URL（${nFiles} 檔）`
+  );
+};
+
+run();

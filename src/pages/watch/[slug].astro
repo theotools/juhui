@@ -4,13 +4,23 @@ import Player from '../../components/Player.astro';
 import WatchButton from '../../components/WatchButton.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { catalog, bySlug, related, posterUrl, KINDS, linesOf, hasRealLines } from '../../data/library';
+
+// 冇預渲染（長尾）嘅 slug 會 404 → 由 functions/watch/[slug].ts 動態接手
+// 呢頁只負責 static 嗰 600 部熱門
 import { ld, titleLd, breadcrumb } from '../../lib/jsonld';
 
 export function getStaticPaths() {
-  return catalog.map((t) => ({ params: { slug: t.slug } }));
+  // 方案 B 輕量版：只預渲染「熱門」watch 頁（種子片 + 最新更新），令 build 頁數
+  // 保持喺 CF Pages 20,000 上限之內；長尾片由 functions/watch/[slug].ts 動態 render
+  const seedN = 24;
+  const newest = [...catalog].sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0)).slice(0, 600 - seedN);
+  const hot = new Map<string, typeof catalog[number]>();
+  for (const t of [...catalog.slice(0, seedN), ...newest]) hot.set(t.slug, t);
+  return [...hot.values()].map((t) => ({ params: { slug: t.slug } }));
 }
 
-const item = bySlug(Astro.params.slug!)!;
+const item = catalog.find((t) => t.slug === Astro.params.slug!) ?? bySlug(Astro.params.slug!);
+if (!item) return Astro.redirect('/404');
 const site = Astro.site?.origin ?? 'https://juhui.tv';
 
 const rawEp = Number(Astro.url.searchParams.get('ep') ?? 1);
