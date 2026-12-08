@@ -17,8 +17,8 @@ export async function requireAdmin(request: Request, env: AccessEnv): Promise<st
   const aud = env.ACCESS_AUD ?? '';
 
   // 未設定 Access（本機 wrangler pages dev）→ 用 dev 身份放行
-  // ⚠️ production 一定要設 ACCESS_TEAM / ACCESS_AUD，否則後台等於無鎖
-  if (!team || !aud) return 'dev@local';
+  // ⚠️ production 一定要設 ACCESS_TEAM，否則後台等於無鎖
+  if (!team) return 'dev@local';
 
   const token = request.headers.get('cf-access-jwt-assertion');
   if (!token) throw new Response('no token', { status: 401 });
@@ -29,7 +29,8 @@ export async function requireAdmin(request: Request, env: AccessEnv): Promise<st
   try {
     const res = await jwtVerify(token, jwks, {
       issuer: `https://${team}.cloudflareaccess.com`,
-      audience: aud,
+      // AUD tag（新版 dashboard 好難搵到）係可選：有設就多驗一層，冇設靠 issuer + email 白名單
+      ...(aud ? { audience: aud } : {}),
     });
     payload = res.payload as Record<string, unknown>;
   } catch {

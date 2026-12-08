@@ -15,6 +15,8 @@ if (!CFG) {
 
 const { sources, IMAGE_PROXY, STALE_DAYS } = CFG;
 const MAX_PAGES = Number(process.env.MAX_PAGES ?? CFG.DEFAULT_MAX_PAGES ?? 40);
+/** DEEP_IDS 指定嘅深度源抓幾頁（經典片大庫）；未設就用返 MAX_PAGES */
+const DEEP_PAGES = Number(process.env.DEEP_PAGES ?? MAX_PAGES);
 const OUT = 'src/data/generated/library.json';
 const CONCURRENCY = Math.max(1, Math.min(8, Number(process.env.CONCURRENCY ?? 3) || 3));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -138,7 +140,8 @@ for (const src of sources) {
 
   for (const job of catJobs) {
     // 多頁並行抓（CONCURRENCY 控制同時開幾個 request），但逐頁順序併入 lib 保持穩定
-    const pages = Array.from({ length: MAX_PAGES }, (_, i) => i + 1);
+    // deep 源用 DEEP_PAGES（可以幾千頁），其他源照 MAX_PAGES
+    const pages = Array.from({ length: job.deep ? DEEP_PAGES : MAX_PAGES }, (_, i) => i + 1);
     const fetched = new Map();
 
     for (let i = 0; i < pages.length; i += CONCURRENCY) {
