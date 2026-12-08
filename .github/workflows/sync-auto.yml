@@ -45,4 +45,5 @@ jobs:
 
       - name: IndexNow ping（通知 Bing / Yandex / Naver 新內容）
         run: node scripts/indexnow.mjs
-        env: { SITE: ${{ vars.SITE_URL }} }
+        env:
+          SITE: ${{ vars.SITE_URL }}
