@@ -2,7 +2,7 @@ name: deploy
 
 on:
   push:
-    branches: [main]
+    branches: [master]
     paths:
       - 'src/**'
       - 'public/**'
@@ -47,7 +47,11 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=juhui
+          command: pages deploy dist --project-name=juhui --commit-dirty=true
+
+      - name: IndexNow ping（通知 Bing / Yandex / Naver 新內容）
+        run: node scripts/indexnow.mjs
+        env: { SITE: ${{ vars.SITE_URL }} }
 
       - name: 通知 WebSub hub
         run: node scripts/notify-hub.mjs

@@ -2,7 +2,7 @@ name: migrate
 
 on:
   push:
-    branches: [main]
+    branches: [master]
     paths: ['migrations/**']
   workflow_dispatch:
 

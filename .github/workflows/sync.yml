@@ -1,5 +1,7 @@
 name: sync
 
+# 每 6 小時：採集 → 清死鏈 → build → 直接部署 Cloudflare Pages
+# （library.json 係 gitignore，所以唔靠 commit — 直接喺 CI build + 部署先真正更新個站）
 on:
   schedule: [{ cron: '0 */6 * * *' }]
   workflow_dispatch:
@@ -13,8 +15,7 @@ concurrency: { group: sync, cancel-in-progress: false }
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
-    permissions: { contents: write }
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,31 +29,20 @@ jobs:
           SRC_B_KEY: ${{ secrets.SRC_B_KEY }}
         run: npm run sync
 
-      - name: 清理死鏈
+      - name: 清理死鏈（抽樣，深度庫全 probe 會跑超時）
         run: npm run probe
-        env: { CONC: '16' }
+        env: { CONC: '16', SAMPLE: '1200' }
 
-      - name: 鏡像海報到 R2
-        if: ${{ vars.MIRROR_ENABLED == 'true' }}
-        env:
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_BUCKET: ${{ vars.R2_BUCKET }}
-          R2_PUBLIC_BASE: ${{ vars.R2_PUBLIC_BASE }}
-        run: npm run mirror
+      - name: Build
+        run: npm run build
 
-      - name: 推去 Meilisearch
-        if: ${{ vars.MEILI_ENABLED == 'true' }}
-        env:
-          MEILI_HOST: ${{ secrets.MEILI_HOST }}
-          MEILI_ADMIN_KEY: ${{ secrets.MEILI_ADMIN_KEY }}
-        run: npm run index:search
+      - name: 部署 Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=juhui --commit-dirty=true
 
-      - name: Commit 資料
-        run: |
-          git config user.name  'juhui-bot'
-          git config user.email 'bot@users.noreply.github.com'
-          git add src/data/generated
-          git diff --staged --quiet || git commit -m "chore: sync $(date -u +%FT%TZ)"
-          git push
+      - name: IndexNow ping（通知 Bing / Yandex / Naver 新內容）
+        run: node scripts/indexnow.mjs
+        env: { SITE: ${{ vars.SITE_URL }} }
