@@ -1,9 +1,9 @@
-import { readFile } from 'node:fs/promises';
+﻿import { readFile } from 'node:fs/promises';
 
 /**
  * 推送片庫去 Meilisearch
  *
- *   MEILI_HOST=https://search.juhui.tv MEILI_ADMIN_KEY=xxx npm run index:search
+ *   MEILI_HOST=https://search.juhuitv.app MEILI_ADMIN_KEY=xxx npm run index:search
  */
 const { MEILI_HOST, MEILI_ADMIN_KEY } = process.env;
 

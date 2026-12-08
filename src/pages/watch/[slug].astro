@@ -1,4 +1,4 @@
----
+﻿---
 import Base from '../../layouts/Base.astro';
 import Player from '../../components/Player.astro';
 import WatchButton from '../../components/WatchButton.astro';
@@ -21,7 +21,7 @@ export function getStaticPaths() {
 
 const item = catalog.find((t) => t.slug === Astro.params.slug!) ?? bySlug(Astro.params.slug!);
 if (!item) return Astro.redirect('/404');
-const site = Astro.site?.origin ?? 'https://juhui.tv';
+const site = Astro.site?.origin ?? 'https://juhuitv.app';
 
 const rawEp = Number(Astro.url.searchParams.get('ep') ?? 1);
 const lines = linesOf(item);

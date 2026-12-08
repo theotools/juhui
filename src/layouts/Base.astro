@@ -1,4 +1,4 @@
----
+﻿---
 import '../styles/global.css';
 import { ld, website } from '../lib/jsonld';
 import A2hs from '../components/A2hs.astro';
@@ -15,7 +15,7 @@ const {
   noindex = false,
 } = Astro.props;
 
-const site = Astro.site?.origin ?? 'https://juhui.tv';
+const site = Astro.site?.origin ?? 'https://juhuitv.app';
 const path = Astro.url.pathname;
 const beacon = import.meta.env.PUBLIC_CF_BEACON;
 

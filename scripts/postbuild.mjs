@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Build 後處理（方案 B 輕量版動態 watch 頁）
  *
  * astro build 之後跑，做兩件事：
@@ -83,7 +83,7 @@ const run = async () => {
   // sitemap 協議單檔上限 50,000 URL — 拆 5 萬一檔
   const staticSet = new Set(staticSlugs);
   const tail = rows.filter((t) => t?.slug && !staticSet.has(t.slug));
-  const SITE = process.env.PUBLIC_SITE ?? 'https://juhui.tv';
+  const SITE = process.env.PUBLIC_SITE ?? 'https://juhuitv.app';
   const cap = 50_000;
   const nFiles = Math.ceil(tail.length / cap);
   for (let i = 0; i < nFiles; i++) {

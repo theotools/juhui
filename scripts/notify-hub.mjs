@@ -1,8 +1,8 @@
-/**
+﻿/**
  * 通知 WebSub hub（RSS 有新片上架）
- *   SITE=https://juhui.tv npm run hub
+ *   SITE=https://juhuitv.app npm run hub
  */
-const site = (process.env.SITE ?? 'https://juhui.tv').replace(/\/$/, '');
+const site = (process.env.SITE ?? 'https://juhuitv.app').replace(/\/$/, '');
 const feed = `${site}/feed.xml`;
 
 const body = new URLSearchParams({ 'hub.mode': 'publish', 'hub.url': feed });

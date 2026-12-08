@@ -1,10 +1,10 @@
-import { readFile, writeFile } from 'node:fs/promises';
+﻿import { readFile, writeFile } from 'node:fs/promises';
 
 /**
  * 把 library.json 嘅海報搬去 Cloudflare R2（S3 兼容 API）
  *
  *   R2_ACCOUNT_ID=xxx R2_ACCESS_KEY_ID=xxx R2_SECRET_ACCESS_KEY=xxx \
- *   R2_BUCKET=juhui-posters R2_PUBLIC_BASE=https://img.juhui.tv npm run mirror
+ *   R2_BUCKET=juhui-posters R2_PUBLIC_BASE=https://img.juhuitv.app npm run mirror
  *
  * 之後 poster 會變成 "posters/xxx.jpg"，前端 posterUrl 會走 /img?k=...
  */

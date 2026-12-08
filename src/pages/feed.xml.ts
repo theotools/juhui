@@ -1,4 +1,4 @@
-import type { APIRoute } from 'astro';
+﻿import type { APIRoute } from 'astro';
 import { catalog } from '../data/library';
 
 const esc = (s = '') =>
@@ -9,7 +9,7 @@ const esc = (s = '') =>
     .replace(/"/g, '&quot;');
 
 export const GET: APIRoute = ({ site }) => {
-  const base = (site?.origin ?? 'https://juhui.tv').replace(/\/$/, '');
+  const base = (site?.origin ?? 'https://juhuitv.app').replace(/\/$/, '');
   const items = [...catalog]
     .sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0) || b.year - a.year)
     .slice(0, 50);

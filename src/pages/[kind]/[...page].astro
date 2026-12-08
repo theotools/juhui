@@ -1,4 +1,4 @@
----
+﻿---
 import Base from '../../layouts/Base.astro';
 import PosterCard from '../../components/PosterCard.astro';
 import Pager from '../../components/Pager.astro';
@@ -6,7 +6,7 @@ import { KINDS, KIND_KEYS, byKind } from '../../data/library';
 import { ld, itemList } from '../../lib/jsonld';
 
 const PAGE_SIZE = 24;
-const site = Astro.site?.origin ?? 'https://juhui.tv';
+const site = Astro.site?.origin ?? 'https://juhuitv.app';
 
 export function getStaticPaths() {
   const PAGE_SIZE = 24;

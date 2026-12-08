@@ -1,9 +1,9 @@
----
+﻿---
 import Base from '../layouts/Base.astro';
 import { catalog, KINDS, posterUrl } from '../data/library';
 import { ld, itemList } from '../lib/jsonld';
 
-const site = Astro.site?.origin ?? 'https://juhui.tv';
+const site = Astro.site?.origin ?? 'https://juhuitv.app';
 const sort = Astro.url.searchParams.get('sort') ?? 'score';
 
 const rows = [...catalog].sort((a, b) =>

@@ -1,8 +1,8 @@
-import { defineConfig } from 'astro/config';
+﻿import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 // 換自己域名就改呢兩行
-const SITE = process.env.PUBLIC_SITE ?? 'https://juhui.tv';
+const SITE = process.env.PUBLIC_SITE ?? 'https://juhuitv.app';
 
 export default defineConfig({
   site: SITE,
