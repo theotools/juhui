@@ -8,7 +8,7 @@ import { topics } from '../data/topics';
 const tv = byKind('tv');
 const heroes = curated([tv[3] ?? tv[0], byKind('movie')[0], tv[1] ?? tv[0]]).filter(Boolean);
 /** 首頁只推「正常年份＋有海報」嘅片：採集源有 2202/2032 呢啲亂填年份，直接推上首頁好核突 */
-const featured = curated(newest(80))
+const featured = curated(newest(200))
   .filter((t) => t.kind === 'tv' || t.kind === 'movie' || t.kind === 'anime')
   .slice(0, 24);
 const genreChips = ['古装权谋', '悬疑犯罪', '科幻冒险', '都市甜宠', '热血战神', '高分院线', '日本新番', '下饭综艺'];

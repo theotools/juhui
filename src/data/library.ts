@@ -1,4 +1,4 @@
-import { KINDS, KIND_KEYS, posterUrl, seedCatalog } from './catalog';
+﻿import { KINDS, KIND_KEYS, posterUrl, seedCatalog } from './catalog';
 import type { Kind, Line, Title } from './catalog';
 import overrides from './overrides.json';
 
@@ -75,10 +75,17 @@ export const catalog: Title[] = [...merged.values()]
 export const bySlug = (s: string) => catalog.find((t) => t.slug === s);
 export const byKind = (k: Kind | string) => catalog.filter((t) => t.kind === k);
 
-/** 採集源有 2202/2032 呢啲亂填年份＋冇海報嘅殘缺資料 — 首頁／榜單推薦一律過濾 */
+/** 採集源有 2202/2032 呢啲亂填年份＋冇海報嘅殘缺資料 — 首頁／榜單推薦一律過濾
+ *  另外要求「至少一條健康線路」（probe 標記 dead 嘅唔推，避免用戶撳入去播唔到） */
 export const curated = (list: Title[]) => {
-  const max = new Date().getFullYear() + 1;
-  return list.filter((t) => t.year >= 1990 && t.year <= max && !!t.poster);
+  const max = new Date().getFullYear();
+  return list.filter(
+    (t) =>
+      t.year >= 1990 &&
+      t.year <= max &&
+      !!t.poster &&
+      (!t.lines?.length || t.lines.some((l) => l.health !== 'dead'))
+  );
 };
 
 export const newest = (limit = 24) =>
@@ -104,7 +111,12 @@ const DEMO_STREAMS = [
 ];
 
 export const linesOf = (t: Title): Line[] => {
-  if (t.lines?.length) return t.lines.filter((l) => l.episodes?.length);
+  if (t.lines?.length) {
+    // probe 標記 dead 嘅線路排最尾（用戶唔使由死線開始等 fallback）
+    const alive = t.lines.filter((l) => l.episodes?.length && l.health !== 'dead');
+    const dead = t.lines.filter((l) => l.episodes?.length && l.health === 'dead');
+    return [...alive, ...dead];
+  }
   return DEMO_STREAMS.map(({ name, url }) => ({
     name,
     episodes: [{ n: 1, label: '1', url }],
