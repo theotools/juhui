@@ -181,6 +181,15 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
     document.querySelector('[data-filters]')?.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement)?.closest<HTMLElement>('[data-facet]');
       if (!b) return;
+      // 撳「全部」（冇篩選）→ 同步即刻收起 crossGrid 還原本頁，唔好等 30ms
+      //（等嘅話 Playwright/快手用戶會見到舊跨頁卡一閃）
+      const val = (b.dataset.value ?? b.textContent ?? '').trim();
+      if (val === '全部' && crossGrid && mainGrid) {
+        crossGrid.style.display = 'none';
+        mainGrid.style.display = '';
+        pagerEl && (pagerEl.style.display = '');
+        if (crossHint) crossHint.style.display = 'none';
+      }
       // 等本頁 hide/show 先做（apply 同步），然後我哋做跨頁
       setTimeout(() => {
         const state: Record<string, string> = {};

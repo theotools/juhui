@@ -121,8 +121,18 @@ const now = Date.now();
 const lib = new Map();
 const deadSources = [];
 
+// DEEP_IDS=wujin 之類（逗號分隔）→ 指定源深度抓（經典片，配合 MAX_PAGES 抓幾千頁）
+const deepIds = new Set(
+  String(process.env.DEEP_IDS ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+);
+
 for (const src of sources) {
   let ok = 0;
+  // deep 源：嗰條 job 打 keep 旗，佢啲片唔受 STALE_DAYS 誤殺（舊片採集首頁見唔到）
+  if (deepIds.has(src.id)) src.deep = true;
   // 源可以指定 cats（只抓某啲分類，例如索尼 4K 專區），冇就全站
   const catJobs = src.cats?.length ? src.cats.map((c) => ({ ...src, catId: c.t, label: `${c.name}(t=${c.t})` })) : [{ ...src, catId: undefined, label: '全部' }];
 
@@ -178,6 +188,7 @@ for (const src of sources) {
           prev.episodes = Math.max(prev.episodes, eps);
           prev.status = String(v.vod_remarks ?? '').slice(0, 40) || prev.status;
           prev.lastSeen = now;
+          if (job.deep) prev.keep = true;
           if (!prev.poster && v.vod_pic) prev.poster = posterOf(v.vod_pic);
           // 演職員：邊個源有就補邊個（唔覆蓋已有）
           if (!prev.director?.length && v.vod_director) prev.director = splitCast(v.vod_director, 3);
@@ -204,6 +215,8 @@ for (const src of sources) {
             views: 0,
             lines,
             source: job.id,
+            // deep 抓（經典片）入庫都 keep，免受 STALE_DAYS 誤殺
+            ...(job.deep ? { keep: true } : {}),
             updatedAt: now,
             lastSeen: now,
           });
@@ -227,13 +240,16 @@ for (const t of old) {
   if (hit) {
     hit.lastSeen = now;
     if (!hit.lines?.length && t.lines?.length) hit.lines = t.lines;
+    // 舊資料打過 keep 旗（深度抓經典片）要保留
+    if (t.keep) hit.keep = true;
   } else {
     lib.set(t.slug, t);
   }
 }
 
 const cutoff = STALE_DAYS > 0 ? now - STALE_DAYS * 86400_000 : 0;
-const rows = [...lib.values()].filter((t) => !cutoff || !t.lastSeen || t.lastSeen >= cutoff);
+// keep:true（經典片深度抓等）唔受 STALE 清理 — 採集首頁唔會見到舊片，唔 keep 佢哋 7 日後就會俾人誤殺
+const rows = [...lib.values()].filter((t) => t.keep || !cutoff || !t.lastSeen || t.lastSeen >= cutoff);
 
 await mkdir('src/data/generated', { recursive: true });
 await writeFile(OUT, JSON.stringify(rows, null, 0));
