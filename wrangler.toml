@@ -9,6 +9,12 @@ TMDB_BASE = "https://image.tmdb.org/t/p"
 # Cloudflare Pages 專案網址 / R2 公開網域
 PUBLIC_SITE = "https://juhui.tv"
 PUBLIC_R2_BASE = ""
+# 後台鎖（Cloudflare Access）：Team name 由 Zero Trust Overview 抄；AUD 新版 dashboard 冇得睇，
+# _auth.ts 改咗 AUD 可選（只驗 issuer + email 白名單）
+ACCESS_TEAM = "polished-forest-6fc0"
+ALLOW_EMAILS = "chunyup1224@gmail.com"
+# IndexNow ping key（public/{key}.txt 已上站）
+INDEXNOW_KEY = "b7271e18b54344deb1bd261f463aa94a"
 
 [[d1_databases]]
 binding = "DB"
