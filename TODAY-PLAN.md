@@ -37,11 +37,12 @@
 
 ## 📋 剩低要用戶做
 
-### 3️⃣ 買 domain（15 分鐘）
-- CF dashboard → Domain Registration → 註冊域名
-- 建議 `juhui.com`（~US$10/年）或 `juhui.tv`（~US$30/年）
-- 買完話我知 → 我接 Pages custom domain ＋改 SITE ＋Search Console
-- 唔使買多幾個 domain（站群會被當 spam）
+### 3️⃣ 買 domain — 完成 ✅
+- `juhui.com`／`juhui.tv`（registry Reserved）買唔到 → 用戶買咗 **`juhuitv.app`**（US$8.20 首年 / $14.20 續年）
+- Pages custom domain：`juhuitv.app` active（cert google）＋ `www.juhuitv.app` initializing
+- DNS：apex CNAME flattened + www CNAME → juhui.pages.dev（Proxied，用戶 dashboard 手動加）
+- SITE／robots.txt／首頁總台膠囊／DMCA email 全部改 `juhuitv.app`，已部署＋驗證全 200
+- **待辦**：Search Console 提交 sitemap（https://juhuitv.app/sitemap-index.xml，6.4萬 URL）
 
 ## 💰 賺錢待用戶
 - VPN affiliate：ExpressVPN / NordVPN 註冊拎 link → 我整 watch 側欄卡
