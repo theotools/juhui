@@ -58,7 +58,8 @@ const SPOOF: Spoof[] = [
   { match: 'ffzy-plays.com', referer: 'https://www.ffzyplay.com/' },
   // 索尼 4K（rstu6）— proxy 出口 IP 已解鎖（403→200 實測），referer 同步補上
   { match: 'rstu6.com', referer: 'https://suonizy.com/' },
-  // 無盡資源（ppqrrs）— 同上，proxy 出口已過（403→200 實測）
+  // 無盡資源（ppqrrs）— CF 出口對「子播放列表 path」會 403（master 就過），
+  // 改行佢嘅鏡像域 adfg8.vip（見下面 MIRRORS），referer 照帶
   { match: 'ppqrrs.com', referer: 'https://wujinzy.com/' },
   // 電影天堂 — 官網域名
   { match: 'dyttzyv.com', referer: 'https://www.dyttzyv.com/' },
@@ -87,6 +88,26 @@ function spoofFor(target: URL): { referer: string; ua?: string } {
   }
   // 冇配對就用舊邏輯：同源 origin
   return { referer: `${target.origin}/` };
+}
+
+/** 部分源對 CF 出口封「子 path」但鏡像域全通 — 呢啲 host 改行鏡像 */
+const MIRRORS: { match: string; host: string }[] = [
+  // 無盡 ppqrrs.com → adfg8.vip（2026-12-08 實測：sub playlist 由 403 變 200）
+  { match: 'ppqrrs.com', host: 'adfg8.vip' },
+];
+
+/** 將 target 改寫做鏡像域（有的話） */
+function mirrorOf(u: URL): URL {
+  for (const m of MIRRORS) {
+    if (u.hostname === m.match || u.hostname.endsWith(`.${m.match}`)) {
+      const mu = new URL(u.href);
+      // v11.ppqrrs.com → v11.adfg8.vip（保留子域前綴）
+      const prefix = u.hostname.slice(0, u.hostname.length - m.match.length);
+      mu.hostname = prefix + m.host;
+      return mu;
+    }
+  }
+  return u;
 }
 
 const enc = (u: string) => encodeURIComponent(u);
@@ -145,7 +166,7 @@ async function handle({ request, env }: Parameters<PagesFunction<Env>>[0], head:
 
   let target: URL;
   try {
-    target = guard(src, env);
+    target = mirrorOf(guard(src, env));
   } catch (e) {
     return new Response(`bad target: ${(e as Error).message}`, { status: 400, headers: CORS });
   }
@@ -160,21 +181,33 @@ async function handle({ request, env }: Parameters<PagesFunction<Env>>[0], head:
   let up: Response;
   try {
     const spoof = spoofFor(target);
-    up = await fetch(target.href, {
-      method: head ? 'HEAD' : 'GET',
-      headers: {
-        Referer: spoof.referer,
-        Origin: new URL(spoof.referer).origin,
-        'User-Agent': spoof.ua ?? request.headers.get('user-agent') ?? 'Mozilla/5.0',
-        Accept: '*/*',
-        ...(range ? { Range: range } : {}),
-      },
-      redirect: 'follow',
-      cf: {
-        cacheEverything: true,
-        cacheTtlByStatus: { '200-299': 3600, '301-302': 60, '404': 30, '500-599': 10 },
-      },
-    } as RequestInit);
+    const tryFetch = (ref: string) =>
+      fetch(target.href, {
+        method: head ? 'HEAD' : 'GET',
+        headers: {
+          Referer: ref,
+          Origin: new URL(ref).origin,
+          'User-Agent': spoof.ua ?? request.headers.get('user-agent') ?? 'Mozilla/5.0',
+          Accept: '*/*',
+          ...(range ? { Range: range } : {}),
+        },
+        redirect: 'follow',
+        cf: {
+          cacheEverything: true,
+          cacheTtlByStatus: { '200-299': 3600, '301-302': 60, '404': 30, '500-599': 10 },
+        },
+      } as RequestInit);
+
+    up = await tryFetch(spoof.referer);
+
+    // 播放列表子檔有時校「播放頁 referer」更嚴：403 就用 target 目錄／上層 URL 再試一次
+    if (up.status === 403) {
+      const alt = new URL('.', target.href).href;
+      try {
+        const retry = await tryFetch(alt);
+        if (retry.ok || retry.status === 206) up = retry;
+      } catch {}
+    }
   } catch {
     return new Response('upstream error', { status: 502, headers: CORS });
   }

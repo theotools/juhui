@@ -75,15 +75,21 @@ export const catalog: Title[] = [...merged.values()]
 export const bySlug = (s: string) => catalog.find((t) => t.slug === s);
 export const byKind = (k: Kind | string) => catalog.filter((t) => t.kind === k);
 
+/** 採集源有 2202/2032 呢啲亂填年份＋冇海報嘅殘缺資料 — 首頁／榜單推薦一律過濾 */
+export const curated = (list: Title[]) => {
+  const max = new Date().getFullYear() + 1;
+  return list.filter((t) => t.year >= 1990 && t.year <= max && !!t.poster);
+};
+
 export const newest = (limit = 24) =>
   [...catalog].sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0) || b.year - a.year).slice(0, limit);
 
 export const top10 = () => [
-  ...byKind('tv').slice(0, 3),
-  ...byKind('short').slice(0, 2),
-  ...byKind('movie').slice(0, 2),
-  ...byKind('anime').slice(0, 2),
-  ...byKind('variety').slice(0, 1),
+  ...curated(byKind('tv')).slice(0, 3),
+  ...curated(byKind('short')).slice(0, 2),
+  ...curated(byKind('movie')).slice(0, 2),
+  ...curated(byKind('anime')).slice(0, 2),
+  ...curated(byKind('variety')).slice(0, 1),
 ];
 
 export const related = (t: Title, limit = 6) =>

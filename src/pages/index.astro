@@ -2,12 +2,15 @@
 import Base from '../layouts/Base.astro';
 import Rail from '../components/Rail.astro';
 import AdSlot from '../components/AdSlot.astro';
-import { byKind, top10, posterUrl, newest, catalog } from '../data/library';
+import { byKind, top10, posterUrl, newest, catalog, curated } from '../data/library';
 import { topics } from '../data/topics';
 
 const tv = byKind('tv');
-const heroes = [tv[3] ?? tv[0], byKind('movie')[0], tv[1] ?? tv[0]].filter(Boolean);
-const featured = newest(24).filter((t) => t.kind === 'tv' || t.kind === 'movie' || t.kind === 'anime');
+const heroes = curated([tv[3] ?? tv[0], byKind('movie')[0], tv[1] ?? tv[0]]).filter(Boolean);
+/** 首頁只推「正常年份＋有海報」嘅片：採集源有 2202/2032 呢啲亂填年份，直接推上首頁好核突 */
+const featured = curated(newest(80))
+  .filter((t) => t.kind === 'tv' || t.kind === 'movie' || t.kind === 'anime')
+  .slice(0, 24);
 const genreChips = ['古装权谋', '悬疑犯罪', '科幻冒险', '都市甜宠', '热血战神', '高分院线', '日本新番', '下饭综艺'];
 /** 地區分頁：由實際片庫動態生成，保證唔會出現「撳完空白」嘅分頁 */
 const tabRegions = ['全部', ...new Set(featured.map((t) => t.region).filter(Boolean))].slice(0, 6);
@@ -108,7 +111,7 @@ const STATUS_JSON = JSON.stringify(statusMap);
       <h2><em>沉浸短剧</em></h2>
       <a class="more" href="/short">查看全部 ›</a>
     </div>
-    <Rail items={byKind('short').slice(0, RAIL_N)} />
+    <Rail items={curated(byKind('short')).slice(0, RAIL_N)} />
   </section>
 
   <section class="sec">
@@ -116,7 +119,7 @@ const STATUS_JSON = JSON.stringify(statusMap);
       <h2><em>精选电影</em></h2>
       <a class="more" href="/movie">查看全部 ›</a>
     </div>
-    <Rail items={byKind('movie').slice(0, RAIL_N)} />
+    <Rail items={curated(byKind('movie')).slice(0, RAIL_N)} />
   </section>
 
   <section class="sec">
@@ -124,7 +127,7 @@ const STATUS_JSON = JSON.stringify(statusMap);
       <h2><em>热血动漫</em></h2>
       <a class="more" href="/anime">查看全部 ›</a>
     </div>
-    <Rail items={byKind('anime').slice(0, RAIL_N)} />
+    <Rail items={curated(byKind('anime')).slice(0, RAIL_N)} />
   </section>
 
   <section class="sec">
@@ -132,7 +135,7 @@ const STATUS_JSON = JSON.stringify(statusMap);
       <h2><em>下饭综艺</em></h2>
       <a class="more" href="/variety">查看全部 ›</a>
     </div>
-    <Rail items={byKind('variety').slice(0, RAIL_N)} />
+    <Rail items={curated(byKind('variety')).slice(0, RAIL_N)} />
   </section>
 
   <section class="sec">

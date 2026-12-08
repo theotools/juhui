@@ -2,8 +2,8 @@
 
 
 
- ⛅️ wrangler 4.171.0 (update available 4.171.1)
-───────────────────────────────────────────────
+ ⛅️ wrangler 4.171.0
+────────────────────
 ✨ Compiled Worker successfully
 ✨ Parsed 5 valid redirect rules.
 ✨ Parsed 18 valid header rules.
@@ -14,11 +14,11 @@ env.POSTERS (juhui-posters)                                               R2 Buc
 env.ANALYTICS (juhui_events)                                              Analytics Engine Dataset      local
 env.CF_PAGES ("1")                                                        Environment Variable          local
 env.CF_PAGES_BRANCH ("master")                                            Environment Variable          local
-env.CF_PAGES_COMMIT_SHA ("366daebfe86831ed70329768648f62bda700a...")      Environment Variable          local
-env.CF_PAGES_URL ("https://366daeb.juhui.pages.dev")                      Environment Variable          local
+env.CF_PAGES_COMMIT_SHA ("86d78d6aef40feb078a4db742f815a4501ecb...")      Environment Variable          local
+env.CF_PAGES_URL ("https://86d78d6.juhui.pages.dev")                      Environment Variable          local
 env.ALLOW_HOSTS ("")                                                      Environment Variable          local
 env.TMDB_BASE ("https://image.tmdb.org/t/p")                              Environment Variable          local
-env.PUBLIC_SITE ("https://juhui.tv")                                      Environment Variable          local
+env.PUBLIC_SITE ("https://juhuitv.app")                                   Environment Variable          local
 env.PUBLIC_R2_BASE ("")                                                   Environment Variable          local
 env.ACCESS_TEAM ("polished-forest-6fc0")                                  Environment Variable          local
 env.ALLOW_EMAILS ("chunyup1224@gmail.com")                                Environment Variable          local
@@ -26,27 +26,11 @@ env.INDEXNOW_KEY ("b7271e18b54344deb1bd261f463aa94a")                     Enviro
 
 ⎔ Starting local server...
 [wrangler:info] Ready on http://127.0.0.1:8789
-[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 200 OK (123ms)
+[wrangler:info] GET /m3u8 200 OK (1918ms)
 ✨ Compiled Worker successfully
 ⎔ Reloading local server...
 ⎔ Local server updated and ready
-[wrangler:info] GET /watch/ping 200 OK (32ms)
-✨ Compiled Worker successfully
-⎔ Reloading local server...
-⎔ Local server updated and ready
-✨ Compiled Worker successfully
-⎔ Reloading local server...
-⎔ Local server updated and ready
-[wrangler:info] GET /watch-debug 404 Not Found (18ms)
-[wrangler:error] TypeError: Invalid URL: /lib/index.json
-    at onRequest (file:///C:/Users/chuny/Documents/%E9%BB%98%E8%AE%A4%E9%A1%B9%E7%9B%AE/juhui/.wrangler/functions/watch/debug.ts:3:40)
-    at next (file:///C:/Users/chuny/Documents/%E9%BB%98%E8%AE%A4%E9%A1%B9%E7%9B%AE/juhui/.wrangler/node_modules/wrangler/templates/pages-template-worker.ts:188:28)
-    at Object.fetch (file:///C:/Users/chuny/Documents/%E9%BB%98%E8%AE%A4%E9%A1%B9%E7%9B%AE/juhui/.wrangler/node_modules/wrangler/templates/pages-template-worker.ts:207:17)
-[wrangler:info] GET /watch/debug 500 Internal Server Error (131ms)
-✨ Compiled Worker successfully
-⎔ Reloading local server...
-⎔ Local server updated and ready
-[wrangler:info] GET /watch/debug 200 OK (110ms)
+[wrangler:info] GET /m3u8 200 OK (1910ms)
 ✨ Compiled Worker successfully
 ⎔ Reloading local server...
 ⎔ Local server updated and ready
@@ -60,85 +44,6 @@ env.INDEXNOW_KEY ("b7271e18b54344deb1bd261f463aa94a")                     Enviro
 ⎔ Reloading local server...
 ⎔ Local server updated and ready
 ✨ Compiled Worker successfully
-⎔ Reloading local server...
-⎔ Local server updated and ready
-[wrangler:error] ReferenceError: url is not defined
-    at chunkOf (file:///C:/Users/chuny/Documents/%E9%BB%98%E8%AE%A4%E9%A1%B9%E7%9B%AE/juhui/.wrangler/functions/watch/%255Bslug%255D.ts:80:67)
-    at onRequest (file:///C:/Users/chuny/Documents/%E9%BB%98%E8%AE%A4%E9%A1%B9%E7%9B%AE/juhui/.wrangler/functions/watch/%255Bslug%255D.ts:247:23)
-    at next (file:///C:/Users/chuny/Documents/%E9%BB%98%E8%AE%A4%E9%A1%B9%E7%9B%AE/juhui/.wrangler/node_modules/wrangler/templates/pages-template-worker.ts:188:28)
-    at Object.fetch (file:///C:/Users/chuny/Documents/%E9%BB%98%E8%AE%A4%E9%A1%B9%E7%9B%AE/juhui/.wrangler/node_modules/wrangler/templates/pages-template-worker.ts:207:17)
-[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 500 Internal Server Error (83ms)
-✨ Compiled Worker successfully
-⎔ Reloading local server...
-⎔ Local server updated and ready
-✨ Compiled Worker successfully
-⎔ Reloading local server...
-⎔ Local server updated and ready
-[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 200 OK (114ms)
-✨ Compiled Worker successfully
-⎔ Reloading local server...
-⎔ Local server updated and ready
-[wrangler:info] GET /watch/debug 200 OK (129ms)
-✨ Compiled Worker successfully
-⎔ Reloading local server...
-⎔ Local server updated and ready
-[wrangler:info] GET /watch/debug 200 OK (231ms)
-✨ Compiled Worker successfully
-⎔ Reloading local server...
-⎔ Local server updated and ready
-[wrangler:info] GET /watch/zzzdebug 200 OK (64ms)
-✨ Compiled Worker successfully
-⎔ Reloading local server...
-⎔ Local server updated and ready
-[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 200 OK (125ms)
-[wrangler:error] ReferenceError: Buffer is not defined
-    at onRequest (file:///C:/Users/chuny/Documents/%E9%BB%98%E8%AE%A4%E9%A1%B9%E7%9B%AE/juhui/.wrangler/functions/watch/%255Bslug%255D.ts:251:145)
-    at async next (file:///C:/Users/chuny/Documents/%E9%BB%98%E8%AE%A4%E9%A1%B9%E7%9B%AE/juhui/.wrangler/node_modules/wrangler/templates/pages-template-worker.ts:188:22)
-    at async Object.fetch (file:///C:/Users/chuny/Documents/%E9%BB%98%E8%AE%A4%E9%A1%B9%E7%9B%AE/juhui/.wrangler/node_modules/wrangler/templates/pages-template-worker.ts:207:11)
-    at async jsonError (file:///C:/Users/chuny/Documents/%E9%BB%98%E8%AE%A4%E9%A1%B9%E7%9B%AE/juhui/.wrangler/node_modules/wrangler/templates/middleware/middleware-miniflare3-json-error.ts:22:10)
-    at async drainBody (file:///C:/Users/chuny/Documents/%E9%BB%98%E8%AE%A4%E9%A1%B9%E7%9B%AE/juhui/.wrangler/node_modules/wrangler/templates/middleware/middleware-ensure-req-body-drained.ts:5:10)
-    at async jsonError (file:///C:/Users/chuny/Documents/%E9%BB%98%E8%AE%A4%E9%A1%B9%E7%9B%AE/juhui/node_modules/wrangler/templates/middleware/middleware-miniflare3-json-error.ts:22:10)
-    at async drainBody (file:///C:/Users/chuny/Documents/%E9%BB%98%E8%AE%A4%E9%A1%B9%E7%9B%AE/juhui/node_modules/wrangler/templates/middleware/middleware-ensure-req-body-drained.ts:5:10)
-[wrangler:info] GET /watch/zzzdebug 500 Internal Server Error (125ms)
-✨ Compiled Worker successfully
-⎔ Reloading local server...
-⎔ Local server updated and ready
-[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 200 OK (104ms)
-[wrangler:info] GET /watch/zzzdebug 200 OK (105ms)
-[wrangler:info] GET /watch/12-12-12-2026 200 OK (105ms)
-[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 200 OK (28ms)
-✨ Compiled Worker successfully
-⎔ Reloading local server...
-⎔ Local server updated and ready
-[wrangler:info] GET /watch/zzzdebug 200 OK (100ms)
-✨ Compiled Worker successfully
-⎔ Reloading local server...
-⎔ Local server updated and ready
-[wrangler:info] GET /watch/zzzdebug 200 OK (113ms)
-✨ Compiled Worker successfully
-⎔ Reloading local server...
-⎔ Local server updated and ready
-[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 200 OK (118ms)
-[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 200 OK (145ms)
-✨ Compiled Worker successfully
-⎔ Reloading local server...
-⎔ Local server updated and ready
-[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 200 OK (224ms)
-✨ Compiled Worker successfully
-✨ Compiled Worker successfully
-⎔ Reloading local server...
-⎔ Local server updated and ready
-[wrangler:info] GET /watch/aodesai 200 OK (27ms)
-[wrangler:info] GET /watch/12-12-12-2026 200 OK (190ms)
-[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 200 OK (15ms)
-[wrangler:info] GET /watch/zzz%E5%94%94%E5%AD%98%E5%9C%A8-9999 200 OK (23ms)
-[wrangler:info] GET /watch/aodesai 200 OK (20ms)
-[wrangler:info] GET /watch/12-12-12-2026 200 OK (13ms)
-[wrangler:info] GET /watch/%E9%9D%92%E4%B9%8B%E8%8A%A6%E8%8B%87%E7%AC%AC%E4%BA%8C%E5%AD%A3-2026 200 OK (9ms)
-[wrangler:info] GET /watch/zzz-missing-9999 200 OK (15ms)
-✨ Compiled Worker successfully
-⎔ Reloading local server...
-⎔ Local server updated and ready
 ⎔ Reloading local server...
 ⎔ Local server updated and ready
 ✨ Compiled Worker successfully
