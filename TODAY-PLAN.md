@@ -1,66 +1,61 @@
-# 劇匯 JUHUI — 今日開工清單（2026-12-08）
+# 劇匯 JUHUI — 開工進度（2026-12-08）
 
-## 次序（講好咗照舊行）
+## ✅ 已完成（agent 做）
 
-### 1️⃣ 後台安全鎖（用戶要喺 CF dashboard 做，5 分鐘）
-- /admin 而 production 而家全網開放（audit API 實測 200）— 最風險
-- 用戶要做：
-  1. CF dashboard → Zero Trust → Access → Applications → **Add an application** → Self-hosted
-  2. Application domain：`juhui.pages.dev` + path `/api/admin/*`（同埋 `/admin*` 如果想鎖 UI）
-  3. Policy：Include → Emails → `chunyup1224@gmail.com`
-  4. 記低兩個值：
-     - **Team name**（Zero Trust 首頁左邊 team domain，例如 `xxx.cloudflareaccess.com` 嘅 xxx）
-     - **AUD tag**（Application 概覽頁會見到「AUD」一串 32 位 hex）
-- 之後喺 CF Pages project → Settings → Environment variables 設：
-  - `ACCESS_TEAM` = team name
-  - `ACCESS_AUD` = AUD tag
-  - `ALLOW_EMAILS` = `chunyup1224@gmail.com`
-- 設好 redeploy → /api/admin/* 冇 token 就 401
+### 0. 發現＋修正 branch bug
+- **所有 workflow 寫住 `main` 但 repo branch 係 `master`** → deploy/e2e/migrate workflow 由來未跑過！
+- 已改齊 master ✅（呢個係大發現 — 之前仲諗緊點解自動同步未行）
 
-### 2️⃣ GitHub Actions 自動同步（用戶要喺 GitHub repo 做，10 分鐘）
-- workflows 已改好（sync.yml 直傳部署模式；deploy.yml branch 改 master）
-- 用戶要喺 GitHub repo settings 做：
-  1. Settings → Secrets and variables → Actions → **New repository secret**
-  2. `CLOUDFLARE_API_TOKEN` = CF dashboard 建（My Profile → API Tokens → Create Token）
-     - Template：**Edit Cloudflare Workers** — 但記得加 **Cloudflare Pages: Edit** 權限
-     - Account resources：include → chunyup1224@gmail.com 個 account
-     - Zone resources：唔使（Pages 唔使 zone）
-  3. `CLOUDFLARE_ACCOUNT_ID` = `835ace6318a073bc3b8b4b3739115572`
-- 設好 → repo Actions → sync workflow → **Run workflow** 手動試一次
-- 成功 → 之後每 6 小時自動採集＋build＋deploy＋IndexNow
+### 1️⃣ GitHub Actions 自動同步 — agent 部分完成
+- `sync.yml` 重寫：每 6 小時採集 → probe（抽樣 1200）→ build → **直傳部署 Pages** → IndexNow ping
+- `deploy.yml`：push 觸發部署＋IndexNow（branch 修 master）
+- 新增 `scripts/indexnow.mjs`（冇 key 時優雅跳過）
+- **你要做**（見下面清單）
 
-### 3️⃣ 買 domain（用戶 CF Registrar，15 分鐘）
-- 建議 `juhui.com`（~US$10/年）或 `juhui.tv`（~US$30/年，影視感強）
-- CF dashboard → 域名註冊（Domain Registration）→ 註冊域名
-- 買完話我知 → 我做：
-  1. Pages project → Custom domains → 加 `juhui.com`
-  2. `astro.config.mjs` 改 `site` → `https://juhui.com`
-  3. `robots.txt` 改 sitemap URL
-  4. Search Console 提交 sitemap
-- ⚠️ 換 domain 前唔好開 Search Console（.pages.dev 冇得驗證）
+### 2️⃣ IndexNow ping — 完成
+- key `b7271e18b54344deb1bd261f463aa94a` ＋ key 檔案 `public/{key}.txt` 已上站（200 OK）
+- 本機實測 ping：`indexnow 200` ✅（Bing 已收到）
+- **你只要**：CF Pages → Settings → Environment variables → 加 `INDEXNOW_KEY` = `b7271e18b54344deb1bd261f463aa94a`（production）
 
-### 4️⃣ 深度抓經典片（方案 B 溫和版）— 我做
-- wujin 抓到 2015 年（~3,000 頁 / 4–5 萬部）
-- 本機跑 `MAX_PAGES=3000 npm run sync`（要 1–2 小時，唔使網絡壓力大）
-- 抓完 probe 抽樣清死線
-- ⚠️ CF Pages 2 萬頁上限 — 要檢查 build 頁數；爆就實行「方案甲」（熱門片生成 watch，長尾入搜索索引）
+### 4️⃣ 深度抓基建 — 完成
+- `sync.mjs` 加 `DEEP_IDS=wujin` 環境變數 → 指定源深度抓
+- 新加 `keep` 旗：深度抓嘅片唔受 `STALE_DAYS` 7 日清理誤殺（實測驗證：397 部 keep 片 STALE=1 全保留）
+- 已部署：**3,437 頁**（2,254 → 3,437，wujin 深度 20 頁測試已入 1,100 部）
+- **你點頭就跑大版**：`DEEP_IDS=wujin MAX_PAGES=3000 npm run sync`（約 1–2 小時，4–5 萬部入庫，2015 年片）
+- ⚠️ 頁數上限：3,437 頁都未撞 2 萬，但 5 萬部 → 可能 1.2 萬頁，仲有位；10 萬部就會撞 → 到時用「方案甲」揀熱門生成
 
-### 5️⃣ IndexNow ping（SEO）— 已寫好
-- `scripts/indexnow.mjs` 已寫好（sitemap 頭 100 條）
-- key 檔案 `public/b7271e18b54344deb1bd261f463aa94a.txt` 已生成
-- 用戶要喺 CF Pages project 加環境變數 `INDEXNOW_KEY` = `b7271e18b54344deb1bd261f463aa94a`
-- 等自動 deploy 跑第一次就能驗證
+### 🐛 途中發現修正
+- 分類頁「全部」收起跨頁結果有 30ms 窗口（Playwright 撞到）→ 改同步收起 ✅ 14/14 綠
+- e2e 13 passed + 1 failed → 修正後 **14 passed** ✅
+- check 0 errors ✅
 
-### 6️⃣ TG 頻道 + RSS 自動推送（用戶開頻道先）
-- 用戶：Telegram 開 channel（公開 username，例如 `@juhui_daily`）
-- 之後話我知 username → 我接 automatic post（bot token + chat id）
+## 📋 你而家要做的（CF dashboard + GitHub）
 
-## 💰 賺錢待用戶註冊拎 link
-- VPN（主菜）：ExpressVPN https://www.expressvpn.com/affiliate ＋ NordVPN https://www.nordvpn.com/affiliate
-- CPA（副菜）：匯成 https://hczzw.com/index.php?e=index.register ＋愛尚 http://www.23cpa.com
-- 拎到 link → 我整 watch 頁側欄推廣卡片
+### A. 後台安全鎖（5 分鐘）
+1. CF dashboard → **Zero Trust** → Access → **Applications** → Add → Self-hosted
+2. Domain: `juhui.pages.dev` + Path `/api/admin/*`
+3. Policy: Include → Emails → `chunyup1224@gmail.com`
+4. 記低：**Team name**（`xxx.cloudflareaccess.com` 嘅 xxx）＋**AUD**（application 概覽有）
+5. CF Pages → juhui → Settings → Environment variables → production：
+   - `ACCESS_TEAM` = team name
+   - `ACCESS_AUD` = AUD tag
+   - `ALLOW_EMAILS` = `chunyup1224@gmail.com`
+6. 重新 deploy（我幫你 / 或者 push 觸發）
 
-## 📌 未解
-- 「午夜版」成人導流掣：等用戶決定導去邊＋放邊
-- TG 頻道等用戶開
-- Search Console 等買 domain
+### B. GitHub Actions（5 分鐘）
+1. GitHub repo → Settings → Secrets and variables → Actions → New secret:
+   - `CLOUDFLARE_API_TOKEN`：CF My Profile → API Tokens → Create → Edit Cloudflare Workers template + **加 Cloudflare Pages Edit 權限**
+   - `CLOUDFLARE_ACCOUNT_ID` = `835ace6318a073bc3b8b4b3739115572`
+2. Actions → sync → Run workflow（手動試一次）
+
+### C. IndexNow（1 分鐘）
+CF Pages → juhui → Settings → Environment variables → production：
+- `INDEXNOW_KEY` = `b7271e18b54344deb1bd261f463aa94a`
+
+### D. 深度抓點頭（我跑）
+- 「OK」一聲就跑 `DEEP_IDS=wujin MAX_PAGES=3000 npm run sync`（1–2 小時）
+
+## 💰 賺錢待你
+- VPN affiliate：ExpressVPN / NordVPN（註冊拎 link → 我做 watch 側欄卡）
+- CPA：匯成 https://hczzw.com/index.php?e=index.register / 愛尚 http://www.23cpa.com
+- TG 頻道：開好話我知 username，我接自動推送
