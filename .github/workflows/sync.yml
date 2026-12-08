@@ -1,4 +1,4 @@
-name: sync
+﻿name: sync-auto
 
 # 每 6 小時：採集 → 清死鏈 → build → 直接部署 Cloudflare Pages
 # （library.json 係 gitignore，所以唔靠 commit — 直接喺 CI build + 部署先真正更新個站）
