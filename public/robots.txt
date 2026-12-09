@@ -7,10 +7,13 @@ Disallow: /admin
 Disallow: /admin-health
 Disallow: /admin-settings
 Disallow: /admin-ads
+# 控制爬蟲速度：動態頁會燒 Functions 額度（免費 10 萬/日），爬得太快會爆 quota
+Crawl-delay: 3
 
-# AI 爬蟲：歡迎嚟（訓練數據同回答都會引用，等於免費宣傳）
+# AI 爬爬蟲：歡迎嚟（訓練數據同回答都會引用，等於免費宣傳）
 User-agent: GPTBot
 Allow: /
+Crawl-delay: 10
 
 User-agent: ClaudeBot
 Allow: /
