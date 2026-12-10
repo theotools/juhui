@@ -1,7 +1,7 @@
 ﻿name: sync-auto
 
-# 每 6 小時：採集 → 清死鏈 → build → 直接部署 Cloudflare Pages
-# （library.json 係 gitignore，所以唔靠 commit — 直接喺 CI build + 部署先真正更新個站）
+# 每 6 小時：採集 → 清死鏈 → build → 直接部署 Cloudflare Pages → commit 更新 library.json
+# （library.json 入咗 repo：深度抓 6 萬部成果靠 checkout 傳落去，唔會每輪被清走）
 on:
   schedule: [{ cron: '0 */6 * * *' }]
   workflow_dispatch:
@@ -12,12 +12,18 @@ on:
 
 concurrency: { group: sync, cancel-in-progress: false }
 
+permissions:
+  contents: write
+
 jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 要 persist-credentials 先可以喺最尾 commit 返 library.json
+          persist-credentials: true
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm }
       - run: npm ci
@@ -43,7 +49,17 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=juhui --commit-dirty=true
 
+      # 更新後嘅片庫存返入 repo — 下輪採集 merge 得返舊資料（keep 旗／lastSeen 唔會甩）
+      - name: Commit 更新 library.json
+        run: |
+          git config user.name "juhui-bot"
+          git config user.email "juhui-bot@users.noreply.github.com"
+          git add src/data/generated/library.json
+          git diff --cached --quiet || git commit -m "chore(sync): 每 6 小時自動更新片庫 [skip ci]"
+          git push
+
       - name: IndexNow ping（通知 Bing / Yandex / Naver 新內容）
+        if: success()
         run: node scripts/indexnow.mjs
         env:
           SITE: ${{ vars.SITE_URL }}
