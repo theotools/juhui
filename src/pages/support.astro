@@ -47,14 +47,14 @@ const SUPPORT = [
 const USES = [
   ['🚀 伺服器與頻寬', '播放代理、圖片代理同搜尋索引全部跑在雲端，每月有實際開支要找數。'],
   ['🎞 片庫維護', '定時採集新片、清理失效線路，維持「撳開即播」嘅基本體驗。'],
-  ['🧹 純淨零廣告', '唔賣彈窗、唔賣跳轉、唔塞追蹤器 —— 唔靠廣告收入，就靠大家自願支持撐起。'],
+  ['🧹 純淨體驗', '唔賣彈窗、唔賣跳轉、唔塞追蹤器 —— 播放頁得一張自願性質嘅合作卡片，就係全部。'],
   ['✨ 業餘時間開發', '繁體化、播放榜、追劇同步…… 全部用放工時間慢慢砌，一杯奶茶都係動力。'],
 ];
 ---
-<Base title="支持劇匯 — 自願贊助與打賞" desc="劇匯 JUHUI 係永久免費、純淨零廣告嘅非牟利影視站。所有贊助屬自願性質，用於支付伺服器同營運開支。">
+<Base title="支持劇匯 — 自願贊助與打賞" desc="劇匯 JUHUI 係永久免費嘅影視站：零彈窗、零插播廣告。所有贊助屬自願性質，用於支付伺服器同營運開支。">
   <div class="cathead">
     <h1>支持劇匯</h1>
-    <p>劇匯永遠免費、零廣告 —— 呢個承諾唔會變。如果覺得好用，歡迎自願請我哋飲杯奶茶 ☕</p>
+    <p>劇匯永遠免費、零彈窗零插播 —— 呢個承諾唔會變。如果覺得好用，歡迎自願請我哋飲杯奶茶 ☕</p>
   </div>
 
   <div class="gbox" style="line-height:1.9">
@@ -83,8 +83,7 @@ const USES = [
   ) : (
     <div class="gbox" style="margin-top:14px">
       <p style="font-size:12.5px;color:rgba(255,255,255,.66)">
-        收款渠道準備緊 —— 站長要喺 <code style="color:var(--acc)">src/pages/support.astro</code> 嘅
-        <code style="color:var(--acc)">SUPPORT</code> 常數填入 PayMe / 愛發電等連結，呢度就會顯示收款卡。
+        收款渠道準備緊 —— 打算用 PayMe／愛發電等平台，開通之後呢度就會顯示收款卡。
       </p>
     </div>
   )}
@@ -103,8 +102,9 @@ const USES = [
     <h3>其他支持方式</h3>
     <p style="font-size:12.5px;color:rgba(255,255,255,.66)">
       唔使錢都可以幫手：<b style="color:rgba(255,255,255,.85)">分享俾朋友</b>、
-      加入 <a href="/" style="color:var(--acc)">Telegram 頻道</a>（快開）、
-      或者幫手<a href="https://github.com" target="_blank" rel="noopener" style="color:var(--acc)">回報失效線路</a>。
+      加入 Telegram 頻道（<span style="color:rgba(255,255,255,.45)">即將開放，敬請期待</span>）、
+      或者喺播放頁直接撳「<b style="color:var(--acc)">線路失敗自動切換</b>」以外的失効提示，
+      幫手<b style="color:rgba(255,255,255,.85)">回報失效線路</b>（Telegram 頻道開放後會加入口）。
       每一個都係實際支持。
     </p>
   </div>

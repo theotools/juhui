@@ -40,6 +40,7 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
 >
   <Fragment slot="head">
     <link rel="canonical" href={new URL(href(page), site).href} />
+    {page > 1 && <meta name="robots" content="noindex,follow" />}
     {page > 1 && <link rel="prev" href={new URL(href(page - 1), site).href} />}
     {page < totalPages && <link rel="next" href={new URL(href(page + 1), site).href} />}
     <script

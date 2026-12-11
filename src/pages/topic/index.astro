@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { topics } from '../../data/topics';
+import { topics, topicFilter } from '../../data/topics';
 import { byKind, posterUrl } from '../../data/library';
 ---
 <Base title="精選專題 — 剧汇 JUHUI" desc="編輯部策展的主題片單：年度熱播、燒腦懸疑、爽感短劇。">
@@ -11,8 +11,9 @@ import { byKind, posterUrl } from '../../data/library';
 
   <div class="tpc">
     {topics.map((t) => {
-      const first = byKind(t.kind)[0];
-      const n = byKind(t.kind).length;
+      const all = topicFilter(t, byKind(t.kind));
+      const first = all[0];
+      const n = all.length;
       return (
         <a class="tp" href={`/topic/${t.slug}`}>
           {first && <img class="bg" src={posterUrl(first.poster, 'w780')} alt="" loading="lazy" />}
@@ -22,7 +23,7 @@ import { byKind, posterUrl } from '../../data/library';
             <h3>{t.title}</h3>
             <p>{t.desc}</p>
           </span>
-          <span class="cnt">{n} 部</span>
+          <span class="cnt">{Math.min(n, 60)} 部</span>
         </a>
       );
     })}

@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PosterCard from '../../components/PosterCard.astro';
-import { topics, byTopicSlug } from '../../data/topics';
+import { topics, byTopicSlug, topicFilter } from '../../data/topics';
 import { byKind } from '../../data/library';
 
 export function getStaticPaths() {
@@ -10,17 +10,17 @@ export function getStaticPaths() {
 
 const t = byTopicSlug(Astro.params.slug!)!;
 /** 專題係策展位，唔係全量列表——限 60 部，其餘叫用戶去分類頁 */
-const all = byKind(t.kind).filter((x) => !t.genre || x.genres.includes(t.genre));
+const all = topicFilter(t, byKind(t.kind));
 const list = all.slice(0, 60);
 ---
-<Base title={`${t.title} — 剧汇 JUHUI`} desc={`${t.desc} · 共 ${list.length} 部。`}>
+<Base title={`${t.title} — 剧汇 JUHUI`} desc={`${t.desc} · 精選 ${list.length} 部。`}>
   <div class="crumb">
     <a href="/topic">专题</a><span>/</span><span style="color:rgba(255,255,255,.7)">{t.tag}</span>
   </div>
 
   <div class="rhead">
     <h1>{t.title}</h1>
-    <p>{t.desc} · 共 {all.length} 部{all.length > list.length ? `（此頁顯示 ${list.length} 部）` : ''}</p>
+    <p>{t.desc} · 精選 {list.length} 部 · 全部 {all.length} 部</p>
   </div>
 
   <div class="grid">

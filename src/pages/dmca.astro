@@ -22,7 +22,8 @@ import Base from '../layouts/Base.astro';
 
     <h3 style="margin-top:16px">三、DMCA 下架流程</h3>
     <p style="font-size:12.5px;color:rgba(255,255,255,.66)">
-      請把以下資料電郵至 <b style="color:var(--acc)">dmca@juhuitv.app</b>：
+      請把以下資料電郵至 <b style="color:var(--acc)">dmca [at] juhuitv [dot] app</b>（即 dmca@juhuitv.app，
+如果顯示成「[email protected]」請照上面格式組合）：
     </p>
     <ol style="font-size:12.5px;color:rgba(255,255,255,.66);padding-left:20px;line-height:2">
       <li>權利人姓名 / 公司名稱與聯絡方式；</li>
@@ -46,4 +47,23 @@ import Base from '../layouts/Base.astro';
   </div>
 
   <div class="pager"><a href="/">回首頁</a></div>
+
+  <script>
+    // CF Email Obfuscation 會把頁面上嘅 email 遮成「[email protected]」，
+    // 權利人就可能冇渠道搵到我哋 —— 喺度用 JS 反拼返出嚟（CF 嘅 /cdn-cgi/l/email-protection decode）
+    const decodeCfEmail = (hash: string) => {
+      const r = parseInt(hash.slice(0, 2), 16);
+      let out = '';
+      for (let i = 2; i < hash.length; i += 2) out += String.fromCharCode(parseInt(hash.slice(i, i + 2), 16) ^ r);
+      return out;
+    };
+    document.querySelectorAll<HTMLAnchorElement>('a[href^="/cdn-cgi/l/email-protection"]').forEach((a) => {
+      const hash = (a.getAttribute('href') || '').split('#')[1] || a.textContent?.trim() || '';
+      if (!hash) return;
+      const mail = decodeCfEmail(hash);
+      a.textContent = mail;
+      a.href = 'mailto:' + mail;
+    });
+    // b#dmcaMail 本身唔係 <a>，CF 冇包到佢就照原樣；包咗都會被上面處理埋
+  </script>
 </Base>
