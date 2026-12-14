@@ -41,7 +41,8 @@ const updLabel = (t: (typeof catalog)[number]) => {
   return n ? `更新至第 ${n} 集` : s || '有更新';
 };
 
-const kindLabel = (k: string) => KINDS[k]?.label ?? k;
+const kindLabel = (k: string) =>
+  (KINDS as Record<string, { label: string } | undefined>)[k]?.label ?? k;
 ---
 <Base title={`追剧日历 · 今日更新 — 剧汇 JUHUI`} desc="今日劇集、動漫、綜藝與電影更新快訊，近三日用戶追劇日曆。所有更新以站內入庫巡檢記錄為準。">
   <div class="rhead">
