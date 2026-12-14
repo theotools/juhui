@@ -39,6 +39,20 @@ const payload = JSON.stringify(
     </span>
   </div>
   <div class="msg" id="msg">選擇線路開始播放</div>
+  <!-- 掃描 overlay（iKanPP 式）：開播前測速線路，js 完成後 fadeout -->
+  <div class="scanbox" id="scanbox">
+    <div class="card">
+      <div class="hd">
+        <div class="ring"></div>
+        <div style="min-width:0">
+          <p class="t1">正在掃描可用播放節點…</p>
+          <p class="t2">實時檢測直連通道，為你匹配最流暢線路</p>
+        </div>
+      </div>
+      <div class="chips" id="scanChips"></div>
+    </div>
+  </div>
+
 </div>
 
 <div class="lines">
@@ -46,12 +60,17 @@ const payload = JSON.stringify(
   <div class="row" id="lineRow">
     {valid.map((l, i) => (
       <button data-i={i} title={l.name}>
-        <span class="d"></span>{l.name}
+        <span class="d"></span>{l.name}<span class="ms" id={`ms${i}`}></span>
       </button>
     ))}
-    <button id="routeBtn" title="切換直連 / 代理" style="margin-left:auto">
+    <button id="routeBtn" title="切換直連 / 代理">
       <span class="d"></span><span id="routeTxt">代理</span>
     </button>
+    {/* 卡頓換線：自動跳去下一條健康線路（接 line_switch 事件） */}
+    <button id="switchBtn" title="播放卡頓時撳呢度即刻轉下一條可用線路" style="margin-left:auto">
+      ⇄ 卡頓換線
+    </button>
+
   </div>
 </div>
 
@@ -190,6 +209,7 @@ const payload = JSON.stringify(
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
           setStatus('線路正常', true);
           hideMsg();
+          closeScan();
           health[lines[i].url] = (health[lines[i].url] ?? 0) + 1;
           saveHealth();
           track('play', { slug, line: lines[i].name, ep });
@@ -236,6 +256,7 @@ const payload = JSON.stringify(
             track('line_switch', { slug, line: lines[i].name });
             play(next, true);
           } else {
+            closeScan();
             setStatus('全部線路失敗');
             showMsg('全部線路失敗，請稍後再試');
           }
@@ -275,6 +296,34 @@ const payload = JSON.stringify(
      *  計分：health（歷史健康度）為主，responseTime（毫秒）為輔。
      *  注意：astro dev 冇 /m3u8 Function（404），所以 dev 直接連、prod 先行代理。 */
     const probeUrl = (u: string) => (import.meta.env.DEV ? u : proxied(u));
+
+    // 掃描 overlay：開播前把每條線路名做 chip，測速逐個點亮（iKanPP 儀式感＋真測速）
+    const scanbox = document.getElementById('scanbox');
+    const scanChips = document.getElementById('scanChips');
+    const buildScanChips = () => {
+      if (!scanChips) return;
+      scanChips.innerHTML =
+        lines
+          .slice(0, 5)
+          .map((l) => `<span class="chip" data-i="${lines.indexOf(l)}">${l.name}</span>`)
+          .join('') + (lines.length > 5 ? `<span class="chip more">+${lines.length - 5} 條</span>` : '');
+    };
+    const setScanChip = (i: number, ms: number | null) => {
+      const chip = scanChips?.querySelector<HTMLSpanElement>(`.chip[data-i="${i}"]`);
+      if (!chip) return;
+      if (ms === null) chip.classList.add('bad');
+      else {
+        chip.classList.add('ok');
+        chip.textContent = `${(lines[i]?.name ?? '').slice(0, 4)} ${ms}ms`;
+      }
+    };
+    buildScanChips();
+    const closeScan = () => {
+      if (!scanbox || scanbox.classList.contains('done')) return;
+      scanbox.classList.add('done');
+      setTimeout(() => { scanbox.style.display = 'none'; }, 600);
+    };
+
     const speedTest = async () => {
       const probeMs: Record<number, number> = {};
       const t0 = performance.now();
@@ -294,6 +343,18 @@ const payload = JSON.stringify(
         }
       };
       await Promise.allSettled(btns.map((b) => ping(Number(b.dataset.i))));
+
+      // 測速結果寫落線路 chip（ms 標籤）＋掃描 overlay 同步點亮
+      for (const k of Object.keys(probeMs)) {
+        const i = Number(k);
+        const btn = btns[i];
+        const msEl = document.getElementById(`ms${i}`);
+        if (msEl) {
+          btn?.classList.add(probeMs[i] < 9999 ? 'ok' : 'bad');
+          msEl.textContent = probeMs[i] < 9999 ? `${probeMs[i]}ms` : '慢';
+        }
+        setScanChip(i, probeMs[i] < 9999 ? probeMs[i] : null);
+      }
 
       // 按「歷史健康度優先，然後最快」重排按鈕 DOM（視覺上都會跟住變）
       const reSorted = [...btns]
@@ -363,9 +424,29 @@ const payload = JSON.stringify(
       const first = sorted[0] ? Number(sorted[0].b.dataset.i) : 0;
       play(first, false);
       // 並行測速喺背景跑 — mount 完第一條線之後，靜靜地測晒其他線
-      // 如果發現明顯更快嘅線路而影片未播過 5 秒，就自動切過去
-      speedTest();
+      // 如果發現明現更快嘅線路而影片未播過 5 秒，就自動切過去
+      // 掃描 overlay 最少顯示 1.2 秒（儀式感），測完先 fade
+      const t0 = Date.now();
+      speedTest().then(() => {
+        const wait = Math.max(0, 1200 - (Date.now() - t0));
+        setTimeout(closeScan, wait);
+      });
+      // 保險絲：最耐 6 秒都要閂（免得 probe 卡住等唔到 overlay 消失）
+      setTimeout(closeScan, 6000);
+    } else {
+      closeScan();
     }
+
+    // 「⇄ 卡頓換線」：手動觸發即刻跳下一條健康線路（播到一半都跳，時間帶跟過去）
+    document.getElementById('switchBtn')?.addEventListener('click', () => {
+      if (!btns.length) return;
+      triedLines.clear();
+      // 找一條唔係目前呢條、而且測速冇標 bad 嘅
+      const next = btns.findIndex((b, k) => k !== idx && !b.classList.contains('bad'));
+      if (next < 0) { setStatus('冇其他可用線路'); return; }
+      track('line_switch', { slug, line: lines[idx]?.name ?? '' });
+      play(next, true);
+    });
 
     document.addEventListener('astro:before-swap', () => hls?.destroy());
   }

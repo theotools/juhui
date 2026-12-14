@@ -160,12 +160,26 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
       </span>
     </div>
     <div class="msg" id="msg">選擇線路開始播放</div>
+    <!-- 掃描 overlay（同 static 頁一致）：Player module script 控制 fadeout -->
+    <div class="scanbox" id="scanbox">
+      <div class="card">
+        <div class="hd">
+          <div class="ring"></div>
+          <div style="min-width:0">
+            <p class="t1">正在掃描可用播放節點…</p>
+            <p class="t2">實時檢測直連通道，為你匹配最流暢線路</p>
+          </div>
+        </div>
+        <div class="chips" id="scanChips"></div>
+      </div>
+    </div>
   </div>
   <div class="lines">
     <div class="lb">播放線路</div>
     <div class="row" id="lineRow">
-      ${lines.map((l, i) => `<button data-i="${i}" title="${esc(l.name)}"><span class="d"></span>${esc(l.name)}</button>`).join('')}
-      <button id="routeBtn" title="切換直連 / 代理" style="margin-left:auto"><span class="d"></span><span id="routeTxt">代理</span></button>
+      ${lines.map((l, i) => `<button data-i="${i}" title="${esc(l.name)}"><span class="d"></span>${esc(l.name)}<span class="ms" id="ms${i}"></span></button>`).join('')}
+      <button id="routeBtn" title="切換直連 / 代理"><span class="d"></span><span id="routeTxt">代理</span></button>
+      <button id="switchBtn" title="播放卡頓時撳呢度即刻轉下一條可用線路" style="margin-left:auto">⇄ 卡頓換線</button>
     </div>
   </div>
   <script type="application/json" id="lineData">${payload}</script>

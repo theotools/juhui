@@ -345,7 +345,7 @@ button { font-family: inherit; }
 }
 .lines { margin: 10px 16px 0; }
 .lines .lb { font-size: 10px; letter-spacing: .1em; color: rgba(255, 255, 255, .45); margin-bottom: 7px; text-transform: uppercase; }
-.lines .row { display: flex; gap: 6px; flex-wrap: wrap; }
+.lines .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .lines button {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: 11px; padding: 6px 12px; border-radius: 999px;
@@ -355,6 +355,48 @@ button { font-family: inherit; }
 .lines button .d { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, .35); }
 .lines button.on { background: var(--soft); border-color: var(--ring); color: #fff; }
 .lines button.on .d { background: var(--acc); box-shadow: 0 0 6px var(--acc); }
+/* 線路 chip 嘅測速結果（iKanPP 式品質標籤）：on 時顯示 ms */
+.lines button .ms {
+  font-size: 9.5px; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .45);
+}
+.lines button.ok .ms { color: #34d399; }
+.lines button.bad .ms { color: rgba(248, 113, 113, .8); }
+.lines button.testing .d { animation: lineprobe 1s ease-in-out infinite; }
+@keyframes lineprobe {
+  0%, 100% { opacity: .35; } 50% { opacity: 1; background: var(--acc); }
+}
+
+/* 掃描 overlay：播放器啟動前測速儀式感（iKanPP「正在掃描節點」同款） */
+.scanbox {
+  position: absolute; inset: 0; z-index: 4; display: grid; place-items: center;
+  background: linear-gradient(180deg, rgba(0,0,0,.72), rgba(0,0,0,.86));
+  transition: opacity .5s ease;
+}
+.scanbox.done { opacity: 0; pointer-events: none; }
+.scanbox .card {
+  max-width: min(420px, 86%); text-align: left;
+  background: rgba(12, 12, 16, .88); border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 16px; padding: 14px 18px; backdrop-filter: blur(10px);
+}
+.scanbox .hd { display: flex; gap: 10px; align-items: center; }
+.scanbox .ring {
+  width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%;
+  border: 3px solid rgba(245, 197, 24, .2); border-top-color: var(--acc);
+  animation: scanring .9s linear infinite;
+}
+@keyframes scanring { to { transform: rotate(360deg); } }
+.scanbox .hd .t1 { font-size: 12.5px; font-weight: 700; color: #fff; }
+.scanbox .hd .t2 { font-size: 10.5px; color: rgba(255, 255, 255, .55); margin-top: 2px; }
+.scanbox .chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 9px; }
+.scanbox .chip {
+  font-size: 9.5px; padding: 3px 9px; border-radius: 999px;
+  background: rgba(255, 255, 255, .05); color: rgba(255, 255, 255, .4);
+  border: 1px solid rgba(255, 255, 255, .08); font-variant-numeric: tabular-nums;
+}
+.scanbox .chip.ok { color: #34d399; border-color: rgba(52, 211, 153, .25); background: rgba(52, 211, 153, .07); }
+.scanbox .chip.bad { color: rgba(248, 113, 113, .75); }
+.scanbox .chip.more { color: rgba(255, 255, 255, .3); }
+
 .wtitle { padding: 16px 16px 0; }
 .wtitle h1 { font-size: 23px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
 .wtitle .sub {
