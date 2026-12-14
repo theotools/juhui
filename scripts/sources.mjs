@@ -63,6 +63,28 @@ export const sources = [
     api: 'https://api.wujinapi.me/api.php/provide/vod',
     weight: 6,
   },
+  /**
+   * 非凡資源 — iKanPP 都用緊嘅上游大庫（99,586 部，2026-12-15 probe 確認）。
+   * 雙線路 feifan$$$ffm3u8：feifan 條線係 /share/ 分享頁（唔係直 m3u8，
+   * probe 会標死），真正可用係 ffm3u8 直連。sync 兩條都會收，probe 自動淘汰死嗰條。
+   */
+  {
+    id: 'feifan',
+    name: '非凡资源',
+    api: 'https://cj.ffzyapi.com/api.php/provide/vod',
+    weight: 7,
+  },
+  /**
+   * 魔都資源 — 同樣係 iKanPP 線路表常客（93,351 部，probe 確認）。
+   * 單線 modum3u8 直 m3u8（play.modujx11.com 等），播放域多變。
+   */
+  {
+    id: 'modu',
+    name: '魔都资源',
+    api: 'https://moduzy.com/api.php/provide/vod',
+    weight: 7,
+  },
+
 ];
 
 /** 只保留呢幾類，其餘丟棄（對應 macCMS 的 type_name） */
