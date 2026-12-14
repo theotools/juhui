@@ -19,7 +19,9 @@ preview.log
 
 # postbuild 分塊（生成物）
 public/lib/
-functions/_static-slugs.json
+# _static-slugs.json 要入 repo：e2e workflow 喺 build 之前行 npm run check，
+# checkout 冇呢個檔 → functions/watch/[slug].ts import 爆 ts2307（2026-12-14 CI 兩個 workflow 一起紅就係佢）
+# functions/_static-slugs.json
 wrdev.log
 .wrangler-func-test/
 devtest.log

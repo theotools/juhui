@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 
 /**
  * macCMS 採集：多源抓取 → 以「片名+年份」去重 → 同片多源合併線路
@@ -255,7 +255,10 @@ const cutoff = STALE_DAYS > 0 ? now - STALE_DAYS * 86400_000 : 0;
 const rows = [...lib.values()].filter((t) => t.keep || !cutoff || !t.lastSeen || t.lastSeen >= cutoff);
 
 await mkdir('src/data/generated', { recursive: true });
-await writeFile(OUT, JSON.stringify(rows, null, 0));
+// 原子寫入：先寫 .tmp 再 rename — 直接 writeFile 中途炸（斷網/kill）會留低 0 bytes library.json
+// （2026-12-14 就中過招：本地 build 全部 404，要 git checkout 救返）
+await writeFile(OUT + '.tmp', JSON.stringify(rows, null, 0));
+await rename(OUT + '.tmp', OUT);
 
 const withLines = rows.filter((t) => t.lines?.length).length;
 console.log(`\n✓ 寫入 ${rows.length} 部（${withLines} 部有播放線路）→ ${OUT}`);
