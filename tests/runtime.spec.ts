@@ -222,3 +222,23 @@ test('RSS 有合法 XML', async ({ request }) => {
   expect(xml.startsWith('<?xml')).toBeTruthy();
   expect(xml).toContain('<channel>');
 });
+
+test('追劇日曆頁渲染（Phase 3）', async ({ page }) => {
+  const errs: string[] = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.goto('/schedule');
+  await expect(page.locator('.rhead h1')).toContainText('更新');
+  // 今日快訊或近三日至少一區有內容
+  const hasCards = (await page.locator('.sccard').count()) > 0;
+  const hasDays = (await page.locator('.schday').count()) > 0;
+  expect(hasCards || hasDays).toBeTruthy();
+  expect(errs.filter((e) => !/img\/|Failed to load resource/i.test(e))).toEqual([]);
+});
+
+test('分類頁追更速報 ticker（Phase 3）', async ({ page }) => {
+  await page.goto('/tv');
+  const ticker = page.locator('.tickerbox');
+  if ((await ticker.count()) === 0) return; // 冇更新紀錄嘅日子唔會有 ticker — 合法
+  await expect(ticker.first()).toBeVisible();
+  await expect(ticker.locator('.tscroll a').first()).toBeVisible();
+});

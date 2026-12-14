@@ -506,6 +506,28 @@ button { font-family: inherit; }
 .sitem .t { font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 .sitem .s { font-size: 10px; color: rgba(255, 255, 255, .45); margin-top: 2px; display: block; }
 
+/* 追更速報 ticker（iKanPP 同款）：分類頁頂最新更新橫帶 */
+.tickerbox {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 16px 14px; padding: 8px 12px;
+  border-radius: 999px; border: 1px solid rgba(255,255,255,.08);
+  background: rgba(255,255,255,.025); overflow: hidden;
+}
+.tickerbox .tlab {
+  flex-shrink: 0; font-size: 10.5px; font-weight: 800; letter-spacing: .08em;
+  color: var(--acc);
+}
+.tickerbox .tscroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-none; min-width: 0; }
+.tickerbox .tscroll::-webkit-scrollbar { display: none; }
+.tickerbox .tscroll a {
+  flex-shrink: 0; display: inline-flex; align-items: baseline; gap: 4px;
+  font-size: 11px; padding: 4px 11px; border-radius: 999px;
+  background: rgba(255,255,255,.05); color: rgba(255,255,255,.75);
+  white-space: nowrap;
+}
+.tickerbox .tscroll a b { font-weight: 600; }
+.tickerbox .tscroll a em { font-style: normal; font-size: 9.5px; color: var(--acc); }
+
 /* ---------------- category ---------------- */
 .cathead { padding: 22px 16px 12px; }
 .cathead h1 { font-size: 24px; font-weight: 800; letter-spacing: -.03em; }
