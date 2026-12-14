@@ -17,10 +17,16 @@ export default defineConfig({
         !/^https?:\/\/[^/]+\/(?:tv|movie|short|anime|variety)\/\d+\/?$/.test(p),
       changefreq: 'daily',
       lastmod: new Date(),
-      serialize: (item) => ({
-        ...item,
-        ...(item.url.includes('/watch/') ? { priority: 0.8 } : {}),
-      }),
+      serialize: (item) => {
+        // watch 頁 canonical 係無 slash 版 — sitemap loc 要一致，
+        // 唔係 GSC 會報「Google 揀嘅標準網頁同用戶嘅選擇唔同」（重複網頁）
+        const url = item.url.includes('/watch/') ? item.url.replace(/\/$/, '') : item.url;
+        return {
+          ...item,
+          url,
+          ...(item.url.includes('/watch/') ? { priority: 0.8 } : {}),
+        };
+      },
     }),
   ],
   build: { inlineStylesheets: 'auto' },

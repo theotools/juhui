@@ -7,18 +7,27 @@ Disallow: /admin
 Disallow: /admin-health
 Disallow: /admin-settings
 Disallow: /admin-ads
+# 工具位唔畀爬蟲掂：/api*、/track 係內部接口，爬咗純燒 Functions quota（100k/日）
+Disallow: /api/
+Disallow: /track
+# 圖片代理：唔畀 AI 爬蟲拎（Googlebot 照畀 — 搜尋縮圖要佢）
+Disallow: /img/
 # Bing/AI 爬蟲尊重 Crawl-delay（Googlebot 唔理呢行，用 Search Console 控制爬速）
 Crawl-delay: 3
 
 # AI 爬蟲：歡迎嚟（訓練數據同回答都會引用，等於免費宣傳）
+# 但唔准拎 /img/ 圖 — 每張都係一個 Function request，quota 唔夠燒
 User-agent: GPTBot
 Allow: /
+Disallow: /img/
 Crawl-delay: 10
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /img/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /img/
 
 Sitemap: https://juhuitv.app/sitemap-index.xml

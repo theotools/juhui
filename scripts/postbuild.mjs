@@ -81,6 +81,7 @@ const run = async () => {
   // ── 4. 長尾 sitemap（動態 watch 頁都要俾搜索引擎爬到）──────────
   // astro sitemap 只收 static build 嘅 600 部 watch；其餘 6 萬部喺度補
   // sitemap 協議單檔上限 50,000 URL — 拆 5 萬一檔
+  // ⚠️ lastmod 一定要用片庫真實 updatedAt：build 時間會令 Google 日日重爬晒 61k 條（燒爆 quota）
   const staticSet = new Set(staticSlugs);
   const tail = rows.filter((t) => t?.slug && !staticSet.has(t.slug));
   const SITE = process.env.PUBLIC_SITE ?? 'https://juhuitv.app';
@@ -89,15 +90,24 @@ const run = async () => {
   for (let i = 0; i < nFiles; i++) {
     const entries = tail
       .slice(i * cap, (i + 1) * cap)
-      .map((t) => `<url><loc>${SITE}/watch/${encodeURIComponent(t.slug)}</loc><lastmod>${new Date().toISOString()}</lastmod></url>`)
+      // ⚠️ trailing slash 同 canonical 唱反調會令 GSC 報「Google 揀嘅標準網頁同用戶嘅選擇唔同」：
+      // watch 頁 canonical 係無 slash（Astro.params.slug 直出），所以 loc 一定唔好加 slash
+      .map((t) => {
+        // lastmod 用片庫真實更新日（日子精度），唔好用 build 時間 ——
+        // 之前每次 CI build 都將 6 萬條 lastmod 全刷做「今日」，Google 當全站日日更新狂爬，直頭燒爆 Functions quota
+        const lm = t.updatedAt ? new Date(t.updatedAt).toISOString().slice(0, 10) : '';
+        return `<url><loc>${SITE}/watch/${encodeURIComponent(t.slug)}</loc>${lm ? `<lastmod>${lm}</lastmod>` : ''}</url>`;
+      })
       .join('');
     await writeFile(`dist/sitemap-tail-${i}.xml`, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries}</urlset>`);
   }
   // sitemap-index 加 tail entries
+  // （index 條 lastmod 保持 build 日 — 佢代表「分塊有變」，tail 內部條條用真實 updatedAt）
   const idxPath = 'dist/sitemap-index.xml';
   try {
     let idx = await readFile(idxPath, 'utf8');
     const today = new Date().toISOString();
+    // index 條 lastmod 保留今日（佢代表「呢個分塊有變」），但 tail 內部用真實 updatedAt
     const add = Array.from({ length: nFiles }, (_, i) => `<sitemap><loc>${SITE}/sitemap-tail-${i}.xml</loc><lastmod>${today}</lastmod></sitemap>`).join('');
     idx = idx.replace('</sitemapindex>', `${add}</sitemapindex>`);
     await writeFile(idxPath, idx);

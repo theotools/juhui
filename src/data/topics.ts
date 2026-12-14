@@ -19,8 +19,11 @@ export const topics: Topic[] = [
   { slug: 'costume-epic', tag: '东方史诗', title: '古装权谋仙侠神作', desc: '朝堂弈局 · 江湖快意', kind: 'anime', genre: '热血' },
 ];
 
-/** 專題篩選：kind + genre + region + minRating 一齊套用 */
-export const topicFilter = (t: Topic, pool: { kind: string; genres?: string[]; region?: string; rating?: number }[]) =>
+/** 專題篩選：kind + genre + region + minRating 一齊套用（pool 泛型 — Title 等有呢啲欄位嘅型別都食得） */
+export const topicFilter = <T extends { kind: string; genres?: string[]; region?: string; rating?: number }>(
+  t: Topic,
+  pool: T[]
+) =>
   pool.filter(
     (x) =>
       x.kind === t.kind &&
