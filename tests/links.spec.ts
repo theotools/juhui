@@ -39,8 +39,11 @@ test('無內部 404', async () => {
 /** SEO 基本盤 */
 test('每頁有 title / canonical', async () => {
   const files = await fg(['dist/**/*.html', '!dist/me/**', '!dist/search/**', '!dist/admin/**', '!dist/sources/**']);
+  // Search Console 驗證檔（google503c…html 呢類）係 Google 指定嘅原樣檔案，
+  // 冇 title/canonical 係正常，唔好拿嚟測
+  const real = files.filter((f) => !/^google[a-z0-9]+\.html$/i.test(path.basename(f)));
 
-  for (const f of files.slice(0, 200)) {
+  for (const f of real.slice(0, 200)) {
     const html = await readFile(f, 'utf8');
     expect(html, f).toMatch(/<title>[^<]{4,}<\/title>/);
     expect(html, f).toMatch(/rel="canonical"/);
