@@ -170,40 +170,47 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
   </div>
   <script type="application/json" id="lineData">${payload}</script>
 
-  <div class="wtitle">
-    <h1 data-tw="${esc(t.nameTw ?? '')}">${esc(t.name)}</h1>
-    <div class="sub">
-      ${t.rating ? `<span class="star">★ ${t.rating.toFixed(1)}</span>` : ''}
-      <span>${esc(t.year ?? '')}</span><span>·</span>
-      <span>${esc((t.genres ?? []).join(' · '))}</span>
-      ${t.status ? `<span class="pill">${esc(t.status)}</span>` : ''}
-      ${t.region ? `<span class="pill">${esc(t.region)}</span>` : ''}
-      <span class="pill">${lines.length || 1} 條線路</span>
-    </div>
-    <p class="syn">${esc(t.synopsis ?? '')}</p>
-    <div class="tagrow">
-      ${(t.genres ?? []).map((g) => `<a href="/search?q=${encodeURIComponent(g)}">${esc(g)}</a>`).join('')}
-      ${t.year ? `<a href="/${t.kind}">${esc(t.year)}</a>` : ''}
-    </div>
-    ${((t.director ?? []).length || (t.actors ?? []).length) ? `<div class="castbox">
-      ${(t.director ?? []).length ? `<p><span class="lab">导演</span>${(t.director ?? []).map((d) => `<a href="/search?q=${encodeURIComponent(d)}">${esc(d)}</a>`).join('<i> / </i>')}</p>` : ''}
-      ${(t.actors ?? []).length ? `<p><span class="lab">主演</span>${(t.actors ?? []).slice(0, 8).map((a) => `<a href="/search?q=${encodeURIComponent(a)}">${esc(a)}</a>`).join('<i> / </i>')}</p>` : ''}
-    </div>` : ''}
-  </div>
+  <!-- iKanPP 式雙欄：同 static watch 頁一致；Function 頁冇廣告 config，側欄得相關推薦 -->
+  <div class="wgrid">
+    <div class="wmain">
+      <div class="wtitle">
+        <h1 data-tw="${esc(t.nameTw ?? '')}">${esc(t.name)}</h1>
+        <div class="sub">
+          ${t.rating ? `<span class="star">★ ${t.rating.toFixed(1)}</span>` : ''}
+          <span>${esc(t.year ?? '')}</span><span>·</span>
+          <span>${esc((t.genres ?? []).join(' · '))}</span>
+          ${t.status ? `<span class="pill">${esc(t.status)}</span>` : ''}
+          ${t.region ? `<span class="pill">${esc(t.region)}</span>` : ''}
+          <span class="pill">${lines.length || 1} 條線路</span>
+        </div>
+        <p class="syn">${esc(t.synopsis ?? '')}</p>
+        <div class="tagrow">
+          ${(t.genres ?? []).map((g) => `<a href="/search?q=${encodeURIComponent(g)}">${esc(g)}</a>`).join('')}
+          ${t.year ? `<a href="/${t.kind}">${esc(t.year)}</a>` : ''}
+        </div>
+        ${((t.director ?? []).length || (t.actors ?? []).length) ? `<div class="castbox">
+          ${(t.director ?? []).length ? `<p><span class="lab">导演</span>${(t.director ?? []).map((d) => `<a href="/search?q=${encodeURIComponent(d)}">${esc(d)}</a>`).join('<i> / </i>')}</p>` : ''}
+          ${(t.actors ?? []).length ? `<p><span class="lab">主演</span>${(t.actors ?? []).slice(0, 8).map((a) => `<a href="/search?q=${encodeURIComponent(a)}">${esc(a)}</a>`).join('<i> / </i>')}</p>` : ''}
+        </div>` : ''}
+      </div>
 
-  <div class="epbox">
-    <div class="ephd"><h2>选集</h2><span class="cnt">共 ${maxEp} 集</span></div>
-    <div class="eps" id="eps">
-      ${eps.map((n) => `<a href="/watch/${esc(t.slug)}?ep=${n}" data-n="${n}">${n}</a>`).join('')}
+      <div class="epbox">
+        <div class="ephd"><h2>选集</h2><span class="cnt">共 ${maxEp} 集</span></div>
+        <div class="eps" id="eps">
+          ${eps.map((n) => `<a href="/watch/${esc(t.slug)}?ep=${n}" data-n="${n}">${n}</a>`).join('')}
+        </div>
+      </div>
     </div>
-  </div>
 
-  <div class="sidebox" style="max-width:100%;margin-top:12px">
-    <h3>相关推荐</h3>
-    ${rel.length ? rel.map((r) => `<a class="sitem" href="/watch/${esc(r.slug)}">
-      <img src="${posterUrl(r.poster)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
-      <span class="m"><span class="t" data-tw="${esc(r.nameTw ?? '')}">${esc(r.name)}</span>
-      <span class="s">${esc(r.year ?? '')} · ${esc(r.status ?? '')}</span></span></a>`).join('') : ''}
+    <aside class="wside">
+      <div class="sidebox">
+        <h3>相关推荐</h3>
+        ${rel.length ? rel.map((r) => `<a class="sitem" href="/watch/${esc(r.slug)}">
+          <img src="${posterUrl(r.poster)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
+          <span class="m"><span class="t" data-tw="${esc(r.nameTw ?? '')}">${esc(r.name)}</span>
+          <span class="s">${esc(r.year ?? '')} · ${esc(r.status ?? '')}</span></span></a>`).join('') : ''}
+      </div>
+    </aside>
   </div>
 
   <script type="application/ld+json">${ld}</script>

@@ -423,6 +423,36 @@ button { font-family: inherit; }
   margin: 16px 16px 0; padding: 12px; border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .025);
 }
+
+/* ── watch 雙欄（iKanPP 式）：桌面主欄播放器＋側欄贊助卡 ─────────────
+   手機（<1024px）：單欄，wside 跌返落 wmain 後面照舊順序
+   桌面（≥1024px）：grid 左 1fr 右 340px；側欄 sticky 跟隨捲動 */
+.wgrid { display: block; }
+
+@media (min-width: 1024px) {
+  .wgrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 20px;
+    align-items: start;
+    padding: 0 16px;
+  }
+  /* 桌面下主欄同側欄元素唔再自己加左右 margin（grid 已管） */
+  .wmain .stage, .wmain .lines, .wmain .wtitle, .wmain .epbox, .wmain .gbox { margin-left: 0; margin-right: 0; }
+  /* 側欄：贊助卡 sticky — 睇片全程喺視線範圍（iKanPP 工作台同款行為） */
+  .wside { position: sticky; top: 76px; }
+  .wside .sidebox { margin: 0; max-height: 480px; overflow-y: auto; }
+  /* 側欄贊助卡 grid 內對齊 */
+  .wside .adbox.in-side { margin: 0 0 12px; }
+}
+
+/* 手機原生贊助位：桌面隱藏（sticky 位已有）；手機喺播放器下方出現 */
+.adbox.msponsor { display: none; }
+@media (max-width: 1023px) {
+  .adbox.msponsor { display: block; margin: 12px 16px 0; }
+  /* 手機：側欄張卡收埋（msponsor 已喺播放器下方代表晒，唔好連出兩張） */
+  .wside .adbox.in-side { display: none; }
+}
 .sidebox h3 {
   font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
   color: rgba(255, 255, 255, .45); margin-bottom: 9px;

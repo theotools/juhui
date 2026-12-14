@@ -65,6 +65,9 @@ const sub = related(item, 6);
     <span style="color:rgba(255,255,255,.7)">{item.name}</span>
   </div>
 
+  <!-- iKanPP 式雙欄：桌面主欄（播放器）+ 側欄（贊助卡 sticky + 相關推薦）；手機自動單欄 -->
+  <div class="wgrid">
+    <div class="wmain">
   <Player
     poster={posterUrl(item.poster, 'w780')}
     lines={lines}
@@ -138,6 +141,9 @@ const sub = related(item, 6);
     )}
   </div>
 
+  {/* 手機原生贊助位：單欄模式下 sticky 側欄會跌到底，所以播放器正下方補一個精簡卡（桌面隱藏） */}
+  <div><AdSlot slot="watchSide" class="msponsor" /></div>
+
   <div><AdSlot slot="watchBelow" /></div>
 
   <div class="epbox">
@@ -169,21 +175,25 @@ const sub = related(item, 6);
       </p>
     </div>
   )}
+    </div><!-- /wmain -->
 
-  <div><AdSlot slot="watchSide" class="in-side" /></div>
-
-  <div class="sidebox">
-    <h3>相关推荐</h3>    {sub.map((r) => (
-      <a class="sitem" href={`/watch/${r.slug}`}>
-        <img src={posterUrl(r.poster)} alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
-        <span class="m">
-          <span class="t" data-tw={r.nameTw || undefined}>{r.name}</span>
-          <span class="s">{r.year || ''} · {r.status}</span>
-        </span>
-      </a>
-    ))}
-    {sub.length === 0 && <div class="empty" style="padding:16px 0">暫時冇相關推薦</div>}
-  </div>
+    <aside class="wside">
+      <!-- 贊助卡：桌面 sticky（睇片全程喺視線範圍）；手機喺播放器下方重複一個精簡位 -->
+      <div><AdSlot slot="watchSide" class="in-side sticky-ad" /></div>
+      <div class="sidebox">
+        <h3>相关推荐</h3>    {sub.map((r) => (
+          <a class="sitem" href={`/watch/${r.slug}`}>
+            <img src={posterUrl(r.poster)} alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
+            <span class="m">
+              <span class="t" data-tw={r.nameTw || undefined}>{r.name}</span>
+              <span class="s">{r.year || ''} · {r.status}</span>
+            </span>
+          </a>
+        ))}
+        {sub.length === 0 && <div class="empty" style="padding:16px 0">暫時冇相關推薦</div>}
+      </div>
+    </aside>
+  </div><!-- /wgrid -->
 
   <script define:vars={{ slug: item.slug, maxEp }}>
     const shareBtn = document.getElementById('shareBtn');

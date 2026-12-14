@@ -19,6 +19,8 @@ test('無內部 404', async () => {
       const href = m[1];
       if (/\$\{/.test(href)) continue; // JS template literal（inline script 內），唔係真連結
       if (/^\/(_astro|m3u8|img|stream|api|track)/.test(href)) continue;
+      // /watch/* 長尾由 functions/watch/[slug].ts 動態 render，dist 冇檔係正常（方案 B 輕量版）
+      if (/^\/watch\//.test(href)) continue;
       if (/\.(xml|txt|svg|ico|json)$/.test(href)) continue;
 
       const clean = href.replace(/\/$/, '');
