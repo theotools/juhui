@@ -45,6 +45,9 @@ const BAK = 'scripts/_sources.bak.mjs';
 const LIB = 'src/data/generated/library.json';
 
 await copyFile(SRC, BAK);
+// 先備份真片庫（finally 還原），再清空等 mock sync 由零開始採
+let libBackup = null;
+try { libBackup = await readFile(LIB); } catch {}
 await rm(LIB, { force: true });
 
 await writeFile(
@@ -68,6 +71,7 @@ const run = () =>
 
 let failed = 0;
 try {
+  // libBackup 已喺檔案頂 backup 好（rm 之前）— CI 流程 smoke → build → playwright 跑完要還原返
   await run();
 
   const lib = JSON.parse(await readFile(LIB, 'utf8'));
@@ -90,7 +94,11 @@ try {
 } finally {
   await copyFile(BAK, SRC);
   await rm(BAK, { force: true });
-  await rm(LIB, { force: true });
+  // 還原真片庫（有 backup 先還；唔好 rm 淨空 — 後續 build 要用）
+  try {
+    if (libBackup) await writeFile(LIB, libBackup);
+    else await rm(LIB, { force: true });
+  } catch {}
   server.close();
 }
 

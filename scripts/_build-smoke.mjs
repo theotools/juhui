@@ -58,6 +58,7 @@ const filler = Array.from({ length: 29 }, (_, i) => ({
 }));
 
 let failed = 0;
+let backup = null;
 const check = (name, cond, extra = '') => {
   console.log(`${cond ? '✓' : '✗'} ${name}${extra ? ` — ${extra}` : ''}`);
   if (!cond) failed++;
@@ -73,6 +74,11 @@ const run = () =>
   });
 
 try {
+  // 備份真片庫（如果有）：跑完還原，唔好整走 CI 後續 build 嘅糧食
+  try {
+    backup = await readFile(LIB);
+  } catch {}
+
   // 1 部真片 + 29 部填充 → tv 一定超過 24 張，可以驗分頁
   await writeFile(LIB, JSON.stringify([...lib, ...filler]));
 
@@ -116,7 +122,12 @@ try {
   console.error('✗ 執行失敗：', e.message);
   failed++;
 } finally {
-  await rm(LIB, { force: true });
+  // ⚠️ 還原真片庫（唔好刪走！）：CI e2e 順序係 smoke → build → playwright，
+  // 如果呢度 rm 掉 library.json，跟住嗰個 build 就冇片庫 — schedule 空白、watch 全變長尾（2026-12-15 CI 三連紅元兇）
+  try {
+    if (backup) await writeFile(LIB, backup);
+    else await rm(LIB, { force: true }); // 真係冇 backup 先當佢原本唔存在
+  } catch {}
 }
 
 console.log(failed ? `\n✗ ${failed} 項失敗` : '\n✓ build 全部通過');
