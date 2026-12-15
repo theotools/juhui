@@ -7,12 +7,15 @@ interface Props {
   title: string;
   desc?: string;
   noindex?: boolean;
+  /** og:image／twitter:image 縮圖（絕對 URL）；無傳就用唔出（listing 頁冇圖冇壞處） */
+  image?: string;
 }
 
 const {
   title,
   desc = '剧汇 JUHUI — 热播剧集、电影、短剧与动漫高清线上看',
   noindex = false,
+  image,
 } = Astro.props;
 
 const site = Astro.site?.origin ?? 'https://juhuitv.app';
@@ -57,6 +60,8 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
     <meta property="og:url" content={new URL(path, site).href} />
     <meta property="og:site_name" content="剧汇 JUHUI" />
     <meta name="twitter:card" content="summary_large_image" />
+    {image && <meta property="og:image" content={image} />}
+    {image && <meta name="twitter:image" content={image} />}
 
     {beacon && (
       <>

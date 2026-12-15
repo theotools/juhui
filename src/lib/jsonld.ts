@@ -43,7 +43,8 @@ export const titleLd = (site: string, t: TitleLike) => ({
   name: t.name,
   alternateName: t.nameTw || undefined,
   url: `${site}/watch/${t.slug}`,
-  image: t.poster?.startsWith('http') ? t.poster : undefined,
+  // 縮圖用返我哋自己 /img 代理（唔用採集源直鏈 — 有防盜鏈嘅源 Google 抓唔到，GSC 會話「無法取得縮圖」）
+  image: `${site}/img/ext?u=${encodeURIComponent(t.poster)}`,
   datePublished: t.year ? `${t.year}-01-01` : undefined,
   genre: t.genres,
   inLanguage: 'zh-Hans',
@@ -51,6 +52,24 @@ export const titleLd = (site: string, t: TitleLike) => ({
   ...(t.rating
     ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: t.rating, bestRating: 10, ratingCount: 1 } }
     : {}),
+});
+
+/**
+ * VideoObject — GSC「影片索引」核心 schema。
+ * 冇呢個 GSC video report 就靠 og:image 之類硬估，抓唔到縮圖就出「無法取得縮圖／縮圖是透明的」通知。
+ * thumbnailUrl 一定要係我哋自己 proxy 嘅 JPEG（唔好採集源直鏈）。
+ */
+export const videoLd = (site: string, t: TitleLike) => ({
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: t.name,
+  alternateName: t.nameTw || undefined,
+  description: t.synopsis || `${t.name} 高清线上看`,
+  thumbnailUrl: [`${site}/img/ext?u=${encodeURIComponent(t.poster)}`],
+  uploadDate: new Date((t as { updatedAt?: number }).updatedAt ?? Date.parse(`${t.year || '2026'}-01-01`)).toISOString(),
+  embedUrl: `${site}/watch/${t.slug}`,
+  url: `${site}/watch/${t.slug}`,
+  inLanguage: 'zh-Hans',
 });
 
 export const itemList = (site: string, list: { slug: string; name: string }[]) => ({

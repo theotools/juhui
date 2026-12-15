@@ -125,17 +125,33 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     }))
   ).replace(/</g, '\\u003c');
 
+  const thumb = `${site}/img/ext?u=${encodeURIComponent(t.poster)}`;
   const ld = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': t.kind === 'movie' ? 'Movie' : 'TVSeries',
     name: t.name,
     alternateName: t.nameTw || undefined,
     url: `${site}/watch/${t.slug}`,
-    image: t.poster?.startsWith('http') ? t.poster : undefined,
+    // 縮圖用自己 /img 代理（採集源直鏈有防盜鏈，Google 抓唔到 → GSC「無法取得縮圖」）
+    image: thumb,
     datePublished: t.year ? `${t.year}-01-01` : undefined,
     genre: t.genres ?? [],
     inLanguage: 'zh-Hans',
     description: t.synopsis || undefined,
+  }).replace(/</g, '\\u003c');
+
+  // VideoObject — GSC 影片索引核心 schema（同 static watch 頁一致）
+  const videoLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: t.name,
+    alternateName: t.nameTw || undefined,
+    description: t.synopsis || `${t.name} 高清线上看`,
+    thumbnailUrl: [thumb],
+    uploadDate: new Date((t as { updatedAt?: number }).updatedAt ?? Date.parse(`${t.year || '2026'}-01-01`)).toISOString(),
+    embedUrl: `${site}/watch/${t.slug}`,
+    url: `${site}/watch/${t.slug}`,
+    inLanguage: 'zh-Hans',
   }).replace(/</g, '\\u003c');
 
   const eps = Array.from({ length: Math.min(maxEp, 60) }, (_, i) => i + 1);
@@ -228,6 +244,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
   </div>
 
   <script type="application/ld+json">${ld}</script>
+  <script type="application/ld+json">${videoLd}</script>
   <script>
     // 動態頁都要行 Player 邏輯 — module script（hls.js）已由 layout 殼載入，
     // 呢度只做「第 1 集 URL 換成 ?ep= 指定集」＋ 選集連結 refresh
@@ -280,11 +297,14 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const chunk = idx >= 0 ? chunkCache.get(idx) ?? [] : [];
   const main = renderMain(title, chunk, url.origin);
 
-  // replace title / desc / main
+  // replace title / desc / main；並補 og:image／twitter:image（static 頁由 Base.astro image prop 出，呢邊手動同步）
+  const thumb = `${url.origin}/img/ext?u=${encodeURIComponent(title.poster)}`;
+  const ogMeta = `<meta property="og:image" content="${thumb}" />\n<meta name="twitter:image" content="${thumb}" />`;
   let html = s
     .replace(/<title>.*?<\/title>/, `<title>${esc(title.name)} 线上观看 — 剧汇 JUHUI</title>`)
     .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(title.synopsis || `${title.name} 高清线上观看`)}"`)
     .replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${url.origin}/watch/${slug}"`)
+    .replace(/<meta name="twitter:card" content="summary_large_image" \/>/, `<meta name="twitter:card" content="summary_large_image" />\n${ogMeta}`)
     .replace(/<main>([\s\S]*?)<\/main>/, `<main>${main}</main>`);
 
   return new Response(html, {
