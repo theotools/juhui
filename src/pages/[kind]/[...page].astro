@@ -130,6 +130,10 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
     const kindKey = location.pathname.split('/')[1] ?? '';
     const KIND2: Record<string, string> = { 剧集: 'tv', 电影: 'movie', 短剧: 'short', 动漫: 'anime', 综艺: '综艺' };
 
+    /** facet chunk 緩存（同一頁面 session 內篩完又篩唔使重新下載） */
+    type Row = [string, string, number, string, string, number, string, string];
+    let facetCache: Row[] | null = null;
+
     async function crossFill(state: Record<string, string>) {
       if (!crossGrid || !crossHint || !mainGrid) return;
       const noFilter = Object.values(state).every((v) => !v || v === '全部');
@@ -140,50 +144,80 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
         if (crossHint) crossHint.style.display = 'none';
         return;
       }
-      // 全庫索引：search 頁都有份 JSON island — 呢頁冇就 fetch search 頁拎
-      let idx: { s: string; n: string; n2: string; k: string; y: number; g: string; r: string; p: string; st: string; sc: number }[] = [];
+
+      // ---- 層2 全庫篩選：facet chunks（postbuild 生成，immutable 永久 cache）----
+      // row 格式：[slug, name, year, region, genres(join,), rating, status, poster]
+      let rows: Row[] | null = facetCache;
+
+      // 載入該 kind 全部 facet chunk（並行；index 幾 KB 先拎塊數）
+      const loadFacets = async (): Promise<Row[]> => {
+        const fi = (await (await fetch('/lib/facet-index.json', { signal: AbortSignal.timeout(8000) })).json()) as Record<string, { n: number; total: number }>;
+        const info = fi[kindKey];
+        if (!info?.n) return [];
+        const urls = Array.from({ length: info.n }, (_, i) => `/lib/facet-${kindKey}-${i}.json`);
+        const parts = await Promise.allSettled(urls.map((u) => fetch(u, { signal: AbortSignal.timeout(15000) }).then((r) => r.json()) as Promise<Row[]>));
+        return parts.flatMap((p) => (p.status === 'fulfilled' ? p.value : []));
+      };
+
       try {
-        const r = await fetch('/search/', { signal: AbortSignal.timeout(8000) });
-        const html = await r.text();
-        const m = html.match(/<script type="application\/json" id="idx"[^>]*>([\s\S]*?)<\/script>/);
-        if (m) idx = JSON.parse(m[1]);
+        if (!rows) {
+          rows = await loadFacets();
+          facetCache = rows;
+        }
       } catch {}
 
-      // 按同一套篩選條件過濾全庫
-      const hits = idx.filter((x) => {
-        if (x.k !== kindKey) return false;
-        if (state.type && state.type !== '全部' && !x.g.includes(state.type)) return false;
-        if (state.region && state.region !== '全部' && !x.r.includes(state.region)) return false;
-        if (state.year && state.year !== '全部') {
-          if (state.year.includes('更早')) {
-            const n = Number(state.year.replace(/[^\d]/g, ''));
-            if (Number.isFinite(n) && x.y > n) return false;
-          } else if (String(x.y) !== state.year.replace(/[^\d]/g, '')) return false;
-        }
-        return true;
-      });
+      // 之後呢版更新就唔再重複 loading
+      let hits: Row[] = [];
+      if (rows && rows.length) {
+        hits = rows.filter((x) => {
+          if (state.type && state.type !== '全部' && !x[4].includes(state.type)) return false;
+          if (state.region && state.region !== '全部' && !(x[3] ?? '').includes(state.region)) return false;
+          if (state.year && state.year !== '全部') {
+            if (state.year.includes('更早')) {
+              const n = Number(state.year.replace(/[^\d]/g, ''));
+              if (Number.isFinite(n) && x[2] > n) return false;
+            } else if (String(x[2]) !== state.year.replace(/[^\d]/g, '')) return false;
+          }
+          return true;
+        });
+      } else {
+        // fallback：舊 cached index 無效 → 用 search 頁 island（13MB 都照得，老瀏覽器先會行到）
+        try {
+          const r = await fetch('/search/', { signal: AbortSignal.timeout(8000) });
+          const html = await r.text();
+          const m = html.match(/<script type="application\/json" id="idx"[^>]*>([\s\S]*?)<\/script>/);
+          if (m) {
+            const old = JSON.parse(m[1]) as { s: string; n: string; k: string; y: number; g: string; r: string; p: string; st: string; sc: number }[];
+            hits = old.filter((x) => x.k === kindKey).map((x) => [x.s, x.n, x.y, x.r, x.g, x.sc, x.st, x.p] as Row);
+          }
+        } catch {}
+      }
 
-      if (hits.length > 6) {
-        // 跨頁結果足夠 → 顯示 crossGrid，收起本頁 24 張同分頁
-        const KINDL: Record<string, string> = { tv: '剧集', movie: '电影', short: '短剧', anime: '动漫', variety: '综艺' };
-        crossGrid.innerHTML = hits
-          .slice(0, 60)
-          .map(
-            (h) => `<a class="card" href="/watch/${h.s}">
-              <span class="poster-wrap">
-                <span class="ph"><span class="top"><span class="kind">${KINDL[h.k] ?? h.k}</span><span class="yr">${h.y || ''}</span></span></span>
-                <img src="${clientPoster(h.p)}" alt="" loading="lazy" onerror="this.style.display='none'">
-                <span class="ov"><span class="badge">${h.st ?? ''}</span><span class="t"${h.n2 ? ` data-tw="${h.n2}"` : ''}>${h.n}</span></span>
-              </span>
-              <span class="cap"><span class="n"${h.n2 ? ` data-tw="${h.n2}"` : ''}>${h.n}</span><span class="y"><span>${h.y || ''}</span><span style="color:rgba(255,255,255,.42)">${KINDL[h.k] ?? h.k}</span>${h.sc ? `<b>★ ${h.sc.toFixed(1)}</b>` : ''}</span></span>
-            </a>`
-          )
-          .join('');
+      if (hits.length > 12) {
+        // 跨頁結果足夠 → crossGrid 顯示頭 120 部＋「載入更多」
+        let shown = 120;
+        const cardHtml = (h: Row) => `<a class="card" href="/watch/${h[0]}">
+              <span class="poster-wrap"><span class="ph"><span class="top"><span class="yr">${h[2] || ''}</span></span></span>
+              <img src="${clientPoster(h[7])}" alt="" loading="lazy" onerror="this.style.display='none'">
+              <span class="ov"><span class="badge">${h[6] ?? ''}</span><span class="t">${h[1]}</span></span></span>
+              <span class="cap"><span class="n">${h[1]}</span><span class="y"><span>${h[2] || ''}</span><span style="color:rgba(255,255,255,.42)">電影</span>${h[5] ? `<b>★ ${Number(h[5]).toFixed(1)}</b>` : ''}</span></span></a>`;
+        const renderMore = () => {
+          crossGrid.innerHTML =
+            '<div class="grid">' +
+            hits.slice(0, shown).map(cardHtml).join('') +
+            '</div>' +
+            (shown < hits.length ? `<div class="pager"><button id="moreBtn">顯示更多（仲有 ${(hits.length - shown).toLocaleString()} 部）</button></div>` : '');
+          crossGrid.querySelector('#moreBtn')?.addEventListener('click', () => {
+            shown += 120;
+            renderMore();
+          });
+        };
+        renderMore();
         crossGrid.style.display = '';
         mainGrid.style.display = 'none';
         pagerEl && (pagerEl.style.display = 'none');
         if (crossHint) {
-          crossHint.textContent = `全庫共 ${hits.length} 部符合 — 跨頁搜尋中`;
+          crossHint.textContent = `全庫共 ${hits.length.toLocaleString()} 部符合`;
           crossHint.style.display = '';
         }
       } else {
@@ -197,6 +231,8 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
         }
       }
     }
+
+    /** facet chunk 緩存（同一頁面 session 內篩完又篩唔使重新下載） */
 
     // hook 埋 filters：apply() 之後會 dispatch 唔到，所以我哋直接監察 chip 點擊再補
     document.querySelector('[data-filters]')?.addEventListener('click', (e) => {

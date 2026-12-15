@@ -62,6 +62,39 @@ const normTitle = (s) =>
 
 const posterOf = (url) => (IMAGE_PROXY && url ? `${IMAGE_PROXY}${encodeURIComponent(url)}` : url);
 
+/**
+ * 播放 URL normalize：
+ * - 红牛(hnm3u8)/金鹰(jinyingm3u8) 嘅 play URL 係 /play/xxx 短鏈，
+ *   要補 /index.m3u8 先係真 HLS（2026-12-16 實測，唔補會播唔到）
+ */
+function normalizePlayUrl(url, lineName = '') {
+  let u = String(url ?? '').trim();
+  if (/\/play\/[a-zA-Z0-9]+$/.test(u)) u += '/index.m3u8';
+  return u;
+}
+
+/**
+ * Region 歸類 — 採集源嘅 vod_area 係原始國家名（美国/英国/法国/香港…），
+ * 分類頁「欧美/华语/日韩」chip 要歸好類先對得中。
+ * 2026-12-16 bug：电影揀「欧美」得 4 部，其實有 3,481 部收咗美英法…冇人歸類！
+ */
+const WEST_REGIONS = [
+  '美国', '英国', '英', '法国', '德国', '德', '加拿大', '意大利', '西班牙', '俄罗斯', '苏联',
+  '澳大利亚', '荷兰', '瑞典', '挪威', '丹麦', '芬兰', '爱尔兰', '比利时', '瑞士',
+  '奥地利', '波兰', '捷克', '希腊', '葡萄牙', '乌克兰', '匈牙利', '罗马尼亚',
+  '新西兰', '巴西', '阿根廷', '墨西哥', '南非', '土耳其', '冰岛', '黑山',
+];
+export function bucketOf(region) {
+  const r = String(region ?? '').trim();
+  if (!r) return '';
+  // 华语：大陸/香港/台灣/內地/國產/港台/澳門（含混合如「中国大陆 / 中国香港」）
+  if (/(大陆|内地|香港|台湾|国产|华语|港台|澳门)/.test(r)) return '华语';
+  if (r === '日韩' || r === '日本' || r === '韩国' || /^(日本|韩国)/.test(r)) return '日韩';
+  if (WEST_REGIONS.some((w) => r.includes(w))) return '欧美';
+  // 其他（泰国/印度等）：保留原值，前端顯示 raw、篩選當「其他」
+  return r;
+}
+
 /** 演職員：macCMS 的 vod_director / vod_actor，用「,、/」切 */
 const splitCast = (raw, max) =>
   String(raw ?? '')
@@ -82,7 +115,7 @@ function parseLines(from, urls, weight) {
           const idx = seg.indexOf('$');
           if (idx < 0) return null;
           const label = seg.slice(0, idx).trim();
-          const url = seg.slice(idx + 1).trim();
+          const url = normalizePlayUrl(seg.slice(idx + 1).trim(), rawName);
           if (!url || !/\.(m3u8|mp4)(\?|$)/i.test(url)) return null;
           return { n: n + 1, label: label || String(n + 1), url };
         })
@@ -210,7 +243,7 @@ for (const src of sources) {
               .map((s) => s.trim())
               .filter(Boolean)
               .slice(0, 4),
-            region: String(v.vod_area ?? '').slice(0, 20),
+            region: bucketOf(String(v.vod_area ?? '').slice(0, 20)),
             poster: posterOf(String(v.vod_pic ?? '')),
             synopsis: strip(v.vod_content).slice(0, 300),
             director: splitCast(v.vod_director, 3),
@@ -239,6 +272,11 @@ try {
 } catch {}
 
 for (const t of old) {
+  // 舊資料 region 可能仲係 raw 國家名（未歸類版本）— 統一過一次 bucketOf
+  if (t.region && !['华语', '日韩', '欧美'].includes(t.region)) {
+    const b = bucketOf(t.region);
+    if (b) t.region = b;
+  }
   const hit = lib.get(t.slug);
   if (hit) {
     hit.lastSeen = now;

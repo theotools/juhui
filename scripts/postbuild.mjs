@@ -78,6 +78,41 @@ const run = async () => {
   await writeFile('functions/_static-slugs.json', JSON.stringify(staticSlugs));
   await writeFile('dist/_static-slugs.json', JSON.stringify(staticSlugs));
 
+  // ── 3.5 分類篩選 facet chunks（2026-12-16 層2：跨頁全庫篩選）──────
+  // 分類頁 chip 篩選以前只喺當前頁 24 張入面 show/hide — 「欧美」得 4 部咁滯。
+  // 而家生成精簡 facet 檔（每 kind 多塊，~600KB 一塊同 watch chunk 口徑一致）：
+  //   dist/lib/facet-{kind}-{n}.json — row = [slug, name, year, region, genres, rating, status, poster]
+  //   dist/lib/facet-index.json     — { kind: [chunk 數, 總數] }
+  // 前端篩選時並行 fetch 全部相關塊（immutable、browser 永久 cache），全庫即時過濾。
+  const FACET_SIZE = 500;
+  const facetIndex = {};
+  const slimRow = (t) => [
+    t.slug,
+    String(t.name ?? '').slice(0, 30),
+    t.year || 0,
+    t.region || '',
+    (t.genres ?? []).slice(0, 3),
+    t.rating || 0,
+    String(t.status ?? '').slice(0, 12),
+    t.poster || '',
+  ];
+  for (const kind of ['movie', 'tv', 'anime', 'variety', 'short']) {
+    const items = rows.filter((t) => t?.kind === kind);
+    if (!items.length) continue;
+    let n = 0;
+    for (let i = 0; i < items.length; i += FACET_SIZE) {
+      const body = JSON.stringify(items.slice(i, i + FACET_SIZE).map(slimRow));
+      const name = `facet-${kind}-${n}.json`;
+      await writeFile(path.join(PUB, name), body);
+      await writeFile(path.join(DIST_LIB, name), body);
+      n++;
+    }
+    facetIndex[kind] = { n, total: items.length };
+  }
+  const facetIdxBody = JSON.stringify(facetIndex);
+  await writeFile(path.join(PUB, 'facet-index.json'), facetIdxBody);
+  await writeFile(path.join(DIST_LIB, 'facet-index.json'), facetIdxBody);
+
   // ── 4. 長尾 sitemap（動態 watch 頁都要俾搜索引擎爬到）──────────
   // astro sitemap 只收 static build 嘅 600 部 watch；其餘 6 萬部喺度補
   // sitemap 協議單檔上限 50,000 URL — 拆 5 萬一檔

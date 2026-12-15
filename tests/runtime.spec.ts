@@ -33,6 +33,9 @@ test('分類頁篩選 / 排序即時生效', async ({ page }) => {
     expect(g).toContain('悬疑');
   }
 
+  // 層2 全庫篩選：facet chunks 非同步載入 — 等埋 crossGrid／提示先算完成
+  await page.waitForTimeout(2500);
+
   // 揀「全部」→ 還原
   await page.locator('[data-facet="type"]', { hasText: '全部' }).click();
   expect(await page.locator('.grid > .card:visible').count()).toBe(total);

@@ -262,6 +262,11 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
       }
       var now = document.getElementById('epNow');
       if (now) now.textContent = '正片 · 第 ' + q + ' 集';
+      // tab title 同步（同 static 頁 Player 邏輯一致）
+      try {
+        var nm = stage.dataset.name;
+        if (nm && q > 1) document.title = nm + ' 第' + q + '集 — 剧汇 JUHUI';
+      } catch (e) {}
       document.querySelectorAll('.eps a[data-n]').forEach(function (a) {
         a.setAttribute('aria-current', a.getAttribute('data-n') === q ? 'true' : 'false');
       });

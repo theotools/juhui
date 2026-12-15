@@ -22,12 +22,7 @@ export const sources = [
     api: 'https://cj.lziapi.com/api.php/provide/vod/',
     weight: 10,
   },
-  {
-    id: 'dytt',
-    name: '电影天堂资源',
-    api: 'https://caiji.dyttzyapi.com/api.php/provide/vod',
-    weight: 8,
-  },
+  // 電影天堂資源已死透（800 條線路全 403，2026-12-15 實測）— 拆走慄採集時間
   {
     id: 'wwzy',
     name: '360资源',
@@ -84,7 +79,38 @@ export const sources = [
     api: 'https://moduzy.com/api.php/provide/vod',
     weight: 7,
   },
-
+  /**
+   * 红牛資源 — 2026-12-16 實測（120,428 部，API 直連 OK）。
+   * m3u8 CDN（hn.bfvvs.com）實測 ts ≈456–679KB/s，係全網最快源之一！
+   * 特別 pattern：play URL 係 /play/xxx 短鏈，要補 /index.m3u8 先係真 HLS
+   * （sync 嘅 parseLines normalizeUrl 已處理）。
+   */
+  {
+    id: 'hongniu',
+    name: '红牛资源',
+    api: 'https://www.hongniuzy2.com/api.php/provide/vod/at/json',
+    weight: 9,
+  },
+  /**
+   * 金鹰資源 — 121,007 部，API 直連 OK；m3u8 響應極快（45–121ms）。
+   * jinyingm3u8 同樣係 /play/xxx 短鏈 pattern（要補 /index.m3u8）。
+   */
+  {
+    id: 'jinying',
+    name: '金鹰资源',
+    api: 'https://jinyingzy.com/api.php/provide/vod',
+    weight: 8,
+  },
+  /**
+   * 暴风資源 — 上次以為死咗嘅源原來在（175,512 部全網最大庫之一）！
+   * bfzym3u8 直 m3u8（v.baofeng9.com），ts ≈281KB/s 中上速度。
+   */
+  {
+    id: 'baofeng',
+    name: '暴风资源',
+    api: 'https://bfzyapi.com/api.php/provide/vod',
+    weight: 7,
+  },
 ];
 
 /** 只保留呢幾類，其餘丟棄（對應 macCMS 的 type_name） */

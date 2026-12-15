@@ -37,6 +37,26 @@ const linkByName = new Map(seedLinks.map((s) => [s.seedSlug, s.lines]));
 type Override = { hidden?: boolean; pinned?: number; name?: string; status?: string };
 const ov = overrides as Record<string, Override>;
 
+/**
+ * Region 歸類（同 scripts/sync.mjs bucketOf 同一規則）
+ * — 舊 library / db.json / 種子片可能仲係 raw 國家名（美国/英国…），
+ *   build 時 normalize 一次等「欧美/华语/日韩」chip 對得中。
+ */
+const WEST_REGIONS = [
+  '美国', '英国', '英', '法国', '德国', '德', '加拿大', '意大利', '西班牙', '俄罗斯', '苏联',
+  '澳大利亚', '荷兰', '瑞典', '挪威', '丹麦', '芬兰', '爱尔兰', '比利时', '瑞士',
+  '奥地利', '波兰', '捷克', '希腊', '葡萄牙', '乌克兰', '匈牙利', '罗马尼亚',
+  '新西兰', '巴西', '阿根廷', '墨西哥', '南非', '土耳其', '冰岛', '黑山',
+];
+function bucketRegion(region: unknown): string {
+  const r = String(region ?? '').trim();
+  if (!r) return '';
+  if (/(大陆|内地|香港|台湾|国产|华语|港台|澳门)/.test(r)) return '华语';
+  if (r === '日韩' || /^(日本|韩国)/.test(r)) return '日韩';
+  if (WEST_REGIONS.some((w) => r.includes(w))) return '欧美';
+  return r;
+}
+
 function normalize(t: Title): Title {
   const o = ov[t.slug];
   const list = (v: unknown, max: number): string[] =>
@@ -47,7 +67,7 @@ function normalize(t: Title): Title {
   const base: Title = {
     ...t,
     genres: Array.isArray(t.genres) ? t.genres : String(t.genres ?? '').split(',').filter(Boolean),
-    region: t.region ?? '',
+    region: bucketRegion(t.region),
     status: t.status ?? '',
     episodes: t.episodes ?? 1,
     director: list(t.director, 3),

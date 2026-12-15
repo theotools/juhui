@@ -360,6 +360,7 @@ button { font-family: inherit; }
   font-size: 9.5px; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .45);
 }
 .lines button.ok .ms { color: #34d399; }
+.lines button.mid .ms { color: #fbbf24; }
 .lines button.bad .ms { color: rgba(248, 113, 113, .8); }
 .lines button.testing .d { animation: lineprobe 1s ease-in-out infinite; }
 @keyframes lineprobe {

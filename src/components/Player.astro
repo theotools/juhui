@@ -96,6 +96,11 @@ const payload = JSON.stringify(
     if (qEp >= 1) ep = qEp;
     const epNow = document.getElementById('epNow');
     if (epNow) epNow.textContent = `正片 · 第 ${ep} 集`;
+    // tab title 都要跟 ?ep= 同步（static build 硬編第 1 集，?ep=11 唔會刷新成頁）
+    const name = stage.dataset.name || '';
+    if (name && ep > 1) {
+      try { document.title = `${name} 第${ep}集 — 剧汇 JUHUI`; } catch {}
+    }
     const msg = document.getElementById('msg');
     const st = document.getElementById('st');
     const btns = [...document.querySelectorAll<HTMLButtonElement>('#lineRow button[data-i]')];
@@ -350,8 +355,21 @@ const payload = JSON.stringify(
         const btn = btns[i];
         const msEl = document.getElementById(`ms${i}`);
         if (msEl) {
-          btn?.classList.add(probeMs[i] < 9999 ? 'ok' : 'bad');
-          msEl.textContent = probeMs[i] < 9999 ? `${probeMs[i]}ms` : '慢';
+          const ms = probeMs[i];
+          // 三級顯示：綠＝快（<1.2s）／黃＝一般（1.2–2.5s）／紅「慢」字＝唔好掂（>2.5s）
+          if (ms >= 9999) {
+            btn?.classList.add('bad');
+            msEl.textContent = '慢';
+          } else if (ms > 2500) {
+            btn?.classList.add('mid');
+            msEl.textContent = '慢';
+          } else if (ms >= 1200) {
+            btn?.classList.add('mid');
+            msEl.textContent = `${ms}ms`;
+          } else {
+            btn?.classList.add('ok');
+            msEl.textContent = `${ms}ms`;
+          }
         }
         setScanChip(i, probeMs[i] < 9999 ? probeMs[i] : null);
       }
