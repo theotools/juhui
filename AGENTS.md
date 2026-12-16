@@ -368,3 +368,15 @@ npm run db:backup            # 出 backup.sql（改 schema 前必做）
 - ❌ 未跑 `db:backup` 就改 migration。
 - ❌ `requireAdmin` 拎走，或者只驗 `cf-access-jwt-assertion` 存在就算。
 - ❌ 寫 admin handler 而唔包 `withAuth`（401/403 會變 500）。
+
+---
+
+## 10. 版權投訴（DMCA）應變
+
+收版權投訴／Google 下架通知時：**照 `docs/legal-log.md` 頂部嘅 SOP 做**，
+每單記錄入去嗰度。要點：
+
+- Google WNC 層移除（搜尋結果下架）→ 站內照常上線，**只記錄＋觀察**
+- Cloudflare hosting 層 DMCA（email 限時回應）→ `/admin` overrides hidden 該 slug → build/deploy → 回信確認
+- 千祈唔好自動撳「File An Appeal 反通知」（公開個人資料＋法律責任），冇用戶拍板唔好郁
+- 門檻指標：30 日 >10 單或同一出品方 ≥3 單 → 搵老細傾策略性收埋嗰批內容
