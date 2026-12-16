@@ -128,6 +128,68 @@ button { font-family: inherit; }
 .btn-play { background: #fff; color: #09090b; }
 .btn-ghost { background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .18); color: #fff; }
 .acts svg { width: 15px; height: 15px; }
+/* ── iKanPP 式 hero 升級（2026-12-17）：今日精選標籤＋UP NEXT 縮圖卡＋底部進度條 ── */
+.hero .hotag {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  color: rgba(255,255,255,.85); margin-bottom: 10px;
+}
+.hero .hotag i {
+  width: 18px; height: 2px; background: var(--acc);
+  box-shadow: 0 0 8px var(--acc);
+}
+.upnext {
+  position: absolute; right: 20px; bottom: 56px; z-index: 5;
+  display: flex; flex-direction: column; gap: 8px; width: 268px;
+}
+.upnext .unhd {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 10.5px; color: rgba(255,255,255,.55); padding: 0 2px 3px;
+}
+.upnext .unhd span { letter-spacing: .14em; font-weight: 700; }
+.upnext .unhd b { font-variant-numeric: tabular-nums; color: rgba(255,255,255,.4); }
+.upnext .uncard {
+  display: flex; gap: 10px; align-items: center; text-align: left;
+  padding: 9px 12px; border-radius: 14px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.09);
+  background: linear-gradient(90deg, rgba(10,10,12,.82), rgba(10,10,12,.55));
+  backdrop-filter: blur(8px); transition: transform .25s, border-color .25s;
+}
+.upnext .uncard:hover { transform: translateX(-4px); border-color: rgba(245,197,24,.35); }
+.upnext .uncard.dim { opacity: .55; }
+.upnext .uncard img {
+  width: 46px; height: 64px; object-fit: cover; border-radius: 8px; background: #18181b; flex-shrink: 0;
+}
+.upnext .m { min-width: 0; }
+.upnext .l {
+  display: block; font-size: 9.5px; color: rgba(255,255,255,.45);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.upnext .l em { font-style: normal; color: var(--acc); font-weight: 700; }
+.upnext .n {
+  display: block; margin-top: 3px; font-size: 13px; font-weight: 700; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* 底部進度條（取代 dots 語感 — 橫線組 + pause 掣） */
+.hbar {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: 16px; z-index: 5;
+  display: flex; gap: 6px; align-items: center;
+}
+.hbar i {
+  width: 22px; height: 3px; border-radius: 99px; cursor: pointer;
+  background: rgba(255,255,255,.25); transition: background .3s;
+}
+.hbar i.on { background: #fff; }
+.hbar button {
+  width: 26px; height: 26px; border-radius: 50%; margin-left: 6px;
+  border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.4);
+  color: #fff; font-size: 8px; line-height: 1; cursor: pointer;
+}
+@media (max-width: 1023px) {
+  /* 手機：UP NEXT 收埋（疊住內容）— 返 dots 式體驗 */
+  .upnext { display: none; }
+}
+
 .dots { position: absolute; right: 16px; bottom: 12px; z-index: 5; display: flex; gap: 6px; }
 .dots button {
   width: 24px; height: 3px; border-radius: 99px; border: 0;
@@ -363,6 +425,65 @@ button { font-family: inherit; }
 .lines button.mid .ms { color: #fbbf24; }
 .lines button.bad .ms { color: rgba(248, 113, 113, .8); }
 .lines button.testing .d { animation: lineprobe 1s ease-in-out infinite; }
+/* ── iKanPP 式線路分組（2026-12-17）：当前线路卡＋官方无广告組／含广告·备用摺疊 ── */
+.lines .lbcnt { color: rgba(255,255,255,.3); letter-spacing: 0; text-transform: none; margin-left: 4px; }
+.curline {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: linear-gradient(135deg, rgba(245,197,24,.07), rgba(255,255,255,.02));
+  padding: 10px 13px; margin-bottom: 10px;
+}
+.curline .cl-meta { display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap; }
+.curline .lab { font-size: 10px; color: rgba(255,255,255,.42); }
+.curline .badge-ok {
+  font-size: 9.5px; padding: 2.5px 8px; border-radius: 999px;
+  background: rgba(52,211,153,.12); color: #34d399;
+  border: 1px solid rgba(52,211,153,.35);
+}
+.curline b { font-size: 13px; font-weight: 700; }
+.curline .ms-big { font-size: 11px; font-variant-numeric: tabular-nums; color: #34d399; }
+.curline .ms-big.mid { color: #fbbf24; }
+.curline .ms-big.bad { color: rgba(248,113,113,.85); }
+.curline .cl-acts { display: flex; gap: 7px; margin-left: auto; align-items: center; }
+.curline .cl-acts button {
+  font-size: 11.5px; font-weight: 600; cursor: pointer;
+  padding: 7px 14px; border-radius: 999px; border: 0;
+}
+.curline .cl-acts button:first-child { background: #fff; color: #09090b; }
+.curline .mini {
+  background: rgba(255,255,255,.08) !important; color: rgba(255,255,255,.72) !important;
+  border: 1px solid var(--line) !important; font-size: 10.5px !important; padding: 6px 10px !important;
+}
+.lgroup { margin-bottom: 9px; }
+.lgroup .lghd {
+  display: flex; align-items: center; gap: 7px; margin-bottom: 7px;
+  font-size: 11px; cursor: default; list-style: none;
+}
+.lgroup summary.lghd::-webkit-details-marker { display: none; }
+.lgroup summary.lghd { cursor: pointer; user-select: none; }
+.lgroup .lghd b { font-size: 11.5px; font-weight: 800; }
+.lgroup .lghd .cnt {
+  font-size: 9.5px; padding: 1px 7px; border-radius: 999px;
+  background: rgba(52,211,153,.12); color: #34d399; border: 1px solid rgba(52,211,153,.3);
+}
+.lgroup.alt .lghd .cnt {
+  background: rgba(255,255,255,.06); color: rgba(255,255,255,.45);
+  border-color: var(--line);
+}
+.lgroup .tag, .curline ~ .lgroup .tag {
+  font-size: 9px; padding: 2px 7px; border-radius: 999px;
+  background: rgba(52,211,153,.1); color: #34d399; border: 1px solid rgba(52,211,153,.28);
+}
+.lgroup .tag-ad {
+  font-size: 9.5px; padding: 2px 8px; border-radius: 999px; margin-left: auto;
+  background: rgba(251,191,36,.09); color: #fbbf24; border: 1px solid rgba(251,191,36,.25);
+}
+.lgroup .tri { font-size: 9px; color: rgba(255,255,255,.4); transition: transform .2s; }
+.lgroup[open] .tri { transform: rotate(180deg); }
+.lg-note {
+  font-size: 10px; color: rgba(255,255,255,.38); margin: -3px 0 7px;
+}
+
 @keyframes lineprobe {
   0%, 100% { opacity: .35; } 50% { opacity: 1; background: var(--acc); }
 }
@@ -546,6 +667,22 @@ button { font-family: inherit; }
 /* 相關推薦區 */
 .tgrel { padding: 26px 16px 8px; }
 .tgrel h2 { font-size: 17px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 12px; }
+
+/* ── 更新進度卡（iKanPP「更新进度」同款，title 詳情頁）──── */
+.updbox {
+  margin-top: 14px; padding: 13px 15px; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02);
+}
+.updbox h3 { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: rgba(255,255,255,.5); margin-bottom: 8px; }
+.updhead { font-size: 12.5px; line-height: 1.7; color: rgba(255,255,255,.85); }
+.updlist { margin-top: 8px; }
+.updlist li {
+  display: flex; gap: 16px; align-items: baseline;
+  font-size: 12px; line-height: 2; color: rgba(255,255,255,.72);
+}
+.updlist .d { width: 64px; flex-shrink: 0; color: rgba(255,255,255,.42); font-variant-numeric: tabular-nums; }
+.updlist .s { color: var(--acc); font-weight: 600; }
+.updnote { margin-top: 8px; font-size: 10px; color: rgba(255,255,255,.35); }
 
 /* ── 演員頁（/star/<名>）────────────────────────────── */
 .starhead { padding: 22px 16px 14px; }

@@ -6,7 +6,40 @@ import { byKind, top10, posterUrl, newest, catalog, curated } from '../data/libr
 import { topics } from '../data/topics';
 
 const tv = byKind('tv');
-const heroes = curated([tv[3] ?? tv[0], byKind('movie')[0], tv[1] ?? tv[0]]).filter(Boolean);
+/** iKanPP 式「今日精選」hero 輪播 — 全自動揀片：
+ *  新上架優先（updatedAt 72h 內加權）→ 評分 ≥7 → 有海報 → 五頻道唔全同一種。
+ *  取 8 部（NO.01–08）；overrides.json heroPinned 名單可以手動釘片（未來擴位） */
+const HERO_N = 8;
+/** hero pool 四重把關（2026-12-17 實測打磨）：
+ *  ① 有海報＋年份正常 ② 有非 dead 真線路 ③ 評分帶 7.0–9.5（滿分 10 多半採集源刷分）
+ *  ④ 至少 3 集或 2 條線路（單集假片唔上首頁）；而後 updatedAt 新鮮度主導 */
+const heroOk = (t: typeof catalog[number]) => {
+  if (!t.poster || t.year < 1990 || t.year > new Date().getFullYear()) return false;
+  if ((t.rating ?? 0) < 7 || (t.rating ?? 0) > 9.5) return false;
+  const realLines = (t.lines ?? []).filter((l) => l.health !== 'dead' && l.episodes?.length);
+  if (!realLines.length) return false;
+  const maxEps = Math.max(...realLines.map((l) => l.episodes.length));
+  return realLines.length >= 2 || maxEps >= 3;
+};
+const heroPool = catalog.filter(heroOk);
+const byFresh = [...heroPool].sort(
+  (a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0) || (b.rating ?? 0) - (a.rating ?? 0)
+);
+// 頻道平衡：先每 kind 抽一條循環，直至填滿 8
+const heroByKind = new Map<string, typeof byFresh>();
+for (const t of byFresh) {
+  const arr = heroByKind.get(t.kind) ?? [];
+  if (arr.length < 4) { arr.push(t); heroByKind.set(t.kind, arr); }
+}
+const heroes: typeof byFresh = [];
+const kinds = ['tv', 'movie', 'anime', 'short', 'variety'];
+let ki = 0;
+while (heroes.length < HERO_N && kinds.length) {
+  const arr = heroByKind.get(kinds[ki % kinds.length]!) ?? [];
+  const pick = arr.shift();
+  if (pick) heroes.push(pick); else ki++;
+  if (ki > 50) break;
+}
 /** 首頁只推「正常年份＋有海報」嘅片：採集源有 2202/2032 呢啲亂填年份，直接推上首頁好核突 */
 const featured = curated(newest(200))
   .filter((t) => t.kind === 'tv' || t.kind === 'movie' || t.kind === 'anime')
@@ -26,9 +59,10 @@ const STATUS_JSON = JSON.stringify(statusMap);
 <Base title="剧汇 JUHUI — 热播剧集、电影、短剧与动漫高清线上看">
   <section class="hero" id="hero">
     {heroes.map((h, i) => (
-      <div class={`slide${i === 0 ? ' on' : ''}`}>
-        <img src={posterUrl(h.poster, 'w780')} alt={h.name} loading={i === 0 ? 'eager' : 'lazy'} />
+      <div class={`slide${i === 0 ? ' on' : ''}`} data-no={i + 1}>
+        <img src={posterUrl(h.poster, 'w1280')} alt={h.name} loading={i === 0 ? 'eager' : 'lazy'} />
         <div class="inner">
+          <div class="hotag"><i>—</i> 今日精选 · NO.{String(i + 1).padStart(2, '0')}</div>
           <div class="meta">
             {h.rating ? <span class="star">★ {h.rating.toFixed(1)}</span> : null}
             <span>{h.year}</span>
@@ -54,8 +88,26 @@ const STATUS_JSON = JSON.stringify(statusMap);
         </div>
       </div>
     ))}
-    <div class="dots">
-      {heroes.map((_, i) => <button class={i === 0 ? 'on' : ''} data-i={i} aria-label={`第 ${i + 1} 張`}></button>)}
+    {/* iKanPP 式 UP NEXT：右下三張縮圖卡（NO.02 起）＋ 01/08 進度；手機收埋 */}
+    {heroes.length > 1 && (
+      <aside class="upnext">
+        <div class="unhd">
+          <span>UP NEXT</span><b>{String(1).padStart(2, '0')} / {String(heroes.length).padStart(2, '0')}</b>
+        </div>
+        {heroes.slice(1, 4).map((r, k) => (
+          <button class="uncard" data-go={k + 1} aria-label={"跳去 " + r.name}>
+            <img src={posterUrl(r.poster, 'w185')} alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
+            <span class="m">
+              <span class="l">NO.{String(k + 2).padStart(2, '0')} · {r.year || ''} · <em>{r.rating ? `★ ${r.rating.toFixed(1)}` : ''}</em></span>
+              <span class="n" data-tw={r.nameTw || undefined}>{r.name}</span>
+            </span>
+          </button>
+        ))}
+      </aside>
+    )}
+    <div class="hbar">
+      {heroes.map((_, i) => <i class={i === 0 ? 'on' : ''} data-i={i}></i>)}
+      <button id="heroPause" aria-label="暫停輪播">❚❚</button>
     </div>
   </section>
 
@@ -167,21 +219,42 @@ const STATUS_JSON = JSON.stringify(statusMap);
     import { convert, storedLang } from '../lib/zh';
 
     const slides = [...document.querySelectorAll<HTMLElement>('.hero .slide')];
-    const dots = [...document.querySelectorAll<HTMLElement>('.dots button')];
+    const bars = [...document.querySelectorAll<HTMLElement>('.hbar i')];
+    const pauseBtn = document.getElementById('heroPause');
     let cur = 0;
     let timer: ReturnType<typeof setInterval> | undefined;
+    let paused = false;
 
     const go = (i: number) => {
       if (!slides.length) return;
       cur = i;
       slides.forEach((s, k) => s.classList.toggle('on', k === i));
-      dots.forEach((d, k) => d.classList.toggle('on', k === i));
+      bars.forEach((d, k) => d.classList.toggle('on', k === i));
+      // UP NEXT 縮圖卡跟住輪播前進（iKanPP：下一批三張）
+      document.querySelectorAll<HTMLElement>('.uncard').forEach((c, k) => {
+        const target = Number(c.dataset.go);
+        // 顯示嘅 NO = (cur+target) % total — 標籤內容 build 已寫死，只 toggle dim 狀態
+        c.classList.toggle('dim', ((cur + target) % slides.length + slides.length - 1) === k);
+      });
+      restart();
+    };
+    const restart = () => {
       clearInterval(timer);
-      timer = setInterval(() => go((cur + 1) % slides.length), 6000);
+      if (paused || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      timer = setInterval(() => go((cur + 1) % slides.length), 7000);
     };
 
-    dots.forEach((d) => d.addEventListener('click', () => go(Number(d.dataset.i))));
+    bars.forEach((d) => d.addEventListener('click', () => go(Number(d.dataset.i))));
+    document.querySelectorAll<HTMLButtonElement>('.uncard').forEach((c) =>
+      c.addEventListener('click', () => go(Number(c.dataset.go)))
+    );
+    pauseBtn?.addEventListener('click', () => {
+      paused = !paused;
+      pauseBtn.textContent = paused ? '▶' : '❚❚';
+      paused ? clearInterval(timer) : restart();
+    });
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) go(0);
+    else { paused = true; }
 
     // ---- 繼續观看（觀看歷史，純 localStorage，唔使登入）----
     const esc = (s: string) =>

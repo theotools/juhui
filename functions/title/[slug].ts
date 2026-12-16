@@ -35,6 +35,7 @@ interface Title {
   director?: string[];
   actors?: string[];
   lines?: Line[];
+  uplog?: { d: string; s: string }[];
 }
 
 interface Env {
@@ -109,6 +110,20 @@ const related = (t: Title, chunk: Title[]) => {
   const same = chunk.filter((x) => x.slug !== t.slug && (x.kind === t.kind || x.region === t.region));
   return same.slice(0, 12);
 };
+
+/** 更新進度卡 HTML — 冇 log 就空字串 */
+function renderUplog(t: Title) {
+  const log = (t.uplog ?? []).slice(0, 8);
+  if (!log.length) return '';
+  return `<div class="updbox">
+        <h3>更新进度</h3>
+        <p class="updhead">《${esc(t.name)}》${esc(t.status ?? '')}，最近更新如下。</p>
+        <ul class="updlist">
+          ${log.map((u) => `<li><span class="d">${esc(u.d)}</span><span class="s">${esc(u.s)}</span></li>`).join('')}
+        </ul>
+        <p class="updnote">日期是本站记录到片源更新的日期（北京时间），可能晚于首播。</p>
+      </div>`;
+}
 
 const renderMain = (t: Title, chunk: Title[], site: string) => {
   const kindLabel = KIND_LABEL[t.kind] ?? '剧集';
@@ -190,6 +205,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
         ${(t.genres ?? []).map((g) => `<a href="/search?q=${encodeURIComponent(g)}">${esc(g)}</a>`).join('')}
         ${t.year ? `<a href="/${t.kind}">${esc(t.year)}</a>` : ''}
       </div>
+        ${renderUplog(t)}
     </div>
   </div>
 

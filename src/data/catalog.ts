@@ -33,6 +33,8 @@ export interface Title {
   views?: number;
   updatedAt?: number;
   lines?: Line[];
+  /** 更新進度日誌（sync 偵測 status 變化寫入，最多 10 條）— iKanPP 式「更新進度」卡 */
+  uplog?: { d: string; s: string }[];
   hidden?: boolean;
   source?: string;
 }

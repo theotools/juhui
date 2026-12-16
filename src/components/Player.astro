@@ -1,5 +1,6 @@
 ---
 import type { Line } from '../data/catalog';
+import { isPreferred, prettyLineName } from '../lib/linegroup';
 
 const { poster, lines, ep, slug, meta = {} as Record<string, string> } = Astro.props as {
   poster: string;
@@ -11,9 +12,14 @@ const { poster, lines, ep, slug, meta = {} as Record<string, string> } = Astro.p
 };
 
 const valid = lines.filter((l) => l.episodes.length);
+/** iKanPP 式分組：优选线路（weight≥7）/ 含广告·备用 — 順序保持 build 時（client 測速會重排） */
+const grouped = valid.map((l, i) => ({ ...l, rawName: l.name, disp: prettyLineName(l.name), pref: isPreferred(l), i }));
+const prefLines = grouped.filter((l) => l.pref);
+const altLines = grouped.filter((l) => !l.pref);
+
 const payload = JSON.stringify(
-  valid.map((l) => ({
-    name: l.name,
+  grouped.map((l) => ({
+    name: l.disp,
     url: l.episodes.find((e) => e.n === ep)?.url ?? l.episodes[0]?.url ?? '',
     eps: Object.fromEntries(l.episodes.map((e) => [e.n, e.url])),
     // 源 weight＋probe 測速（KB/s）— 開場自動選線用（快源排前）
@@ -59,22 +65,59 @@ const payload = JSON.stringify(
 </div>
 
 <div class="lines">
-  <div class="lb">播放線路</div>
-  <div class="row" id="lineRow">
-    {valid.map((l, i) => (
-      <button data-i={i} title={l.name}>
-        <span class="d"></span>{l.name}<span class="ms" id={`ms${i}`}></span>
-      </button>
-    ))}
-    <button id="routeBtn" title="切換直連 / 代理">
-      <span class="d"></span><span id="routeTxt">代理</span>
-    </button>
-    {/* 卡頓換線：自動跳去下一條健康線路（接 line_switch 事件） */}
-    <button id="switchBtn" title="播放卡頓時撳呢度即刻轉下一條可用線路" style="margin-left:auto">
-      ⇄ 卡頓換線
-    </button>
-
+  <div class="lb">播放线路 <span class="lbcnt">{valid.length} 條</span></div>
+  <!-- 當前線路資訊卡（iKanPP 式）：當前線路名＋「卡頓？换一条」大掣 -->
+  <div class="curline" id="curline">
+    <div class="cl-meta">
+      <span class="lab">当前线路</span>
+      <span class="badge-ok" id="curBadge">官方直连</span>
+      <b id="curName">—</b>
+      <span class="ms-big" id="curMs"></span>
+    </div>
+    <div class="cl-acts">
+      <button id="routeBtn" class="mini" title="切換直連 / 代理"><span id="routeTxt">代理</span></button>
+      <button id="switchBtn" title="播放卡顿？点这里立即切换下一条可用线路">⇄ 卡顿？换一条</button>
+    </div>
   </div>
+
+  <!-- iKanPP 式分組：优选线路（官方直連 badge）／含广告·备用摺疊 -->
+  {prefLines.length > 0 && (
+    <div class="lgroup">
+      <div class="lghd">
+        <b>官方无广告线路</b>
+        <span class="cnt">{prefLines.length} 条</span>
+      </div>
+      <div class="row" data-group="pref" id="prefRow">
+        {prefLines.map((l) => (
+          <button data-i={l.i} data-group="pref" title={l.rawName}>
+            <span class="d"></span>{l.disp}
+            <span class={`tag${l.weight === undefined ? '' : ''}`}>官方直连</span>
+            <span class="ms" id={`ms${l.i}`}></span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )}
+
+  {altLines.length > 0 && (
+    <details class="lgroup alt">
+      <summary class="lghd">
+        <span class="tri">▾</span>
+        <b>普通采集线路</b>
+        <span class="cnt">{altLines.length} 条</span>
+        <span class="tag-ad">含广告 · 备用</span>
+      </summary>
+      <p class="lg-note">来自互联网第三方采集源，部分含片头跑马灯广告。</p>
+      <div class="row" data-group="alt" id="altRow">
+        {altLines.map((l) => (
+          <button data-i={l.i} data-group="alt" title={l.rawName}>
+            <span class="d"></span>{l.disp}
+            <span class="ms" id={`ms${l.i}`}></span>
+          </button>
+        ))}
+      </div>
+    </details>
+  )}
 </div>
 
 <script type="application/json" id="lineData" set:html={payload} />
@@ -106,8 +149,15 @@ const payload = JSON.stringify(
     }
     const msg = document.getElementById('msg');
     const st = document.getElementById('st');
-    const btns = [...document.querySelectorAll<HTMLButtonElement>('#lineRow button[data-i]')];
+    // 分組容器：prefRow（官方无广告）＋ altRow（含广告·备用摺疊內）
+    const btns = [...document.querySelectorAll<HTMLButtonElement>('.lines .row button[data-i]')];
     const lineRow = document.getElementById('lineRow');
+    const prefRow = document.getElementById('prefRow');
+    const altRow = document.getElementById('altRow');
+    const rowOf = (i: number) => {
+      const b = btns.find((x) => Number(x.dataset.i) === i);
+      return b?.closest('.row') ?? null;
+    };
     const routeBtn = document.getElementById('routeBtn');
     const routeTxt = document.getElementById('routeTxt');
 
@@ -288,11 +338,27 @@ const payload = JSON.stringify(
 
       idx = i;
       cand = 0;
-      btns.forEach((b, k) => b.classList.toggle('on', k === i));
+      btns.forEach((b, k) => b.classList.toggle('on', Number(b.dataset.i) === i));
+      // 當前線路卡同步（iKanPP 式「当前线路」頭頂資訊）
+      updateCurLine(i);
 
       const resume = keepTime ? video!.currentTime : 0;
       const list = candidates(pickUrl(line));
       mount(i, list[0], resume);
+    }
+
+    /** 「当前线路」卡：名＋badge（官方直连／采集备用）＋ms chip 值帶大顯示 */
+    const curName = document.getElementById('curName');
+    const curBadge = document.getElementById('curBadge');
+    const curMs = document.getElementById('curMs');
+    function updateCurLine(i: number) {
+      if (!curName) return;
+      const l = lines[i];
+      curName.textContent = l?.name ?? '—';
+      // badge 語義：分組已定，優選組條線先出「官方直连」；備用組照實話「采集源」
+      const b = btns.find((x) => Number(x.dataset.i) === i);
+      if (curBadge) curBadge.textContent = b?.dataset.group === 'pref' ? '官方直连' : '采集备用';
+      if (curMs) curMs.textContent = '';
     }
     // 開場排序：實測速度（probe 嘅 KB/s）主導、源 weight＋歷史健康度 tie-break。
     //   以前 health×10000 主導 — 成功過一次嘅慢線永遠壓住快線，「窒」就係咁解。
@@ -369,24 +435,33 @@ const payload = JSON.stringify(
         if (msEl) {
           const ms = probeMs[i];
           // 三級顯示：綠＝快（<1.2s）／黃＝一般（1.2–2.5s，照出數字）／紅「慢」＝>2.5s 或死
+          let label = '';
+          let cls = '';
           if (ms >= 9999) {
-            btn?.classList.add('bad');
-            msEl.textContent = '慢';
+            cls = 'bad';
+            label = '慢';
           } else if (ms > 2500) {
-            btn?.classList.add('bad');
-            msEl.textContent = '慢';
+            cls = 'bad';
+            label = '慢';
           } else if (ms >= 1200) {
-            btn?.classList.add('mid');
-            msEl.textContent = `${ms}ms`;
+            cls = 'mid';
+            label = `${ms}ms`;
           } else {
-            btn?.classList.add('ok');
-            msEl.textContent = `${ms}ms`;
+            cls = 'ok';
+            label = `${ms}ms`;
+          }
+          btn?.classList.add(cls);
+          msEl.textContent = label;
+          // 當前線路卡大顯示同步
+          if (i === idx && curMs) {
+            curMs.textContent = cls === 'bad' ? '較慢' : label;
+            curMs.className = 'ms-big ' + cls;
           }
         }
         setScanChip(i, probeMs[i] < 9999 ? probeMs[i] : null);
       }
 
-      // 按「實測速度為主，健康度 tie-break」重排按鈕 DOM（視覺上都會跟住變）
+      // 按「實測速度為主，健康度 tie-break」重排按鈕 DOM（分組內各自排；唔好跨組調 — 保持 iKanPP 兩組結構）
       const reSorted = [...btns]
         .map((b) => {
           const i = Number(b.dataset.i);
@@ -395,9 +470,12 @@ const payload = JSON.stringify(
           return { b, i, s: -ms + (health[lines[i]?.url ?? ''] ?? 0) * 50 };
         })
         .sort((a, b) => b.s - a.s);
-      reSorted.forEach(({ b }) => lineRow?.appendChild(b));
-      const rb = document.getElementById('routeBtn');
-      if (rb) lineRow?.appendChild(rb); // routeBtn 保持喺尾
+      for (const row of [prefRow, altRow]) {
+        if (!row) continue;
+        reSorted
+          .filter(({ b }) => b.closest('.row') === row)
+          .forEach(({ b }) => row.appendChild(b));
+      }
 
       const best = reSorted[0];
       if (best && Number(best.b.dataset.i) !== idx && probeMs[best.i] < 9999 && probeMs[best.i] < (probeMs[idx] ?? 9999) - 150) {

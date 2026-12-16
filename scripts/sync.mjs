@@ -267,6 +267,18 @@ for (const src of sources) {
             prev.lines.push(l);
           }
           prev.episodes = Math.max(prev.episodes, eps);
+          // ── 更新進度日誌（iKanPP 式「更新进度」卡）：status 變化先記，最多 10 條 ──
+          {
+            const newStatus = String(v.vod_remarks ?? '').slice(0, 40);
+            if (newStatus && newStatus !== prev.status && prev.status) {
+              const day = new Date().toISOString().slice(5, 10).replace('-', '月') + '日';
+              const log = Array.isArray(prev.uplog) ? prev.uplog : [];
+              // 同日去重：頭一條同日就覆蓋
+              if (log[0]?.d === day) log[0].s = newStatus;
+              else log.unshift({ d: day, s: newStatus });
+              prev.uplog = log.slice(0, 10);
+            }
+          }
           prev.status = String(v.vod_remarks ?? '').slice(0, 40) || prev.status;
           prev.lastSeen = now;
           if (job.deep) prev.keep = true;
