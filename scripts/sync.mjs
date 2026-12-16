@@ -131,9 +131,44 @@ function parseLines(from, urls, weight) {
     .filter((l) => l.episodes.length);
 }
 
+/**
+ * yzzy（最大資源）係 XML-only：解析 <rss><list><video> 做成同 JSON 一樣嘅 shape。
+ * macCMS XML 欄位映射：name→vod_name、pic→vod_pic、year→vod_year、note→vod_remarks、
+ * area→vod_area、type→type_name、dl>dd flag+CDATA→vod_play_from/url、des→vod_content。
+ */
+function xmlToJson(text) {
+  const videos = [...String(text).matchAll(/<video>([\s\S]*?)<\/video>/g)];
+  const list = [];
+  for (const [, block] of videos) {
+    const cdata = (tag) => {
+      const m = block.match(new RegExp(`<${tag}>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?<\\/${tag}>`));
+      return m ? m[1] : '';
+    };
+    const dds = [...block.matchAll(/<dd flag="([^"]*)"><!\[CDATA\[([\s\S]*?)\]\]><\/dd>/g)];
+    list.push({
+      vod_name: cdata('name'),
+      type_name: cdata('type'),
+      vod_year: cdata('year'),
+      vod_area: cdata('area'),
+      vod_score: cdata('score') || undefined,
+      vod_remarks: cdata('note'),
+      vod_pic: cdata('pic'),
+      vod_content: cdata('des'),
+      vod_class: cdata('class'),
+      vod_actor: cdata('actor'),
+      vod_director: cdata('director'),
+      // 紅線：唔同 flag 用 $$$ 連接（同 vod_play_from 格式一致）
+      vod_play_from: dds.map((d) => d[1]).join('$$$'),
+      vod_play_url: dds.map((d) => d[2]).join('$$$'),
+    });
+  }
+  return { list };
+}
+
 async function fetchPage(src, page, catId) {
   const u = new URL(src.api);
-  u.searchParams.set('ac', 'detail');
+  // yzzy XML 源用 ac=videolist（一頁已包齊 actor/director/dl 播放欄位，唔使逐條 ac=detail）
+  u.searchParams.set('ac', src.xml ? 'videolist' : 'detail');
   u.searchParams.set('pg', String(page));
   if (catId) u.searchParams.set('t', String(catId));
   if (src.key) u.searchParams.set('key', src.key);
@@ -142,11 +177,16 @@ async function fetchPage(src, page, catId) {
   if (hours > 0) u.searchParams.set('h', String(hours));
 
   const r = await fetch(u, {
-    headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
+    headers: { 'User-Agent': 'Mozilla/5.0', Accept: src.xml ? 'application/xml, text/xml' : 'application/json' },
     signal: AbortSignal.timeout(20000),
   });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const text = await r.text();
+  if (src.xml) {
+    const json = xmlToJson(text);
+    if (!json.list.length && !/recordcount="(\d+)"/.test(text)) throw new Error('not xml');
+    return json;
+  }
   try {
     return JSON.parse(text);
   } catch {

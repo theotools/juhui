@@ -28,8 +28,8 @@ ${items
   .map(
     (t) => `    <item>
       <title>${esc(t.name)}</title>
-      <link>${base}/watch/${t.slug}</link>
-      <guid isPermaLink="true">${base}/watch/${t.slug}</guid>
+      <link>${base}/title/${t.slug}</link>
+      <guid isPermaLink="true">${base}/title/${t.slug}</guid>
       <pubDate>${new Date(t.updatedAt ?? Date.now()).toUTCString()}</pubDate>
       <description>${esc(t.synopsis)}</description>
       ${t.poster ? `<enclosure url="${esc(t.poster)}" type="image/jpeg" />` : ''}

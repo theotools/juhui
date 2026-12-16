@@ -53,7 +53,7 @@ const top = rows.slice(0, 100);
 
   <div class="rlist" id="list">
     {top.map((c, i) => (
-      <a class="rrow" href={`/watch/${c.slug}`}>
+      <a class="rrow" href={`/title/${c.slug}`}>
         <span class="n">{i + 1}</span>
         <img src={posterUrl(c.poster)} alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
         <span class="m">
@@ -116,7 +116,7 @@ const top = rows.slice(0, 100);
               const rating = row.rating || m.rating || 0;
               const poster = row.poster || m.poster || '';
 
-              return `<a class="rrow" href="/watch/${row.slug}">
+              return `<a class="rrow" href="/title/${row.slug}">
                 <span class="n">${i + 1}</span>
                 <img src="${clientPoster(poster, 'w185')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
                 <span class="m"><span class="t"${nameTw ? ` data-tw="${nameTw}"` : ''}>${name}</span>

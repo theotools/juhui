@@ -95,7 +95,7 @@ const kindChips: [string, string][] = [
     const poster = (p: string) => clientPoster(p, 'w342');
 
     const cardHtml = (h: { slug: string; name: string; nameTw?: string; kind?: string; year?: number; poster?: string; status?: string; rating?: number }) =>
-      `<a class="card" href="/watch/${h.slug}">
+      `<a class="card" href="/title/${h.slug}">
         <span class="poster-wrap"><span class="ph"><span class="top"><span class="kind">${KIND[h.kind ?? ''] ?? h.kind ?? ''}</span><span class="yr">${h.year || ''}</span></span><span class="tt"${h.nameTw ? ` data-tw="${h.nameTw}"` : ''}>${h.name}</span></span>
         <img src="${poster(h.poster ?? '')}" loading="lazy" onerror="this.style.display='none'">
         <span class="ov"><span class="badge">${h.status ?? ''}</span><span class="t"${h.nameTw ? ` data-tw="${h.nameTw}"` : ''}>${h.name}</span></span></span>

@@ -65,7 +65,7 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
       <span class="tlab">追更速報</span>
       <div class="tscroll">
         {tickers.map((t) => (
-          <a href={`/watch/${t.slug}`} title={`${t.name} · ${t.status}`}>
+          <a href={`/title/${t.slug}`} title={`${t.name} · ${t.status}`}>
             <b>{t.name.length > 9 ? t.name.slice(0, 9) + '…' : t.name}</b>
             <em>{/完$/.test(t.status ?? '') ? '完' : `更${t.episodes || ''}`.replace('更', '').trim() || '新'}</em>
           </a>
@@ -225,7 +225,7 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
         // 跨頁結果足夠 → crossGrid 顯示頭 120 部＋「載入更多」
         let shown = 120;
         const kindLabel = KIND[kindKey] ?? kindKey;
-        const cardHtml = (h: Row) => `<a class="card" href="/watch/${h[0]}">
+        const cardHtml = (h: Row) => `<a class="card" href="/title/${h[0]}">
               <span class="poster-wrap"><span class="ph"><span class="top"><span class="yr">${h[2] || ''}</span></span></span>
               <img src="${clientPoster(h[7])}" alt="" loading="lazy" onerror="this.style.display='none'">
               <span class="ov"><span class="badge">${h[6] ?? ''}</span><span class="t">${h[1]}</span></span></span>

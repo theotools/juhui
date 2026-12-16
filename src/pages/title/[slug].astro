@@ -1,0 +1,141 @@
+---
+import Base from '../../layouts/Base.astro';
+import { catalog, bySlug, related, posterUrl, KINDS, linesOf } from '../../data/library';
+import { ld, titleLd, breadcrumb } from '../../lib/jsonld';
+
+// 詳情頁（iKanPP 式 title 型頁）— SEO 收錄主力：
+//   /title/[slug]  呢頁：內容齊（海報/簡介/演員/集數）＋ indexable，sitemap 收呢度
+//   /watch/[slug]  播放頁：純 player，noindex（robots meta 由 Base noindex prop 出）
+// 同 static watch 頁一樣只預渲染 600 部熱門；長尾由 functions/title/[slug].ts 動態 render
+export function getStaticPaths() {
+  const seedN = 24;
+  const newest = [...catalog].sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0)).slice(0, 600 - seedN);
+  const hot = new Map<string, typeof catalog[number]>();
+  for (const t of [...catalog.slice(0, seedN), ...newest]) hot.set(t.slug, t);
+  return [...hot.values()].map((t) => ({ params: { slug: t.slug } }));
+}
+
+const item = catalog.find((t) => t.slug === Astro.params.slug!) ?? bySlug(Astro.params.slug!);
+if (!item) return Astro.redirect('/404');
+const site = Astro.site?.origin ?? 'https://juhuitv.app';
+
+const lines = linesOf(item);
+const maxEp = item.episodes || Math.max(...lines.map((l) => l.episodes.length), 1) || 1;
+const kindLabel = KINDS[item.kind]?.label ?? '剧集';
+const sub = related(item, 12);
+/** 選集快選：最多出 24 個 chip，多了由「立即播放」入去揀 */
+const quickEps = Array.from({ length: Math.min(maxEp, 24) }, (_, i) => i + 1);
+---
+<Base
+  title={`${item.name} ${item.year ? `(${item.year}) ` : ''}线上看 — 剧汇 JUHUI`}
+  desc={item.synopsis || `${item.name}${maxEp > 1 ? ` 全${maxEp}集` : ''}高清完整版线上看，剧汇 JUHUI 免费在线播放。`}
+  image={`${site}/img/ext?u=${encodeURIComponent(item.poster)}`}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={ld(titleLd(site, item))} />
+    <script
+      type="application/ld+json"
+      set:html={ld(
+        breadcrumb(site, [
+          ['首页', '/'],
+          [kindLabel, `/${item.kind}`],
+          [item.name, `/title/${item.slug}`],
+        ])
+      )}
+    />
+  </Fragment>
+
+  <div class="crumb">
+    <a href="/">首页</a><span>/</span>
+    <a href={`/${item.kind}`}>{kindLabel}</a><span>/</span>
+    <span style="color:rgba(255,255,255,.7)">{item.name}</span>
+  </div>
+
+  <div class="tgrid">
+    <div class="tposter">
+      <img src={posterUrl(item.poster, 'w500')} alt={item.name} onerror="this.style.visibility='hidden'" />
+    </div>
+    <div class="tinfo">
+      <h1 data-tw={item.nameTw || undefined}>{item.name}</h1>
+      {item.nameTw && item.nameTw !== item.name && <p class="talt" data-tw>{item.nameTw}</p>}
+      <div class="sub">
+        {item.rating ? <span class="star">★ {item.rating.toFixed(1)}</span> : null}
+        <span>{item.year || ''}</span><span>·</span>
+        <span>{item.genres.join(' · ')}</span>
+        {item.status && <span class="pill">{item.status}</span>}
+        {item.region && <span class="pill">{item.region}</span>}
+        <span class="pill">{maxEp > 1 ? `共 ${maxEp} 集` : '单集'}</span>
+      </div>
+
+      <p class="syn">{item.synopsis || `${item.name} 高清线上看。`}</p>
+
+      {(item.director?.length || item.actors?.length) && (
+        <div class="castbox">
+          {item.director?.length ? (
+            <p>
+              <span class="lab">导演</span>
+              {item.director.map((d, i) => (
+                <>
+                  {i > 0 && <i> / </i>}
+                  <a href={`/search?q=${encodeURIComponent(d)}`}>{d}</a>
+                </>
+              ))}
+            </p>
+          ) : null}
+          {item.actors?.length ? (
+            <p>
+              <span class="lab">主演</span>
+              {item.actors.map((a, i) => (
+                <>
+                  {i > 0 && <i> / </i>}
+                  <a href={`/search?q=${encodeURIComponent(a)}`}>{a}</a>
+                </>
+              ))}
+            </p>
+          ) : null}
+        </div>
+      )}
+
+      <div class="tacts">
+        <a class="playbig" href={`/watch/${item.slug}`} title={`播放《${item.name}》第 1 集`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+          立即播放
+        </a>
+        <span class="tlines">{lines.length} 條線路 · 免費高清</span>
+      </div>
+
+      {maxEp > 1 && (
+        <div class="epbox" style="margin-top:14px">
+          <div class="ephd"><h2>选集</h2><span class="cnt">共 {maxEp} 集</span></div>
+          <div class="eps">
+            {quickEps.map((n) => <a href={`/watch/${item.slug}?ep=${n}`} data-n={n}>{n}</a>)}
+          </div>
+          {maxEp > 24 && <p class="tmore">更多集數喺播放頁入面揀 →</p>}
+        </div>
+      )}
+
+      <div class="tagrow">
+        {item.genres.map((g) => <a href={`/search?q=${encodeURIComponent(g)}`}>{g}</a>)}
+        {item.region && <a href={`/${item.kind}`}>{item.region}</a>}
+        {item.year ? <a href={`/${item.kind}`}>{item.year}</a> : null}
+      </div>
+    </div>
+  </div>
+
+  <div class="tgrel">
+    <h2>相关推荐</h2>
+    <div class="grid">
+      {sub.map((r) => (
+        <a class="card" href={`/title/${r.slug}`}>
+          <span class="poster-wrap">
+            <span class="ph"><span class="top"><span class="kind">{KINDS[r.kind]?.label ?? '剧集'}</span><span class="yr">{r.year || ''}</span></span><span class="tt" data-tw={r.nameTw || undefined}>{r.name}</span></span>
+            <img src={posterUrl(r.poster)} alt={r.name} loading="lazy" onerror="this.style.display='none'" />
+            <span class="ov"><span class="badge">{r.status}</span><span class="t" data-tw={r.nameTw || undefined}>{r.name}</span></span>
+          </span>
+          <span class="cap"><span class="n" data-tw={r.nameTw || undefined}>{r.name}</span><span class="y"><span>{r.year || ''}</span>{r.rating ? <b>★ {r.rating.toFixed(1)}</b> : null}</span></span>
+        </a>
+      ))}
+      {sub.length === 0 && <div class="empty" style="padding:16px 0">暫時冇相關推薦</div>}
+    </div>
+  </div>
+</Base>

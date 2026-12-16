@@ -42,7 +42,8 @@ export const titleLd = (site: string, t: TitleLike) => ({
   '@type': t.kind === 'movie' ? 'Movie' : 'TVSeries',
   name: t.name,
   alternateName: t.nameTw || undefined,
-  url: `${site}/watch/${t.slug}`,
+  // 收錄主力係 title 型詳情頁（播放頁 noindex）— Movie/TVSeries schema url 一致指詳情頁
+  url: `${site}/title/${t.slug}`,
   // 縮圖用返我哋自己 /img 代理（唔用採集源直鏈 — 有防盜鏈嘅源 Google 抓唔到，GSC 會話「無法取得縮圖」）
   image: `${site}/img/ext?u=${encodeURIComponent(t.poster)}`,
   datePublished: t.year ? `${t.year}-01-01` : undefined,
@@ -78,7 +79,7 @@ export const itemList = (site: string, list: { slug: string; name: string }[]) =
   itemListElement: list.map((t, i) => ({
     '@type': 'ListItem',
     position: i + 1,
-    url: `${site}/watch/${t.slug}`,
+    url: `${site}/title/${t.slug}`,
     name: t.name,
   })),
 });

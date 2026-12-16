@@ -19,8 +19,8 @@ test('無內部 404', async () => {
       const href = m[1];
       if (/\$\{/.test(href)) continue; // JS template literal（inline script 內），唔係真連結
       if (/^\/(_astro|m3u8|img|stream|api|track)/.test(href)) continue;
-      // /watch/* 長尾由 functions/watch/[slug].ts 動態 render，dist 冇檔係正常（方案 B 輕量版）
-      if (/^\/watch\//.test(href)) continue;
+      // /watch/* /title/* /star/* 長尾由 Pages Function 動態 render，dist 冇檔係正常（方案 B 輕量版）
+      if (/^\/(watch|title|star)\//.test(href)) continue;
       if (/\.(xml|txt|svg|ico|json)$/.test(href)) continue;
 
       const clean = href.replace(/\/$/, '');
@@ -60,6 +60,7 @@ test('每頁有 title / canonical', async () => {
 test('m3u8 存活率', async ({ request }) => {
   // CI runner 喺海外機房，中國 CDN 線路實測可達 100% 死鏈（地區封鎖/節點屏蔽），
   // 存活率只有喺接近真實用戶網絡環境先有意義 — CI 一律跳過，本地/probe workflow 負責把關
+  test.setTimeout(240_000); // 抽樣 40 條 × 12s timeout 理論最長 480s；240s 上限（線路池大咗之後 30s 預設唔夠）
   if (process.env.CI) test.skip(true, 'CI 環境打中國 CDN 冇代表性，由 probe workflow 把關');
   const lib = JSON.parse(await readFile('src/data/generated/library.json', 'utf8').catch(() => '[]'));
   const urls: string[] = [];

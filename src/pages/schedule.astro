@@ -57,7 +57,7 @@ const kindLabel = (k: string) =>
   <h2 class="schd">今日更新快訊<small>最新 {todayList.length} 部</small></h2>
   <div class="schgrid">
     {todayList.map((t) => (
-      <a class="sccard" href={`/watch/${t.slug}`}>
+      <a class="sccard" href={`/title/${t.slug}`}>
         <img src={posterUrl(t.poster, 'w342')} alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
         <span class="tag">{updLabel(t)}</span>
         <span class="m"><b>{t.name}</b><i>{kindLabel(t.kind)} · {today.slice(5).replace('-', '-')}</i></span>
@@ -72,7 +72,7 @@ const kindLabel = (k: string) =>
       <h3>{d.label} · 共 {d.items.length} 部</h3>
       <div class="schtags">
         {d.items.map((t) => (
-          <a href={`/watch/${t.slug}`} title={`${t.name} · ${updLabel(t)}`}>
+          <a href={`/title/${t.slug}`} title={`${t.name} · ${updLabel(t)}`}>
             <b>{t.name.length > 10 ? t.name.slice(0, 10) + '…' : t.name}</b>
             <em>{updLabel(t).replace('更新至', '').slice(0, 9)}</em>
           </a>

@@ -22,6 +22,47 @@ export const sources = [
     api: 'https://cj.lziapi.com/api.php/provide/vod/',
     weight: 10,
   },
+  /**
+   * 最大/1080 資源（yzzy）— 111,789 部大庫，2026-12-16 全鏈路驗證通過：
+   * XML-only（無 JSON 模式）→ sync 加咗 XML parser；
+   * 雙線路 zykyun$$$1080zyk：zykyun 係 /share/ 分享頁（唔係直 m3u8，parseLines 自然過濾），
+   * 1080zyk 100% 直 m3u8（實測 113/113 條全部 .m3u8）→ sync 只收 1080zyk。
+   * ts ≈205KB/s 中速，嵌套 playlist（3000k/hls/mixed.m3u8）Player 已支援解嵌套。
+   * ⚠️ t=19 係成人寫真分類（福利）— cats 唔好加 19！
+   */
+  {
+    id: 'yzzy',
+    name: '最大资源',
+    api: 'https://api.yzzyapi.com/api.php/provide/vod',
+    weight: 6,
+    xml: true,
+    /** 分類 ID 全查實測（2026-12-16）：電影 5-11／劇 12-18,54／綜藝 62-65／動漫 41,66-70 */
+    cats: [
+      { t: 5, name: '动作片' },
+      { t: 6, name: '喜剧片' },
+      { t: 7, name: '爱情片' },
+      { t: 8, name: '科幻片' },
+      { t: 9, name: '恐怖片' },
+      { t: 10, name: '剧情片' },
+      { t: 11, name: '战争片' },
+      { t: 12, name: '国产剧' },
+      { t: 13, name: '台湾剧' },
+      { t: 14, name: '韩国剧' },
+      { t: 15, name: '欧美剧' },
+      { t: 16, name: '香港剧' },
+      { t: 17, name: '泰国剧' },
+      { t: 18, name: '日本剧' },
+      { t: 41, name: '动画片' },
+      { t: 54, name: '海外剧' },
+      { t: 62, name: '大陆综艺' },
+      { t: 63, name: '港台综艺' },
+      { t: 64, name: '日韩综艺' },
+      { t: 65, name: '欧美综艺' },
+      { t: 66, name: '国产动漫' },
+      { t: 67, name: '日韩动漫' },
+      { t: 68, name: '欧美动漫' },
+    ],
+  },
   // 電影天堂資源已死透（800 條線路全 403，2026-12-15 實測）— 拆走慄採集時間
   {
     id: 'wwzy',

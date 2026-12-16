@@ -137,7 +137,7 @@ test('追劇更新提醒：status 有新集先顯示', async ({ page }) => {
   // 先攞一部真片嘅 slug 同 status
   await page.goto('/tv');
   const card = page.locator('.grid > .card').first();
-  const slug = (await card.getAttribute('href'))?.replace('/watch/', '').split('?')[0] ?? '';
+  const slug = (await card.getAttribute('href'))?.replace(/^\/(watch|title)\//, '').split('?')[0] ?? '';
   expect(slug).toBeTruthy();
 
   // 模擬用戶「舊快照」：status 集數比而家細

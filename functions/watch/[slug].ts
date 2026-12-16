@@ -312,13 +312,15 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
   // replace title / desc / main；並補 og:image／twitter:image（static 頁由 Base.astro image prop 出，呢邊手動同步）
   const thumb = `${url.origin}/img/ext?u=${encodeURIComponent(title.poster)}`;
+  // iKanPP 模式：播放頁 noindex＋canonical 指向 title 型詳情頁（收錄主力喺 /title/）
+  const seoMeta = `<meta name="robots" content="noindex,nofollow" />\n<link rel="canonical" href="${url.origin}/title/${encodeURIComponent(slug)}" />`;
   const ogMeta = `<meta property="og:image" content="${thumb}" />\n<meta name="twitter:image" content="${thumb}" />`;
   // 補返被 replace <main> 剝走嘅 module script（Player/WatchButton）— 冇就停低播唔到
   const modTags = moduleScripts.map((src) => `<script type="module" src="${src}"></script>`).join("\n");
   let html = s
     .replace(/<title>.*?<\/title>/, `<title>${esc(title.name)} 线上观看 — 剧汇 JUHUI</title>`)
     .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(title.synopsis || `${title.name} 高清线上观看`)}"`)
-    .replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${url.origin}/watch/${slug}"`)
+    .replace(/<link rel="canonical" href="[^"]*"/, seoMeta)
     .replace(/<meta name="twitter:card" content="summary_large_image" \/>/, `<meta name="twitter:card" content="summary_large_image" />\n${ogMeta}`)
     .replace(/<main>([\s\S]*?)<\/main>/, `<main>${main}${modTags}</main>`);
 

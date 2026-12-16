@@ -78,8 +78,7 @@ const run = async () => {
   await writeFile('functions/_static-slugs.json', JSON.stringify(staticSlugs));
   await writeFile('dist/_static-slugs.json', JSON.stringify(staticSlugs));
 
-  // ── 3.5 分類篩選 facet chunks（2026-12-16 層2：跨頁全庫篩選）──────
-  // 分類頁 chip 篩選以前只喺當前頁 24 張入面 show/hide — 「欧美」得 4 部咁滯。
+  // ── 3.5 分類篩選 facet chunks（2026-12-16 層2：跨頁全庫篩選）──────  // 分類頁 chip 篩選以前只喺當前頁 24 張入面 show/hide — 「欧美」得 4 部咁滯。
   // 而家生成精簡 facet 檔（每 kind 多塊，~600KB 一塊同 watch chunk 口徑一致）：
   //   dist/lib/facet-{kind}-{n}.json — row = [slug, name, year, region, genres, rating, status, poster]
   //   dist/lib/facet-index.json     — { kind: [chunk 數, 總數] }
@@ -114,10 +113,58 @@ const run = async () => {
   await writeFile(path.join(PUB, 'facet-index.json'), facetIdxBody);
   await writeFile(path.join(DIST_LIB, 'facet-index.json'), facetIdxBody);
 
-  // ── 4. 長尾 sitemap（動態 watch 頁都要俾搜索引擎爬到）──────────
-  // astro sitemap 只收 static build 嘅 600 部 watch；其餘 6 萬部喺度補
+  // ── 3.6 演員 filmography chunks（2026-12-16：演員人名 SEO 頁 /star/<名>）──
+  // 61,726 uniq 名（平均 ≈3.6 部片/名）— 動態 Function 頁讀呢批資料 render filmography。
+  //   dist/lib/star-index.json  { 名 → chunkId }（isolate cache 常駐）
+  //   dist/lib/star-N.json      [名, rows] 陣列 — rows = [slug, name, year, status, poster, kind]
+  // 舊檔案清走（chunk 數量會變）
+  for (const dir of [PUB, DIST_LIB]) {
+    try {
+      for (const f of await readdir(dir)) if (/^star-(\d+|index)\.json$/.test(f) && f !== 'star-index.json') await rm(path.join(dir, f));
+    } catch {}
+  }
+  const STAR_CHUNK = 2000; // 每塊 2000 個演員 ≈ 600KB 甜區
+  const starMap = new Map(); // 名 → rows[]
+  const slimCast = (t) => [
+    t.slug,
+    String(t.name ?? '').slice(0, 30),
+    t.year || 0,
+    String(t.status ?? '').slice(0, 12),
+    t.poster || '',
+    t.kind || 'tv',
+  ];
+  for (const t of rows) {
+    for (const n of [...(t.actors ?? []), ...(t.director ?? [])]) {
+      const k = String(n ?? '').trim();
+      // 垃圾名唔入庫：「暂无」「未知」「???」採集源亂填
+      if (!k || k.length < 2 || k.length > 20 || /^(暂无|未知|\?+|待定|暂未有|none|—|-)$/.test(k)) continue;
+      let arr = starMap.get(k);
+      if (!arr) starMap.set(k, (arr = []));
+      // 同名同片去重（director 同 actor 撞名）
+      if (!arr.some((r) => r[0] === t.slug)) arr.push(slimCast(t));
+    }
+  }
+  const starIndex = {};
+  const starNames = [...starMap.keys()];
+  const starChunks = [];
+  for (let i = 0; i < starNames.length; i += STAR_CHUNK) {
+    const names = starNames.slice(i, i + STAR_CHUNK);
+    const body = JSON.stringify(names.map((n) => [n, starMap.get(n)]));
+    const name = `star-${Math.floor(i / STAR_CHUNK)}.json`;
+    await writeFile(path.join(PUB, name), body);
+    await writeFile(path.join(DIST_LIB, name), body);
+    for (const n of names) starIndex[n] = Math.floor(i / STAR_CHUNK);
+    starChunks.push(name);
+  }
+  const starIdxBody = JSON.stringify(starIndex);
+  await writeFile(path.join(PUB, 'star-index.json'), starIdxBody);
+  await writeFile(path.join(DIST_LIB, 'star-index.json'), starIdxBody);
+
+
+  // ── 4. 長尾 sitemap（動態 title 詳情頁 — iKanPP 模式：收錄主力係 /title/，播放頁 noindex）──
+  // astro sitemap 只收 static build 嘅 600 部 /title/；其餘幾萬部喺度補
   // sitemap 協議單檔上限 50,000 URL — 拆 5 萬一檔
-  // ⚠️ lastmod 一定要用片庫真實 updatedAt：build 時間會令 Google 日日重爬晒 61k 條（燒爆 quota）
+  // ⚠️ lastmod 一定要用片庫真實 updatedAt：build 時間會令 Google 日日重爬晒全部條目（燒爆 quota）
   const staticSet = new Set(staticSlugs);
   const tail = rows.filter((t) => t?.slug && !staticSet.has(t.slug));
   const SITE = process.env.PUBLIC_SITE ?? 'https://juhuitv.app';
@@ -126,13 +173,12 @@ const run = async () => {
   for (let i = 0; i < nFiles; i++) {
     const entries = tail
       .slice(i * cap, (i + 1) * cap)
-      // ⚠️ trailing slash 同 canonical 唱反調會令 GSC 報「Google 揀嘅標準網頁同用戶嘅選擇唔同」：
-      // watch 頁 canonical 係無 slash（Astro.params.slug 直出），所以 loc 一定唔好加 slash
+      // loc 指 /title/（詳情頁 — indexable）；播放頁 /watch/ 已 noindex，唔好再入 sitemap
       .map((t) => {
         // lastmod 用片庫真實更新日（日子精度），唔好用 build 時間 ——
-        // 之前每次 CI build 都將 6 萬條 lastmod 全刷做「今日」，Google 當全站日日更新狂爬，直頭燒爆 Functions quota
+        // 之前每次 CI build 都將幾萬條 lastmod 全刷做「今日」，Google 當全站日日更新狂爬，直頭燒爆 Functions quota
         const lm = t.updatedAt ? new Date(t.updatedAt).toISOString().slice(0, 10) : '';
-        return `<url><loc>${SITE}/watch/${encodeURIComponent(t.slug)}</loc>${lm ? `<lastmod>${lm}</lastmod>` : ''}</url>`;
+        return `<url><loc>${SITE}/title/${encodeURIComponent(t.slug)}</loc>${lm ? `<lastmod>${lm}</lastmod>` : ''}</url>`;
       })
       .join('');
     await writeFile(`dist/sitemap-tail-${i}.xml`, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries}</urlset>`);
@@ -149,8 +195,28 @@ const run = async () => {
     await writeFile(idxPath, idx);
   } catch {}
 
+  // ── 5. 演員 sitemap（/star/<名> 全部動態頁 — 61k 條拆 5 萬一檔）──
+  const STAR_CAP = 50_000;
+  const nStarFiles = Math.ceil(starNames.length / STAR_CAP);
+  for (let i = 0; i < nStarFiles; i++) {
+    const entries = starNames
+      .slice(i * STAR_CAP, (i + 1) * STAR_CAP)
+      // 演員片庫會日日變，lastmod 用 build 日（呢批頁冇片庫級 updatedAt 可言）— 每月級更新就好
+      .map((n) => `<url><loc>${SITE}/star/${encodeURIComponent(n)}</loc></url>`)
+      .join('');
+    await writeFile(`dist/sitemap-star-${i}.xml`, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries}</urlset>`);
+  }
+  // star sitemap 埋入 sitemap-index
+  try {
+    let idx = await readFile(idxPath, 'utf8');
+    const today = new Date().toISOString();
+    const add = Array.from({ length: nStarFiles }, (_, i) => `<sitemap><loc>${SITE}/sitemap-star-${i}.xml</loc><lastmod>${today}</lastmod></sitemap>`).join('');
+    idx = idx.replace('</sitemapindex>', `${add}</sitemapindex>`);
+    await writeFile(idxPath, idx);
+  } catch {}
+
   console.log(
-    `postbuild: ${rows.length} 部 → ${nChunks} 個分塊 · static watch 頁 ${staticSlugs.length} 部 · sitemap-tail ${tail.length} 條 URL（${nFiles} 檔）`
+    `postbuild: ${rows.length} 部 → ${nChunks} 個分塊 · static watch 頁 ${staticSlugs.length} 部 · sitemap-tail ${tail.length} 條 URL（${nFiles} 檔）· 演員 ${starNames.length} 名（${starChunks.length} 塊 / ${nStarFiles} 檔 sitemap）`
   );
 };
 

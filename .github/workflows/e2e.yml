@@ -13,6 +13,14 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      # library.json（126MB）唔再入 git — 由 cache 攞最近一版做 e2e 全庫 build
+      # 冇 cache（首次/清理後）就照跑：build 得種子片，e2e 斷言依然成立
+      - uses: actions/cache/restore@v4
+        with:
+          path: src/data/generated/library.json
+          key: library-e2e-${{ github.run_id }}
+          restore-keys: |
+            library-${{ runner.os }}-
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm }
       - run: npm ci

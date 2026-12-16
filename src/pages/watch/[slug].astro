@@ -48,8 +48,11 @@ const sub = related(item, 6);
   title={`${item.name} 第${ep}集 — 剧汇 JUHUI`}
   desc={item.synopsis}
   image={`${site}/img/ext?u=${encodeURIComponent(item.poster)}`}
+  noindex
+  canonical={`${site}/title/${item.slug}`}
 >
   <Fragment slot="head">
+    <!-- iKanPP 模式：播放頁純 player 唔收錄，canonical 指向 title 型詳情頁（收錄主力） -->
     <script type="application/ld+json" set:html={ld(titleLd(site, item))} />
     <script type="application/ld+json" set:html={ld(videoLd(site, item))} />
     <script
@@ -58,7 +61,7 @@ const sub = related(item, 6);
         breadcrumb(site, [
           ['首页', '/'],
           [kindLabel, `/${item.kind}`],
-          [item.name, `/watch/${item.slug}`],
+          [item.name, `/title/${item.slug}`],
         ])
       )}
     />
@@ -187,7 +190,7 @@ const sub = related(item, 6);
       <div><AdSlot slot="watchSide" class="in-side sticky-ad" /></div>
       <div class="sidebox">
         <h3>相关推荐</h3>    {sub.map((r) => (
-          <a class="sitem" href={`/watch/${r.slug}`}>
+          <a class="sitem" href={`/title/${r.slug}`}>
             <img src={posterUrl(r.poster)} alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
             <span class="m">
               <span class="t" data-tw={r.nameTw || undefined}>{r.name}</span>

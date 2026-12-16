@@ -7,8 +7,7 @@ backup-*.sql
 pre-migrate.sql
 playwright-report/
 test-results/
-# library.json 而家入 repo（2026-12-10 決定）：CI checkout 冇佢就會「每 6 小時清走深度抓成果」
-# （67MB 大檔 GitHub 收得；每次 sync 後差分 commit 幾 MB，可接受）
+# library.json 已 126MB 爆 GitHub 100MB 限制（2026-12-16）— 改用 actions/cache 傳遞（sync 每 2-6 小時跑，cache 唔會 7 日 miss）
 src/data/generated/db.json
 .DS_Store
 wrangler.log
@@ -25,3 +24,4 @@ public/lib/
 wrdev.log
 .wrangler-func-test/
 devtest.log
+src/data/generated/library.json

@@ -8,7 +8,7 @@ const kindLabel = KINDS[item.kind]?.label ?? '剧集';
 ---
 <a
   class="card"
-  href={`/watch/${item.slug}`}
+  href={`/title/${item.slug}`}
   data-genres={item.genres.join(',')}
   data-region={item.region ?? ''}
   data-year={item.year ?? 0}

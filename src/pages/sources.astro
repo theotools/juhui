@@ -211,7 +211,7 @@ import Base from '../layouts/Base.astro';
       grid.innerHTML = result
         .slice(0, 60)
         .map(
-          (t) => `<a class="card" href="/watch/${t.slug}">
+          (t) => `<a class="card" href="/title/${t.slug}">
             <span class="poster-wrap"><span class="ph"><span class="top"><span class="kind">${t.kind}</span><span class="yr">${t.year || ''}</span></span><span class="tt">${t.name}</span></span>
             ${t.poster ? `<img src="${clientPoster(t.poster)}" loading="lazy" onerror="this.style.display='none'">` : ''}
             <span class="ov"><span class="badge">${t.lines.length} 線路</span><span class="t">${t.name}</span>

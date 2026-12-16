@@ -102,7 +102,8 @@ try {
   check('榜單有呢部片', rank.includes('jiasheng-2026'));
 
   const sitemap = await readFile('dist/sitemap-0.xml', 'utf8');
-  check('sitemap 有 watch 頁', sitemap.includes('/watch/jiasheng-2026'));
+  // 2026-12-16 iKanPP 模式：sitemap 收 /title/ 詳情頁（播放頁 noindex 唔入 sitemap）
+  check('sitemap 有 title 頁', sitemap.includes('/title/jiasheng-2026'));
 
   // 分頁：tv 總數 = 種子 tv + 填充，第一頁 24 張、第二頁係餘數
   const p1 = await readFile('dist/tv/index.html', 'utf8');

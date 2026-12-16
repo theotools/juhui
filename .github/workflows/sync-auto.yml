@@ -24,6 +24,14 @@ jobs:
         with:
           # 要 persist-credentials 先可以喺最尾 commit 返 library.json
           persist-credentials: true
+      # library.json（126MB）爆 GitHub 100MB 限制 — 改用 actions/cache 傳遞上輪採集結果
+      # restore-keys 兜底：攞最近一版 library cache（sync 每 2-6 小時跑，唔會撞 7 日清理期）
+      - uses: actions/cache/restore@v4
+        with:
+          path: src/data/generated/library.json
+          key: library-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            library-${{ runner.os }}-
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm }
       - run: npm ci
@@ -53,13 +61,12 @@ jobs:
           command: pages deploy dist --project-name=juhui --commit-dirty=true
 
       # 更新後嘅片庫存返入 repo — 下輪採集 merge 得返舊資料（keep 旗／lastSeen 唔會甩）
-      - name: Commit 更新 library.json
-        run: |
-          git config user.name "juhui-bot"
-          git config user.email "juhui-bot@users.noreply.github.com"
-          git add src/data/generated/library.json
-          git diff --cached --quiet || git commit -m "chore(sync): 每 6 小時自動更新片庫 [skip ci]"
-          git push
+      # library.json 唔再入 git（126MB 爆限）— 存入 actions/cache 留俾下輪 merge
+      - uses: actions/cache/save@v4
+        if: success()
+        with:
+          path: src/data/generated/library.json
+          key: library-${{ runner.os }}-${{ github.run_id }}
 
       - name: IndexNow ping（通知 Bing / Yandex / Naver 新內容）
         if: success()

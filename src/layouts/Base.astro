@@ -9,6 +9,8 @@ interface Props {
   noindex?: boolean;
   /** og:image／twitter:image 縮圖（絕對 URL）；無傳就用唔出（listing 頁冇圖冇壞處） */
   image?: string;
+  /** 覆蓋預設 canonical（watch 播放頁指向 title 型詳情頁用） */
+  canonical?: string;
 }
 
 const {
@@ -16,6 +18,7 @@ const {
   desc = '剧汇 JUHUI — 热播剧集、电影、短剧与动漫高清线上看',
   noindex = false,
   image,
+  canonical,
 } = Astro.props;
 
 const site = Astro.site?.origin ?? 'https://juhuitv.app';
@@ -53,7 +56,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
     <meta name="apple-mobile-web-app-title" content="剧汇" />
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="alternate" type="application/rss+xml" title="剧汇最新上架" href="/feed.xml" />
-    <link rel="canonical" href={new URL(path, site).href} />
+    <link rel="canonical" href={canonical ?? new URL(path, site).href} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={desc} />
