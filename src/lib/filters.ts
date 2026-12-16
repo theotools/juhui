@@ -40,8 +40,20 @@ function cardHit(card: HTMLElement, state: Record<string, string>): boolean {
       const genres = norm(card.dataset.genres);
       if (!genres.includes(norm(value))) return false;
     } else if (facet === 'region') {
+      // chip 名同 data-region（bucket 值）唔一定 1:1（中国↔华语、日韩 chip 橫跨日本/韩国兩桶）
+      const chips: Record<string, string[]> = {
+        华语: ['华语'],
+        中国: ['华语'],
+        日本: ['日本', '日韩'],
+        韩国: ['韩国', '日韩'],
+        日韩: ['日本', '韩国', '日韩'],
+        欧美: ['欧美'],
+        日韩欧美: ['日本', '韩国', '日韩', '欧美'],
+      };
+      const want = (chips[value.trim()] ?? [value.trim()]).map((v) => norm(v));
       const region = norm(card.dataset.region);
-      if (!region.includes(norm(value))) return false;
+      // 少數片 region 係 raw 國家名（泰國/印度兜底唔歸類）— 直 including 都試埋
+      if (!want.some((w) => region === w || region.includes(w))) return false;
     } else if (facet === 'year') {
       if (!yearHit(value, Number(card.dataset.year) || 0)) return false;
     }

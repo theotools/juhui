@@ -52,7 +52,8 @@ function bucketRegion(region: unknown): string {
   const r = String(region ?? '').trim();
   if (!r) return '';
   if (/(大陆|内地|香港|台湾|国产|华语|港台|澳门)/.test(r)) return '华语';
-  if (r === '日韩' || /^(日本|韩国)/.test(r)) return '日韩';
+  if (r === '日韩' || /^(日本)/.test(r)) return '日本';
+  if (r === '韩国' || r === '韩' || /^(韩国)/.test(r)) return '韩国';
   if (WEST_REGIONS.some((w) => r.includes(w))) return '欧美';
   return r;
 }

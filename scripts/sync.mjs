@@ -89,7 +89,9 @@ export function bucketOf(region) {
   if (!r) return '';
   // 华语：大陸/香港/台灣/內地/國產/港台/澳門（含混合如「中国大陆 / 中国香港」）
   if (/(大陆|内地|香港|台湾|国产|华语|港台|澳门)/.test(r)) return '华语';
-  if (r === '日韩' || r === '日本' || r === '韩国' || /^(日本|韩国)/.test(r)) return '日韩';
+  // 日韓分兩桶：tv 頁有「韩国」「日本」獨立 chip，fanbase 想分開揀
+  if (r === '日韩' || r === '日本' || /^(日本)/.test(r)) return '日本';
+  if (r === '韩国' || r === '韩' || /^(韩国)/.test(r)) return '韩国';
   if (WEST_REGIONS.some((w) => r.includes(w))) return '欧美';
   // 其他（泰国/印度等）：保留原值，前端顯示 raw、篩選當「其他」
   return r;
@@ -272,8 +274,8 @@ try {
 } catch {}
 
 for (const t of old) {
-  // 舊資料 region 可能仲係 raw 國家名（未歸類版本）— 統一過一次 bucketOf
-  if (t.region && !['华语', '日韩', '欧美'].includes(t.region)) {
+  // 舊資料 region 可能仲係 raw 國家名或舊 bucket 值（日韩）— 統一過一次 bucketOf
+  if (t.region && !['华语', '日本', '韩国', '欧美'].includes(t.region)) {
     const b = bucketOf(t.region);
     if (b) t.region = b;
   }

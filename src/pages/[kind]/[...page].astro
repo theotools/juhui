@@ -99,8 +99,10 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
     {slice.map((item) => <PosterCard item={item} />)}
   </div>
 
-  <!-- 篩選時如果本頁結果太少，用全庫搜索索引跨頁補足（client render） -->
-  <div class="grid" id="crossGrid" style="display:none"></div>
+  <!-- 篩選時如果本頁結果太少，用全庫 facet 索引跨頁補足（client render）
+       ⚠️ 呢個容器唔好掛 .grid class — 外層係純容器，入面 client 自己包一層真 .grid
+       （之前外層都掛 .grid，內層被 auto-fill 擠成 148px 一欄 → 全部卡片直向疊） -->
+  <div id="crossGrid" style="display:none"></div>
 
   <div class="empty" id="empty" style="display:none">呢一類暫時未有作品。</div>
 
@@ -131,8 +133,23 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
     const KIND2: Record<string, string> = { 剧集: 'tv', 电影: 'movie', 短剧: 'short', 动漫: 'anime', 综艺: '综艺' };
 
     /** facet chunk 緩存（同一頁面 session 內篩完又篩唔使重新下載） */
-    type Row = [string, string, number, string, string, number, string, string];
+    type Row = [string, string, number, string, string, number, string, string, number];
     let facetCache: Row[] | null = null;
+
+    /**
+     * Region chip → bucket 對映：sync.mjs bucketOf 出「华语/日本/韩国/欧美」四桶，
+     * chip 名唔一定 1:1（movie 嘅「日韩」chip 橫跨兩桶、「中国」=华语）
+     */
+    const REGION_MAP: Record<string, string[]> = {
+      华语: ['华语'],
+      中国: ['华语'],
+      日本: ['日本', '日韩'],
+      韩国: ['韩国', '日韩'],
+      日韩: ['日本', '韩国', '日韩'],
+      欧美: ['欧美'],
+      日韩欧美: ['日本', '韩国', '日韩', '欧美'],
+    };
+    const regionBuckets = (chip: string): string[] => REGION_MAP[chip] ?? [chip];
 
     async function crossFill(state: Record<string, string>) {
       if (!crossGrid || !crossHint || !mainGrid) return;
@@ -146,7 +163,7 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
       }
 
       // ---- 層2 全庫篩選：facet chunks（postbuild 生成，immutable 永久 cache）----
-      // row 格式：[slug, name, year, region, genres(join,), rating, status, poster]
+      // row 格式：[slug, name, year, region(bucket), genres(join,), rating, status, poster]
       let rows: Row[] | null = facetCache;
 
       // 載入該 kind 全部 facet chunk（並行；index 幾 KB 先拎塊數）
@@ -166,12 +183,12 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
         }
       } catch {}
 
-      // 之後呢版更新就唔再重複 loading
       let hits: Row[] = [];
       if (rows && rows.length) {
+        const buckets = state.region && state.region !== '全部' ? regionBuckets(state.region) : null;
         hits = rows.filter((x) => {
           if (state.type && state.type !== '全部' && !x[4].includes(state.type)) return false;
-          if (state.region && state.region !== '全部' && !(x[3] ?? '').includes(state.region)) return false;
+          if (buckets && !buckets.includes(x[3] ?? '')) return false;
           if (state.year && state.year !== '全部') {
             if (state.year.includes('更早')) {
               const n = Number(state.year.replace(/[^\d]/g, ''));
@@ -181,35 +198,48 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
           return true;
         });
       } else {
-        // fallback：舊 cached index 無效 → 用 search 頁 island（13MB 都照得，老瀏覽器先會行到）
+        // fallback：facet 載入失敗 → 用 search 頁 island
         try {
           const r = await fetch('/search/', { signal: AbortSignal.timeout(8000) });
           const html = await r.text();
           const m = html.match(/<script type="application\/json" id="idx"[^>]*>([\s\S]*?)<\/script>/);
           if (m) {
             const old = JSON.parse(m[1]) as { s: string; n: string; k: string; y: number; g: string; r: string; p: string; st: string; sc: number }[];
-            hits = old.filter((x) => x.k === kindKey).map((x) => [x.s, x.n, x.y, x.r, x.g, x.sc, x.st, x.p] as Row);
+            const buckets = state.region && state.region !== '全部' ? regionBuckets(state.region) : null;
+            hits = old
+              .filter((x) => x.k === kindKey)
+              .filter((x) => !buckets || buckets.includes(x.r))
+              .map((x) => [x.s, x.n, x.y, x.r, x.g, x.sc, x.st, x.p, 0] as Row);
           }
         } catch {}
       }
 
-      if (hits.length > 12) {
+      // 排序都要跟：評分最高 / 最多播放 / 最新更新（年份 fallback）
+      const sortKey = document.querySelector('#sorts [data-sort].on')?.getAttribute('data-sort') ?? '最新更新';
+      const num = (r: Row, i: number) => Number(r[i]) || 0;
+      if (sortKey === '评分最高') hits.sort((a, b) => num(b, 5) - num(a, 5));
+      else if (sortKey === '最多播放') hits.sort((a, b) => num(b, 8) - num(a, 8) || num(b, 5) - num(a, 5));
+      else hits.sort((a, b) => num(b, 2) - num(a, 2) || num(b, 5) - num(a, 5));
+
+      if (hits.length > 24) {
         // 跨頁結果足夠 → crossGrid 顯示頭 120 部＋「載入更多」
         let shown = 120;
+        const kindLabel = KIND[kindKey] ?? kindKey;
         const cardHtml = (h: Row) => `<a class="card" href="/watch/${h[0]}">
               <span class="poster-wrap"><span class="ph"><span class="top"><span class="yr">${h[2] || ''}</span></span></span>
               <img src="${clientPoster(h[7])}" alt="" loading="lazy" onerror="this.style.display='none'">
               <span class="ov"><span class="badge">${h[6] ?? ''}</span><span class="t">${h[1]}</span></span></span>
-              <span class="cap"><span class="n">${h[1]}</span><span class="y"><span>${h[2] || ''}</span><span style="color:rgba(255,255,255,.42)">電影</span>${h[5] ? `<b>★ ${Number(h[5]).toFixed(1)}</b>` : ''}</span></span></a>`;
+              <span class="cap"><span class="n">${h[1]}</span><span class="y"><span>${h[2] || ''}</span><span style="color:rgba(255,255,255,.42)">${kindLabel}</span>${h[5] ? `<b>★ ${Number(h[5]).toFixed(1)}</b>` : ''}</span></span></a>`;
         const renderMore = () => {
           crossGrid.innerHTML =
             '<div class="grid">' +
             hits.slice(0, shown).map(cardHtml).join('') +
             '</div>' +
-            (shown < hits.length ? `<div class="pager"><button id="moreBtn">顯示更多（仲有 ${(hits.length - shown).toLocaleString()} 部）</button></div>` : '');
+            (shown < hits.length ? `<div class="pager"><button id="moreBtn" aria-label="顯示更多結果">顯示更多 · 已睇 ${shown.toLocaleString()}／${hits.length.toLocaleString()} 部</button></div>` : '');
           crossGrid.querySelector('#moreBtn')?.addEventListener('click', () => {
             shown += 120;
             renderMore();
+            moreBtnScroll();
           });
         };
         renderMore();
@@ -220,19 +250,41 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
           crossHint.textContent = `全庫共 ${hits.length.toLocaleString()} 部符合`;
           crossHint.style.display = '';
         }
-      } else {
+      } else if (hits.length > 0) {
         // 少結果 → 維持本頁 hide/show，顯示「全庫得 N 部」提示
         crossGrid.style.display = 'none';
         mainGrid.style.display = '';
         pagerEl && (pagerEl.style.display = '');
         if (crossHint) {
-          crossHint.textContent = hits.length > 0 ? `全庫得 ${hits.length} 部 — 已顯示本頁結果` : '';
-          crossHint.style.display = hits.length > 0 ? '' : 'none';
+          crossHint.textContent = `全庫得 ${hits.length} 部 — 已顯示本頁結果`;
+          crossHint.style.display = '';
+        }
+      } else {
+        // 完全冇結果：誠實啲講清楚＋引導去搜尋，唔好淨係話「未有作品」
+        crossGrid.style.display = 'none';
+        mainGrid.style.display = '';
+        pagerEl && (pagerEl.style.display = '');
+        if (crossHint) {
+          crossHint.textContent = '';
+          crossHint.style.display = 'none';
+        }
+        const empty = document.getElementById('empty');
+        if (empty) {
+          const q = [state.type, state.region, state.year].filter((v) => v && v !== '全部').join(' + ');
+          empty.innerHTML =
+            `<p style="margin:0 0 8px">搵唔到「${q}」嘅作品。</p>` +
+            `<p style="margin:0;font-size:12px;color:rgba(255,255,255,.45)">試下放寬條件，或者 <a href="/search" style="color:var(--acc)">去搜尋頁搵</a>。</p>`;
+          empty.style.display = '';
         }
       }
     }
 
-    /** facet chunk 緩存（同一頁面 session 內篩完又篩唔使重新下載） */
+    /** 「顯示更多」撳完唔好跳返上頂 — 溫柔滾到新卡開頭 */
+    const moreBtnScroll = () => {
+      requestAnimationFrame(() => {
+        crossGrid?.querySelector('.grid')?.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    };
 
     // hook 埋 filters：apply() 之後會 dispatch 唔到，所以我哋直接監察 chip 點擊再補
     document.querySelector('[data-filters]')?.addEventListener('click', (e) => {
@@ -266,6 +318,15 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
       document
         .querySelector('[data-filters]')
         ?.dispatchEvent(new CustomEvent('sort', { detail: b.dataset.sort ?? '' }));
+      // crossGrid 開住嘅話都要跟新排序重 render（否則只排到主 grid）
+      if (crossGrid && getComputedStyle(crossGrid).display !== 'none') {
+        const state: Record<string, string> = {};
+        document.querySelectorAll<HTMLElement>('[data-facet].on').forEach((x) => {
+          state[x.dataset.facet ?? ''] = (x.dataset.value ?? x.textContent ?? '').trim();
+        });
+        // facetCache 已有資料 — 只係重新 sort+render，唔會再拉 chunk
+        crossFill(state);
+      }
     });
   </script>
 </Base>

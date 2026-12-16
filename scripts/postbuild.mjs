@@ -95,6 +95,7 @@ const run = async () => {
     t.rating || 0,
     String(t.status ?? '').slice(0, 12),
     t.poster || '',
+    t.views || 0,
   ];
   for (const kind of ['movie', 'tv', 'anime', 'variety', 'short']) {
     const items = rows.filter((t) => t?.kind === kind);
