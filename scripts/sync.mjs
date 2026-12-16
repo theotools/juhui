@@ -137,6 +137,9 @@ async function fetchPage(src, page, catId) {
   u.searchParams.set('pg', String(page));
   if (catId) u.searchParams.set('t', String(catId));
   if (src.key) u.searchParams.set('key', src.key);
+  // INCREMENTAL_HOURS：只抓最近 N 小時更新（增量模式 — 快速 sync 用，幾分鐘跑完）
+  const hours = Number(process.env.INCREMENTAL_HOURS ?? 0);
+  if (hours > 0) u.searchParams.set('h', String(hours));
 
   const r = await fetch(u, {
     headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },

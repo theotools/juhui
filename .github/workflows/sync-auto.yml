@@ -35,9 +35,12 @@ jobs:
           SRC_B_KEY: ${{ secrets.SRC_B_KEY }}
         run: npm run sync
 
-      - name: 清理死鏈（抽樣，深度庫全 probe 會跑超時）
+      - name: 清理死鏈（抽樣，深度庫全 probe 會跑超時）＋ 測速寫入 line.speed
         run: npm run probe
-        env: { CONC: '16', SAMPLE: '1200' }
+        env:
+          CONC: '16'
+          SAMPLE: '1200'
+          SPEED_TEST: '1'
 
       - name: Build
         run: npm run build

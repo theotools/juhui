@@ -39,24 +39,25 @@ export const sources = [
    * 索尼資源 — 主打「4K電影」分類（type_id=62，838 部真 4K 修復片）
    * CDN（rstu6.com）本地直連會 403，但 /m3u8 proxy 帶 suonizy.com Referer
    * 由 CF 出口已實測解鎖（403→200），播放走 proxy 就得。
+   * ⚠️ 2026-12-16 實測 ts ≈82KB/s 慢 → 只留 4K 專區做特色源。
    */
   {
     id: 'sony',
     name: '索尼资源',
     api: 'https://suoniapi.com/api.php/provide/vod',
-    weight: 6,
+    weight: 4,
     /** 只抓 4K 專區（t=62），避免同其他源大量重複（150k 條多數撞） */
     cats: [{ t: 62, name: '4K电影' }],
   },
   /**
    * 無盡資源 — 老牌大庫（126k 條），CDN ppqrrs.com 同樣要 proxy + Referer 偽裝。
-   * 片庫同人哋重疊度高，用嚟做「線路冗餘」主力，唔靠佢帶新片。
+   * ⚠️ 2026-12-16 實測 ts ≈59KB/s 全場最慢 → weight 降尾，純冗餘備用。
    */
   {
     id: 'wujin',
     name: '无尽资源',
     api: 'https://api.wujinapi.me/api.php/provide/vod',
-    weight: 6,
+    weight: 3,
   },
   /**
    * 非凡資源 — iKanPP 都用緊嘅上游大庫（99,586 部，2026-12-15 probe 確認）。
@@ -70,14 +71,26 @@ export const sources = [
     weight: 7,
   },
   /**
-   * 魔都資源 — 同樣係 iKanPP 線路表常客（93,351 部，probe 確認）。
+   * 魔都資源 — 同樣係 iKanPP 線路表常客（93,351 部）。
    * 單線 modum3u8 直 m3u8（play.modujx11.com 等），播放域多變。
+   * ⚠️ 2026-12-16 實測 ts ≈158KB/s 慢 → weight 降，排尾做冗餘備用。
    */
   {
     id: 'modu',
     name: '魔都资源',
     api: 'https://moduzy.com/api.php/provide/vod',
-    weight: 7,
+    weight: 4,
+  },
+  /**
+   * 虎牙資源 — 2026-12-16 重磅發現：115,428 部大庫，hym3u8 CDN（1080p.huyall.com）
+   * 實測 ts ≈1500–1960KB/s 三連測全快 — 全網最快源、冇之一！
+   * hyyun$$$hym3u8 雙線路；hym3u8 直 m3u8。/play/xxx 短鏈已由 normalizePlayUrl 處理。
+   */
+  {
+    id: 'huya',
+    name: '虎牙资源',
+    api: 'https://www.huyaapi.com/api.php/provide/vod',
+    weight: 10,
   },
   /**
    * 红牛資源 — 2026-12-16 實測（120,428 部，API 直連 OK）。

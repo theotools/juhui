@@ -122,6 +122,9 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
       name: l.name,
       url: l.episodes[0]?.url ?? '',
       eps: Object.fromEntries(l.episodes.map((e) => [e.n, e.url])),
+      // 源 weight＋probe 測速（KB/s）— 同 static 頁一致
+      weight: (l as { weight?: number }).weight,
+      speed: (l as { speed?: number }).speed,
     }))
   ).replace(/</g, '\\u003c');
 

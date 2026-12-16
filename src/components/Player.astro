@@ -16,6 +16,9 @@ const payload = JSON.stringify(
     name: l.name,
     url: l.episodes.find((e) => e.n === ep)?.url ?? l.episodes[0]?.url ?? '',
     eps: Object.fromEntries(l.episodes.map((e) => [e.n, e.url])),
+    // 源 weight＋probe 測速（KB/s）— 開場自動選線用（快源排前）
+    weight: (l as { weight?: number }).weight,
+    speed: (l as { speed?: number }).speed,
   }))
 );
 ---
@@ -81,7 +84,7 @@ const payload = JSON.stringify(
   import { setProgress, recordHistory, getProgress } from '../lib/watchlist';
   import { track } from '../lib/track';
 
-  type LineInfo = { name: string; url: string; eps?: Record<string, string> };
+  type LineInfo = { name: string; url: string; eps?: Record<string, string>; weight?: number; speed?: number };
 
   const stage = document.querySelector<HTMLElement>('.stage');
   const video = document.getElementById('v') as HTMLVideoElement | null;
@@ -291,9 +294,18 @@ const payload = JSON.stringify(
       const list = candidates(pickUrl(line));
       mount(i, list[0], resume);
     }
-    // 按健康度排序，健康嘅排前
+    // 開場排序：實測速度（probe 嘅 KB/s）主導、源 weight＋歷史健康度 tie-break。
+    //   以前 health×10000 主導 — 成功過一次嘅慢線永遠壓住快線，「窒」就係咁解。
+    //   line.weight 由 sync 採集時寫入（源嘅 weight），line.speed 由 probe SPEED_TEST 寫入（KB/s）。
+    const lineScore = (i: number) => {
+      const l = lines[i];
+      const w = Number(l?.weight ?? 5);
+      const h = Math.max(-3, Math.min(3, health[l?.url ?? ''] ?? 0)); // clamp ±3 免爆分
+      const sp = l?.speed ?? 0;
+      return sp > 0 ? sp * 10 + h * 100 + w * 30 : h * 100 + w * 30;
+    };
     const sorted = btns
-      .map((b) => ({ b, i: Number(b.dataset.i), s: health[lines[Number(b.dataset.i)]?.url] ?? 0 }))
+      .map((b, i) => ({ b, i, s: lineScore(i) }))
       .sort((a, b) => b.s - a.s);
 
     /** 並行測速：HEAD 每條線路，最快嘅排前。
@@ -356,12 +368,12 @@ const payload = JSON.stringify(
         const msEl = document.getElementById(`ms${i}`);
         if (msEl) {
           const ms = probeMs[i];
-          // 三級顯示：綠＝快（<1.2s）／黃＝一般（1.2–2.5s）／紅「慢」字＝唔好掂（>2.5s）
+          // 三級顯示：綠＝快（<1.2s）／黃＝一般（1.2–2.5s，照出數字）／紅「慢」＝>2.5s 或死
           if (ms >= 9999) {
             btn?.classList.add('bad');
             msEl.textContent = '慢';
           } else if (ms > 2500) {
-            btn?.classList.add('mid');
+            btn?.classList.add('bad');
             msEl.textContent = '慢';
           } else if (ms >= 1200) {
             btn?.classList.add('mid');
@@ -374,11 +386,13 @@ const payload = JSON.stringify(
         setScanChip(i, probeMs[i] < 9999 ? probeMs[i] : null);
       }
 
-      // 按「歷史健康度優先，然後最快」重排按鈕 DOM（視覺上都會跟住變）
+      // 按「實測速度為主，健康度 tie-break」重排按鈕 DOM（視覺上都會跟住變）
       const reSorted = [...btns]
         .map((b) => {
           const i = Number(b.dataset.i);
-          return { b, i, s: (health[lines[i]?.url] ?? 0) * 10000 - (probeMs[i] ?? 5000) };
+          const ms = probeMs[i] ?? 5000;
+          // 快線得高分；死線(9999)沉底。health 只做小量 tie-break
+          return { b, i, s: -ms + (health[lines[i]?.url ?? ''] ?? 0) * 50 };
         })
         .sort((a, b) => b.s - a.s);
       reSorted.forEach(({ b }) => lineRow?.appendChild(b));
@@ -386,9 +400,9 @@ const payload = JSON.stringify(
       if (rb) lineRow?.appendChild(rb); // routeBtn 保持喺尾
 
       const best = reSorted[0];
-      if (best && Number(best.b.dataset.i) !== idx && probeMs[best.i] < 9999 && probeMs[best.i] < (probeMs[idx] ?? 9999) - 300) {
-        // 測到明顯更快（>300ms 差距）而且而家未播得太耐，先切線（避免播到一半亂跳）
-        if (video.currentTime < 5) {
+      if (best && Number(best.b.dataset.i) !== idx && probeMs[best.i] < 9999 && probeMs[best.i] < (probeMs[idx] ?? 9999) - 150) {
+        // 測到明顯更快（>150ms 差距）而影片未播太耐就切（15 秒內 — 開場體驗最重要）
+        if (video.currentTime < 15) {
           setStatus(`已切換至最快線路（${probeMs[best.i]}ms）`, true);
           play(best.i, false);
         }

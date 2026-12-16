@@ -224,7 +224,9 @@ async function handle({ request, env }: Parameters<PagesFunction<Env>>[0], head:
   if (looksPlaylist) {
     const text = head ? '' : rewrite(await up.text(), target.href);
     headers['content-type'] = M3U8;
-    headers['cache-control'] = 'public, max-age=15';
+    // VOD playlist 唔會變（個檔係靜態清單）— cache 5 分鐘＋SWR，
+    // 免得同一部片每個用戶每次播都打 Functions（quota 同速度都好）
+    headers['cache-control'] = 'public, max-age=300, stale-while-revalidate=3600';
     if (head) headers['content-length'] = up.headers.get('content-length') ?? '0';
 
     const res = new Response(head ? null : text, { status: up.status, headers });
