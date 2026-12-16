@@ -242,7 +242,9 @@ async function handle({ request, env }: Parameters<PagesFunction<Env>>[0], head:
   }
 
   const res = new Response(head ? null : up.body, { status: up.status, headers });
-  if (!head && (!range || up.status === 200)) {
+  // ⚠️ cache.put 唔收 206 Partial Content（miniflare 直接 throw 變 500）—
+  // 部分源對無 Range 請求都會回 206，所以嚴格限 status===200 先寫入 cache
+  if (!head && up.status === 200) {
     await cache.put(cacheKey, res.clone());
   }
   return res;

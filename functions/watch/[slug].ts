@@ -65,13 +65,18 @@ const posterUrl = (p: string, size = 'w342') => {
 };
 
 /** static watch 頁做殼（揀名單第一個 — 一定存在） */
+let moduleScripts: string[] = [];
 const shell = async (env: Env): Promise<string | null> => {
   if (shellCache) return shellCache;
   const first = staticSlugs[0];
   if (!first) return null;
   const res = await env.ASSETS.fetch(new URL(`https://internal/watch/${first}/`));
   if (!res.ok) return null;
-  shellCache = await res.text();
+  const html = await res.text();
+  // ⭐ 2026-12-16 fix：Astro 將 Player／WatchButton module script tag 放喺 <main> 入面，
+  // replace <main> 時成個剝走 → 長尾頁冇 Player JS 就「完全停低」。呢度先抽出 src，render 完補返。
+  moduleScripts = [...html.matchAll(/<script type="module"[^>]*src="(\/_astro\/[^"]+\.js)"/g)].map((m) => m[1]);
+  shellCache = html;
   return shellCache;
 };
 
@@ -308,12 +313,14 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   // replace title / desc / main；並補 og:image／twitter:image（static 頁由 Base.astro image prop 出，呢邊手動同步）
   const thumb = `${url.origin}/img/ext?u=${encodeURIComponent(title.poster)}`;
   const ogMeta = `<meta property="og:image" content="${thumb}" />\n<meta name="twitter:image" content="${thumb}" />`;
+  // 補返被 replace <main> 剝走嘅 module script（Player/WatchButton）— 冇就停低播唔到
+  const modTags = moduleScripts.map((src) => `<script type="module" src="${src}"></script>`).join("\n");
   let html = s
     .replace(/<title>.*?<\/title>/, `<title>${esc(title.name)} 线上观看 — 剧汇 JUHUI</title>`)
     .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(title.synopsis || `${title.name} 高清线上观看`)}"`)
     .replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${url.origin}/watch/${slug}"`)
     .replace(/<meta name="twitter:card" content="summary_large_image" \/>/, `<meta name="twitter:card" content="summary_large_image" />\n${ogMeta}`)
-    .replace(/<main>([\s\S]*?)<\/main>/, `<main>${main}</main>`);
+    .replace(/<main>([\s\S]*?)<\/main>/, `<main>${main}${modTags}</main>`);
 
   return new Response(html, {
     headers: {
