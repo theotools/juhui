@@ -36,6 +36,14 @@ jobs:
         with: { node-version: '22', cache: npm }
       - run: npm ci
 
+      - name: 片庫保險（cache 斷鏈時由 gzip 種子還原）
+        run: |
+          if [ ! -s src/data/generated/library.json ]; then
+            echo "cache miss → 用種子"
+            node -e "const z=require('zlib'),f=require('fs');f.writeFileSync('src/data/generated/library.json', z.gunzipSync(f.readFileSync('src/data/generated/library-seed.json.gz')))"
+          fi
+
+
       - name: 採集
         env:
           MAX_PAGES: ${{ github.event.inputs.max_pages || '40' }}

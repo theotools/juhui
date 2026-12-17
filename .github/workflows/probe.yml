@@ -13,13 +13,33 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
+      # library.json 唔入 git — probe 要喺全庫上做（之前空轉）
+      - uses: actions/cache/restore@v4
+        with:
+          path: src/data/generated/library.json
+          key: library-probe-${{ github.run_id }}
+          restore-keys: |
+            library-${{ runner.os }}-
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm }
       - run: npm ci
 
+      - name: 片庫保險（cache miss 時由 gzip 種子還原）
+        run: |
+          if [ ! -s src/data/generated/library.json ]; then
+            node -e "const z=require('zlib'),f=require('fs');f.writeFileSync('src/data/generated/library.json', z.gunzipSync(f.readFileSync('src/data/generated/library-seed.json.gz')))"
+          fi
+
       - name: 探測死鏈
         run: npm run probe
         env: { CONC: '16', SAMPLE: '800' }
+
+      - name: 存返 cache（畀下輪 sync/probe 用）
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: src/data/generated/library.json
+          key: library-probe-${{ github.run_id }}
 
       - name: Commit
         run: |
