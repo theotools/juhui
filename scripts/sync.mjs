@@ -349,6 +349,8 @@ try {
   old = JSON.parse(await readFile(OUT, 'utf8'));
 } catch {}
 try {
+  // smoke 測試用 NO_SEED=1（假接口 20 部，唔想併入全庫）
+  if (process.env.NO_SEED === '1') throw new Error('seed disabled');
   const seeded = JSON.parse(gunzipSync(await readFile(SEED)).toString('utf8'));
   if (seeded.length > old.length) {
     // 現有庫細過種子（cache 爛咗）→ 以種子做底，現有庫（若比種子新）後覆蓋

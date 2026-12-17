@@ -64,7 +64,7 @@ const run = () =>
   new Promise((resolve, reject) => {
     const p = spawn(process.execPath, ['scripts/sync.mjs'], {
       stdio: 'inherit',
-      env: { ...process.env, MAX_PAGES: String(PAGES), CONCURRENCY: '2' },
+      env: { ...process.env, MAX_PAGES: String(PAGES), CONCURRENCY: '2', NO_SEED: '1' },
     });
     p.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`sync exit ${code}`))));
   });
