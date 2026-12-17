@@ -19,6 +19,8 @@ interface Episode {
 }
 interface Line {
   name: string;
+  weight?: number;
+  speed?: number;
   episodes: Episode[];
 }
 interface Title {
@@ -129,6 +131,38 @@ const ranges = (maxEp: number) => {
   return out;
 };
 
+/** ── 線路分組（iKanPP 式）— 同 src/lib/linegroup.ts 同邏輯（Functions 唔 import src，內嵌）── */
+const PRETTY_LINE: Record<string, string> = {
+  hym3u8: '4K极速', huya: '4K极速',
+  jinyingm3u8: '高清专线', jinying: '高清专线',
+  hnm3u8: '蓝光专线', hongniu: '蓝光专线',
+  ffm3u8: '海外专线', feifan: '海外专线',
+  bfzym3u8: '蓝光备用', baofeng: '蓝光备用',
+};
+const prettyLine = (raw: string) => {
+  const k = String(raw ?? '').trim();
+  if (PRETTY_LINE[k]) return PRETTY_LINE[k];
+  return k.replace(/m3u8$/i, '').replace(/[_-]+$/, '').trim() || k;
+};
+const isPrefLine = (l: { weight?: number }) => (l.weight ?? 5) >= 7;
+
+/** 兩組線路 HTML（同 static Player.astro 完全相同結構） */
+function renderLineGroups(all: Line[]) {
+  const idx = all.map((l, i) => ({ l, i }));
+  const pref = idx.filter(({ l }) => isPrefLine(l));
+  const alt = idx.filter(({ l }) => !isPrefLine(l));
+  const chip = ({ l, i }: { l: Line; i: number }, tag: boolean) =>
+    `<button data-i="${i}" data-group="${tag ? 'pref' : 'alt'}" title="${esc(l.name)}"><span class="d"></span>${esc(prettyLine(l.name))}${tag ? '<span class="tag">官方直连</span>' : ''}<span class="ms" id="ms${i}"></span></button>`;
+  let out = '';
+  if (pref.length) {
+    out += `<div class="lgroup"><div class="lghd"><b>官方无广告线路</b><span class="cnt">${pref.length} 条</span></div><div class="row" data-group="pref" id="prefRow">${pref.map((x) => chip(x, true)).join('')}</div></div>`;
+  }
+  if (alt.length) {
+    out += `<details class="lgroup alt"><summary class="lghd"><span class="tri">▾</span><b>普通采集线路</b><span class="cnt">${alt.length} 条</span><span class="tag-ad">含广告 · 备用</span></summary><p class="lg-note">来自互联网第三方采集源，部分含片头跑马灯广告。</p><div class="row" data-group="alt" id="altRow">${alt.map((x) => chip(x, false)).join('')}</div></details>`;
+  }
+  return out;
+}
+
 const renderMain = (t: Title, chunk: Title[], site: string) => {
   const kindLabel = KIND_LABEL[t.kind] ?? '剧集';
   const lines = (t.lines ?? []).filter((l) => l.episodes?.length);
@@ -138,7 +172,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
 
   const payload = JSON.stringify(
     lines.map((l) => ({
-      name: l.name,
+      name: prettyLine(l.name),
       url: l.episodes[0]?.url ?? '',
       eps: Object.fromEntries(l.episodes.map((e) => [e.n, e.url])),
       // 源 weight＋probe 測速（KB/s）— 同 static 頁一致
@@ -146,6 +180,16 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
       speed: (l as { speed?: number }).speed,
     }))
   ).replace(/</g, '\\u003c');
+
+  // 側欄贊助卡（同 components/AdSlot.astro watchSide 版位同款 — Function 冇 ad config，內嵌）
+  const sideAd = `<div class="adbox in-side sticky-ad" data-adbox="watchSide">
+      <a class="ad adcard" href="https://go.nordvpn.net/aff_c?offer_id=15&aff_id=162924&url_id=22500" target="_blank" rel="noopener nofollow sponsored" aria-label="NordVPN — 加密上網，跨境睇劇唔卡頓">
+        <span class="t">睇劇唔卡頓，上網要加密</span>
+        <span class="d">NordVPN 6 機同用，跨境劇源直連，限時 75% 折扣。30 日退款保證。</span>
+        <span class="cta">攞 75% 折扣 ›</span>
+      </a>
+      <span class="adtag">贊助</span>
+    </div>`;
 
   const thumb = `${site}/img/ext?u=${encodeURIComponent(t.poster)}`;
   const ld = JSON.stringify({
@@ -213,16 +257,26 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     </div>
   </div>
   <div class="lines">
-    <div class="lb">播放線路</div>
-    <div class="row" id="lineRow">
-      ${lines.map((l, i) => `<button data-i="${i}" title="${esc(l.name)}"><span class="d"></span>${esc(l.name)}<span class="ms" id="ms${i}"></span></button>`).join('')}
-      <button id="routeBtn" title="切換直連 / 代理"><span class="d"></span><span id="routeTxt">代理</span></button>
-      <button id="switchBtn" title="播放卡頓時撳呢度即刻轉下一條可用線路" style="margin-left:auto">⇄ 卡頓換線</button>
+    <div class="lb">播放线路 <span class="lbcnt">${lines.length} 條</span></div>
+    <div class="curline" id="curline">
+      <div class="cl-meta">
+        <span class="lab">当前线路</span>
+        <span class="badge-ok" id="curBadge">官方直连</span>
+        <b id="curName">—</b>
+        <span class="ms-big" id="curMs"></span>
+      </div>
+      <div class="cl-acts">
+        <button id="routeBtn" class="mini" title="切換直連 / 代理"><span id="routeTxt">代理</span></button>
+        <button id="switchBtn" title="播放卡顿？点这里立即切换下一条可用线路">⇄ 卡顿？换一条</button>
+      </div>
     </div>
+    ${renderLineGroups(lines)}
   </div>
   <script type="application/json" id="lineData">${payload}</script>
 
   <!-- iKanPP 式雙欄：同 static watch 頁一致；Function 頁冇廣告 config，側欄得相關推薦 -->
+  <div>${sideAd.replace('in-side sticky-ad', 'msponsor')}</div>
+
   <div class="wgrid">
     <div class="wmain">
       <div class="wtitle">
@@ -255,9 +309,10 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     </div>
 
     <aside class="wside">
+      <div>${sideAd}</div>
       <div class="sidebox">
         <h3>相关推荐</h3>
-        ${rel.length ? rel.map((r) => `<a class="sitem" href="/watch/${esc(r.slug)}">
+        ${rel.length ? rel.map((r) => `<a class="sitem" href="/title/${esc(r.slug)}">
           <img src="${posterUrl(r.poster)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
           <span class="m"><span class="t" data-tw="${esc(r.nameTw ?? '')}">${esc(r.name)}</span>
           <span class="s">${esc(r.year ?? '')} · ${esc(r.status ?? '')}</span></span></a>`).join('') : ''}
@@ -293,6 +348,24 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
         a.setAttribute('aria-current', a.getAttribute('data-n') === q ? 'true' : 'false');
       });
       stage.dataset.ep = q;
+      // 當前線路卡同步（同 static Player 一致：badge 跟組別、名同 ms 由播放邏輯寫）
+      (function () {
+        var rowBtns = [].slice.call(document.querySelectorAll('.lines .row button[data-i]'));
+        function paintCur() {
+          var on = document.querySelector('.lines button.on');
+          if (!on) return;
+          var nm = document.getElementById('curName');
+          var bg = document.getElementById('curBadge');
+          var ms = document.getElementById('curMs');
+          if (nm) nm.textContent = (on.textContent || '').replace('官方直连', '').trim();
+          if (bg) bg.textContent = on.dataset.group === 'pref' ? '官方直连' : '采集备用';
+          if (ms) ms.textContent = '';
+        }
+        document.querySelector('.lines')?.addEventListener('click', function (e) {
+          if (e.target.closest('button[data-i]')) setTimeout(paintCur, 0);
+        });
+        setTimeout(paintCur, 300);
+      })();
     })();
   </script>`;
 };
