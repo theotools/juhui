@@ -229,6 +229,8 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     <span style="color:rgba(255,255,255,.7)">${esc(t.name)}</span>
   </div>
 
+  <div class="wgrid">
+    <div class="wmain">
   <div class="stage" data-slug="${esc(t.slug)}" data-ep="1"
     data-name="${esc(t.name)}" data-nametw="${esc(t.nameTw ?? '')}"
     data-kind="${esc(t.kind)}" data-year="${esc(t.year ?? '')}"
@@ -274,11 +276,6 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
   </div>
   <script type="application/json" id="lineData">${payload}</script>
 
-  <!-- iKanPP 式雙欄：同 static watch 頁一致；Function 頁冇廣告 config，側欄得相關推薦 -->
-  <div>${sideAd.replace('in-side sticky-ad', 'msponsor')}</div>
-
-  <div class="wgrid">
-    <div class="wmain">
       <div class="wtitle">
         <h1 data-tw="${esc(t.nameTw ?? '')}">${esc(t.name)}</h1>
         <div class="sub">
@@ -306,6 +303,8 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
           ${eps.map((n) => `<a href="/watch/${esc(t.slug)}?ep=${n}" data-n="${n}">${n}</a>`).join('')}
         </div>
       </div>
+
+      <div>${sideAd.replace('in-side sticky-ad', 'msponsor')}</div>
     </div>
 
     <aside class="wside">
