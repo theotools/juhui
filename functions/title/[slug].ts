@@ -29,6 +29,8 @@ interface Title {
   status?: string;
   episodes?: number;
   genres?: string[];
+  lang?: string;
+  quality?: string;
   region?: string;
   poster: string;
   synopsis?: string;
@@ -53,6 +55,8 @@ const KIND_LABEL: Record<string, string> = {
 /** module-scope cache：layout 殼 + 片庫分塊（isolate 重用） */
 let shellCache: string | null = null;
 let indexCache: Record<string, number> | null = null;
+let indexAt = 0; // isolate 常駐會食舊版 index（sync 每2-6小時刷新）— 5 分鐘過就重讀
+const INDEX_TTL = 5 * 60_000;
 const chunkCache = new Map<number, Title[]>();
 
 const posterUrl = (p: string, size = 'w342') => {
@@ -85,7 +89,8 @@ const shell = async (env: Env): Promise<string | null> => {
 };
 
 const chunkOf = async (env: Env, url: URL, slug: string): Promise<Title | null> => {
-  if (!indexCache) {
+  if (!indexCache || Date.now() - indexAt > INDEX_TTL) {
+    indexAt = Date.now();
     const res = await env.ASSETS.fetch(new URL('/lib/index.json', url));
     if (!res.ok) return null;
     indexCache = JSON.parse(await res.text()) as Record<string, number>;

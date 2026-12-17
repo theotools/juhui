@@ -27,6 +27,9 @@ export interface Title {
   region: string;
   poster: string;
   synopsis: string;
+  /** 语言（macCMS vod_lang：国语/粤语/英语…）／画质（status+version 推断：4K/蓝光/1080P） */
+  lang?: string;
+  quality?: string;
   /** 導演／主要演員（macCMS vod_director / vod_actor） */
   director?: string[];
   actors?: string[];

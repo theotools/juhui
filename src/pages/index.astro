@@ -7,31 +7,48 @@ import { topics } from '../data/topics';
 
 const tv = byKind('tv');
 /** iKanPP 式「今日精選」hero 輪播 — 全自動揀片：
- *  新上架優先（updatedAt 72h 內加權）→ 評分 ≥7 → 有海報 → 五頻道唔全同一種。
  *  取 8 部（NO.01–08）；overrides.json heroPinned 名單可以手動釘片（未來擴位） */
+/** hero 揀片 v5 —「最新最熱門」（2026-12-17 用戶拍板要求）：
+ *  ① 質素把關：海報／年份（≥2019 近五年戲）／評分帶 7–9.5
+ *  ② 真線路＋≥2 條線或 ≥3 集；30 日內有更新（唔上死檔案）
+ *  ③ 「熱門」＝ 跨源收錄度（lines 數 — 人氣高採集站先會齊收）主導，
+ *     macCMS vod_hits 播放數加權（sync 回填後自然生效）
+ *  ④ 連載優先：status 唔係「完结／HD」一類完結態嘅劇加分 */
 const HERO_N = 8;
-/** hero pool 四重把關（2026-12-17 實測打磨）：
- *  ① 有海報＋年份正常 ② 有非 dead 真線路 ③ 評分帶 7.0–9.5（滿分 10 多半採集源刷分）
- *  ④ 至少 3 集或 2 條線路（單集假片唔上首頁）；而後 updatedAt 新鮮度主導 */
+const heroYearMin = new Date().getFullYear() - 6;
 const heroOk = (t: typeof catalog[number]) => {
-  if (!t.poster || t.year < 1990 || t.year > new Date().getFullYear()) return false;
+  if (!t.poster || t.year < heroYearMin || t.year > new Date().getFullYear()) return false;
   if ((t.rating ?? 0) < 7 || (t.rating ?? 0) > 9.5) return false;
+  // 預告／花絮／彩蛋唔上首頁（採集源會把預告當「正片」收錄）
+  if (/预告|花絮|彩蛋|幕后|拍摄特辑|先导/.test(t.name)) return false;
+  // 片名基本把關：兩個字以上、唔係「合集/精選/搶先版」類殘片
+  if (t.name.trim().length < 2 || /合集|抢先|先行版|无修|连载中$/.test(t.name)) return false;
   const realLines = (t.lines ?? []).filter((l) => l.health !== 'dead' && l.episodes?.length);
   if (!realLines.length) return false;
+  // 首集 URL 真實存在（啲源 episodes 有紀錄但 URL 空）
+  if (!realLines.some((l) => !!l.episodes[0]?.url)) return false;
   const maxEps = Math.max(...realLines.map((l) => l.episodes.length));
-  return realLines.length >= 2 || maxEps >= 3;
+  if (realLines.length < 2 && maxEps < 3) return false;
+  const recent = Math.max(t.updatedAt ?? 0, (t as { lastSeen?: number }).lastSeen ?? 0);
+  return recent > Date.now() - 30 * 86400_000;
 };
-const heroPool = catalog.filter(heroOk);
-const byFresh = [...heroPool].sort(
-  (a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0) || (b.rating ?? 0) - (a.rating ?? 0)
+/** 熱度分：線路數 ×10 + views/500 + 集數分（24 集封頂）＋連載中 +200 */
+const heatScore = (t: (typeof catalog)[number]) => {
+  const lines = (t.lines ?? []).filter((l) => l.health !== 'dead').length;
+  const eps = Math.min(24, t.episodes ?? 1);
+  const airing = !/(完结|已完结|HD国语版|HD中字|正片)$/.test(t.status ?? '') ? 200 : 0;
+  return lines * 10 + Math.round((t.views ?? 0) / 500) + eps + airing;
+};
+const byHeat = [...catalog.filter(heroOk)].sort(
+  (a, b) => heatScore(b) - heatScore(a) || (b.updatedAt ?? 0) - (a.updatedAt ?? 0)
 );
 // 頻道平衡：先每 kind 抽一條循環，直至填滿 8
-const heroByKind = new Map<string, typeof byFresh>();
-for (const t of byFresh) {
+const heroByKind = new Map<string, typeof byHeat>();
+for (const t of byHeat) {
   const arr = heroByKind.get(t.kind) ?? [];
   if (arr.length < 4) { arr.push(t); heroByKind.set(t.kind, arr); }
 }
-const heroes: typeof byFresh = [];
+const heroes: typeof byHeat = [];
 const kinds = ['tv', 'movie', 'anime', 'short', 'variety'];
 let ki = 0;
 while (heroes.length < HERO_N && kinds.length) {

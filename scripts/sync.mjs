@@ -267,6 +267,7 @@ for (const src of sources) {
             prev.lines.push(l);
           }
           prev.episodes = Math.max(prev.episodes, eps);
+          if (Number(v.vod_hits) || 0) prev.views = Math.max(prev.views ?? 0, Number(v.vod_hits));
           // ── 更新進度日誌（iKanPP 式「更新进度」卡）：status 變化先記，最多 10 條 ──
           {
             const newStatus = String(v.vod_remarks ?? '').slice(0, 40);
@@ -286,6 +287,11 @@ for (const src of sources) {
           // 演職員：邊個源有就補邊個（唔覆蓋已有）
           if (!prev.director?.length && v.vod_director) prev.director = splitCast(v.vod_director, 3);
           if (!prev.actors?.length && v.vod_actor) prev.actors = splitCast(v.vod_actor, 8);
+          if (!prev.lang && v.vod_lang) prev.lang = String(v.vod_lang).slice(0, 12);
+          if (!prev.quality) {
+            const s = String((v.vod_version ? v.vod_version : '') + (v.vod_remarks ?? ''));
+            prev.quality = /4K|2160/i.test(s) ? '4K' : /蓝光|BD\b/i.test(s) ? '蓝光' : /1080/i.test(s) ? '1080P' : '';
+          }
         } else {
           lib.set(key, {
             slug: key,
@@ -295,6 +301,16 @@ for (const src of sources) {
             rating: Math.min(10, Number(v.vod_score) || 0) || undefined,
             status: String(v.vod_remarks ?? '').slice(0, 40),
             episodes: eps,
+            // 语言（macCMS vod_lang）＋画质推断（4K/1080P/蓝光 — 採集站標記多數在 remarks/version）
+            lang: String(v.vod_lang ?? '').slice(0, 12),
+            quality: (() => {
+              const s = String((v.vod_version ? v.vod_version : '') + (v.vod_remarks ?? ''));
+              if (/4K|2160/i.test(s)) return '4K';
+              if (/蓝光|BD\b/i.test(s)) return '蓝光';
+              if (/1080/i.test(s)) return '1080P';
+              if (/72[0-9]P/i.test(s)) return '720P';
+              return '';
+            })(),
             genres: String(v.vod_class ?? '')
               .split(/[,，/]/)
               .map((s) => s.trim())
@@ -305,7 +321,8 @@ for (const src of sources) {
             synopsis: strip(v.vod_content).slice(0, 300),
             director: splitCast(v.vod_director, 3),
             actors: splitCast(v.vod_actor, 8),
-            views: 0,
+            // macCMS 自帶播放數（採集站人氣訊號 — hero「熱門」排序用）
+            views: Number(v.vod_hits) || 0,
             lines,
             source: job.id,
             // deep 抓（經典片）入庫都 keep，免受 STALE_DAYS 誤殺

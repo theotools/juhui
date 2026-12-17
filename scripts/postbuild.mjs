@@ -85,6 +85,7 @@ const run = async () => {
   // 前端篩選時並行 fetch 全部相關塊（immutable、browser 永久 cache），全庫即時過濾。
   const FACET_SIZE = 500;
   const facetIndex = {};
+  // row 格式（2026-12-17 v2 十二欄）：[slug,name,year,region,genres,rating,status,poster,views,lang,quality,episodes]
   const slimRow = (t) => [
     t.slug,
     String(t.name ?? '').slice(0, 30),
@@ -95,6 +96,31 @@ const run = async () => {
     String(t.status ?? '').slice(0, 12),
     t.poster || '',
     t.views || 0,
+    (function inferLang(t) {
+      if (t.lang) return String(t.lang).slice(0, 10);
+      const s = String(t.status ?? '');
+      if (/国语|普通话|中文/.test(s)) return '国语';
+      if (/粤语|粤配|港配/.test(s)) return '粤语';
+      if (/英语|英文版/.test(s)) return '英语';
+      if (/日语|日文版/.test(s)) return '日语';
+      if (/韩语|韩文版/.test(s)) return '韩语';
+      // region 兜底
+      const r = String(t.region ?? '');
+      if (r === '韩国') return '韩语';
+      if (r === '日本') return '日语';
+      if (r === '欧美') return '英语';
+      if (r === '华语') return '国语';
+      return '';
+    })(t),
+    (function inferQ(t) {
+      if (t.quality) return t.quality;
+      const s = String(t.status ?? '') + (t.lines ?? []).map((l) => l.name).join(' ');
+      if (/4K|2160/i.test(s)) return '4K';
+      if (/蓝光|BD\b/i.test(s)) return '蓝光';
+      if (/1080|1080zyk/.test(s)) return '1080P';
+      return '';
+    })(t),
+    t.episodes || 0,
   ];
   for (const kind of ['movie', 'tv', 'anime', 'variety', 'short']) {
     const items = rows.filter((t) => t?.kind === kind);

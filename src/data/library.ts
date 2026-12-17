@@ -58,6 +58,28 @@ function bucketRegion(region: unknown): string {
   return r;
 }
 
+/** 语言／画质推断（同 postbuild 同規則 — status 文字＋region 兜底） */
+function inferLang(st: string, region: string): string {
+  const s = st ?? '';
+  if (/国语|普通话|中文/.test(s)) return '国语';
+  if (/粤语|粤配|港配/.test(s)) return '粤语';
+  if (/英语|英文版/.test(s)) return '英语';
+  if (/日语|日文版/.test(s)) return '日语';
+  if (/韩语|韩文版/.test(s)) return '韩语';
+  if (region === '韩国') return '韩语';
+  if (region === '日本') return '日语';
+  if (region === '欧美') return '英语';
+  if (region === '华语') return '国语';
+  return '';
+}
+function inferQuality(st: string, lines?: { name: string }[]): string {
+  const s = String(st ?? '') + (lines ?? []).map((l) => l.name).join(' ');
+  if (/4K|2160/i.test(s)) return '4K';
+  if (/蓝光|BD\b/i.test(s)) return '蓝光';
+  if (/1080|1080zyk/i.test(s)) return '1080P';
+  return '';
+}
+
 function normalize(t: Title): Title {
   const o = ov[t.slug];
   const list = (v: unknown, max: number): string[] =>
@@ -73,6 +95,8 @@ function normalize(t: Title): Title {
     episodes: t.episodes ?? 1,
     director: list(t.director, 3),
     actors: list(t.actors, 8),
+    lang: t.lang || inferLang(t.status ?? '', bucketRegion(t.region)),
+    quality: t.quality || inferQuality(t.status ?? '', t.lines as { name: string }[] | undefined),
   };
   return o ? { ...base, name: o.name ?? base.name, status: o.status ?? base.status } : base;
 }

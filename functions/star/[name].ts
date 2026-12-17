@@ -14,6 +14,8 @@ interface Env {
 
 let shellCache: string | null = null;
 let starIndex: Record<string, number> | null = null;
+let starIndexAt = 0;
+const STAR_TTL = 5 * 60_000;
 const chunkCache = new Map<number, [string, Row[]][]>();
 
 /** rows = [slug, name, year, status, poster, kind] */
@@ -52,7 +54,8 @@ const shell = async (env: Env): Promise<string | null> => {
 };
 
 const filmographyOf = async (env: Env, url: URL, name: string): Promise<Row[] | null> => {
-  if (!starIndex) {
+  if (!starIndex || Date.now() - starIndexAt > STAR_TTL) {
+    starIndexAt = Date.now();
     const res = await env.ASSETS.fetch(new URL('/lib/star-index.json', url));
     if (!res.ok) return null;
     starIndex = JSON.parse(await res.text()) as Record<string, number>;

@@ -35,9 +35,58 @@ const tickers = [...all]
 const base = `/${kind}`;
 const href = (p: number) => (p === 1 ? base : `${base}/${p}`);
 
-const YRS = ['全部', '2026', '2025', '2024', '2023', '2022 及更早'];
 const SORTS = ['最新更新', '评分最高', '最多播放'];
-const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热血', '真人秀'];
+/* ── iKanPP 式多維篩選 chips — 由本頻道實際片庫動態生成（唔會出空 chip）── */
+// 类型：全部類目按出現次數排序，取頭 22
+const genreCount = new Map<string, number>();
+for (const t of all) for (const g of t.genres ?? []) genreCount.set(g, (genreCount.get(g) ?? 0) + 1);
+const GENRES = ['全部', ...[...genreCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 22).map(([g]) => g)];
+// 语言：macCMS vod_lang 分布（sync 回填後有；未有資料時自動得「全部」）
+/** 语言推断（同 postbuild 同規則）：status 文字 → 常見語言；region 兜底 */
+const inferLang = (st: string, region: string): string => {
+  const s = st ?? '';
+  if (/国语|普通话|中文/.test(s)) return '国语';
+  if (/粤语|粤配|港配/.test(s)) return '粤语';
+  if (/英语|英文版/.test(s)) return '英语';
+  if (/日语|日文版/.test(s)) return '日语';
+  if (/韩语|韩文版/.test(s)) return '韩语';
+  if (region === '韩国') return '韩语';
+  if (region === '日本') return '日语';
+  if (region === '欧美') return '英语';
+  if (region === '华语') return '国语';
+  return '';
+};
+const langCount = new Map<string, number>();
+for (const t of all) {
+  const l = (t as { lang?: string }).lang || inferLang(t.status ?? '', t.region ?? '');
+  if (l) langCount.set(l, (langCount.get(l) ?? 0) + 1);
+}
+const LANGS = ['全部', ...[...langCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 9).map(([g]) => g)];
+// 画质：status/version 推断值分布
+const inferQuality = (st: string, lines?: { name: string; weight?: number }[]): string => {
+  const s = String(st ?? '') + (lines ?? []).map((l) => l.name).join(' ');
+  if (/4K|2160/i.test(s)) return '4K';
+  if (/蓝光|BD\b/i.test(s)) return '蓝光';
+  if (/1080/i.test(s)) return '1080P';
+  return '';
+};
+const qCount = new Map<string, number>();
+for (const t of all) {
+  const q = (t as { quality?: string }).quality || inferQuality(t.status ?? '', t.lines ?? []);
+  if (q) qCount.set(q, (qCount.get(q) ?? 0) + 1);
+}
+const QUALITIES = ['全部', ...[...qCount.entries()].sort((a, b) => b[1] - a[1]).map(([g]) => g)];
+// 年份：近六年逐年＋更早
+const thisYear = new Date().getFullYear();
+const yearCount = new Map<number, number>();
+for (const t of all) if (t.year >= thisYear - 6) yearCount.set(t.year, (yearCount.get(t.year) ?? 0) + 1);
+const YRS = [
+  '全部',
+  ...[...yearCount.entries()].sort((a, b) => b[0] - a[0]).map(([y]) => String(y)),
+  ...(all.some((t) => t.year < thisYear - 6) ? [String(thisYear - 7) + ' 及更早'] : []),
+];
+// 状态：連載中／已完結 二元（由 status 文字推斷）
+const STATES = ['全部', '连载中', '已完结'];
 ---
 <Base
   title={`${meta.label}${page > 1 ? ` 第${page}页` : ''} — 剧汇 JUHUI`}
@@ -75,7 +124,14 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
   )}
 
   <div class="filters" data-filters>
-    {([['type', '类型', GENRES], ['region', '地区', meta.regions], ['year', '年份', YRS]] as [string, string, string[]][]).map(
+    {([
+      ['type', '类型', GENRES],
+      ['region', '地区', meta.regions],
+      ['lang', '语言', LANGS],
+      ['year', '年份', YRS],
+      ['quality', '画质', QUALITIES],
+      ['state', '状态', STATES],
+    ] as [string, string, string[]][]).filter(([, , opts]) => opts.length > 1).map(
       ([facet, lab, opts]) => (
         <div class="frow" data-filter-row>
           <span class="lab">{lab}</span>
@@ -85,6 +141,10 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
         </div>
       )
     )}
+    <div class="frow" id="resultBar" style="border-top:1px solid var(--line);padding-top:9px;margin-top:2px">
+      <span class="lab">结果</span>
+      <span style="font-size:12px;color:rgba(255,255,255,.75)">共有 <b id="hitsAll" style="color:var(--acc)">—</b> 个筛选结果</span>
+    </div>
   </div>
 
   <div class="sortbar">
@@ -133,7 +193,8 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
     const KIND2: Record<string, string> = { 剧集: 'tv', 电影: 'movie', 短剧: 'short', 动漫: 'anime', 综艺: '综艺' };
 
     /** facet chunk 緩存（同一頁面 session 內篩完又篩唔使重新下載） */
-    type Row = [string, string, number, string, string, number, string, string, number];
+    // row 十二欄：[slug,name,year,region,genres,rating,status,poster,views,lang,quality,episodes]
+    type Row = [string, string, number, string, string, number, string, string, number, string, string, number];
     let facetCache: Row[] | null = null;
 
     /**
@@ -186,6 +247,7 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
       let hits: Row[] = [];
       if (rows && rows.length) {
         const buckets = state.region && state.region !== '全部' ? regionBuckets(state.region) : null;
+        const isEnd = (s: string) => /完|HD国语|HD中字|正片/.test(s);
         hits = rows.filter((x) => {
           if (state.type && state.type !== '全部' && !x[4].includes(state.type)) return false;
           if (buckets && !buckets.includes(x[3] ?? '')) return false;
@@ -195,6 +257,11 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
               if (Number.isFinite(n) && x[2] > n) return false;
             } else if (String(x[2]) !== state.year.replace(/[^\d]/g, '')) return false;
           }
+          // 语言／画质／狀態（2026-12-17 iKanPP 多維版）
+          if (state.lang && state.lang !== '全部' && !(x[9] ?? '').includes(state.lang)) return false;
+          if (state.quality && state.quality !== '全部' && x[10] !== state.quality) return false;
+          if (state.state === '连载中' && isEnd(x[6] ?? '') && !(x[11] > 0 && /更新/.test(x[6] ?? ''))) return false;
+          if (state.state === '已完结' && !isEnd(x[6] ?? '')) return false;
           return true;
         });
       } else {
@@ -209,7 +276,7 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
             hits = old
               .filter((x) => x.k === kindKey)
               .filter((x) => !buckets || buckets.includes(x.r))
-              .map((x) => [x.s, x.n, x.y, x.r, x.g, x.sc, x.st, x.p, 0] as Row);
+              .map((x) => [x.s, x.n, x.y, x.r, x.g, x.sc, x.st, x.p, 0, '', '', 0] as Row);
           }
         } catch {}
       }
@@ -220,6 +287,10 @@ const GENRES = ['全部', '古装', '悬疑', '爱情', '喜剧', '动作', '热
       if (sortKey === '评分最高') hits.sort((a, b) => num(b, 5) - num(a, 5));
       else if (sortKey === '最多播放') hits.sort((a, b) => num(b, 8) - num(a, 8) || num(b, 5) - num(a, 5));
       else hits.sort((a, b) => num(b, 2) - num(a, 2) || num(b, 5) - num(a, 5));
+
+      // iKanPP 式右下結果總數
+      const hitsAll = document.getElementById('hitsAll');
+      if (hitsAll) hitsAll.textContent = hits.length.toLocaleString();
 
       if (hits.length > 24) {
         // 跨頁結果足夠 → crossGrid 顯示頭 120 部＋「載入更多」

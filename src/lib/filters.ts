@@ -56,6 +56,19 @@ function cardHit(card: HTMLElement, state: Record<string, string>): boolean {
       if (!want.some((w) => region === w || region.includes(w))) return false;
     } else if (facet === 'year') {
       if (!yearHit(value, Number(card.dataset.year) || 0)) return false;
+    } else if (facet === 'lang') {
+      // 语言 chip：data-lang 空白代表「未標記」— 揀咗具體語言時未標記都出（唔好突然清空）
+      const want = norm(value);
+      const has = norm(card.dataset.lang);
+      if (has && !has.includes(want)) return false;
+    } else if (facet === 'quality') {
+      if ((card.dataset.quality ?? '') !== value) return false;
+    } else if (facet === 'state') {
+      // 狀態二元：連載中 = status 未含完結字眼；已完结相反
+      const st = norm(card.querySelector('.badge')?.textContent ?? '');
+      const isEnd = /完|hd国语|hd中字|正片/.test(st);
+      if (value === '连载中' && isEnd) return false;
+      if (value === '已完结' && !isEnd) return false;
     }
   }
   return true;
