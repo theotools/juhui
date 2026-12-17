@@ -32,6 +32,7 @@ const quickEps = Array.from({ length: Math.min(maxEp, 24) }, (_, i) => i + 1);
   title={`${item.name} ${item.year ? `(${item.year}) ` : ''}线上看 — 剧汇 JUHUI`}
   desc={item.synopsis || `${item.name}${maxEp > 1 ? ` 全${maxEp}集` : ''}高清完整版线上看，剧汇 JUHUI 免费在线播放。`}
   image={`${site}/img/ext?u=${encodeURIComponent(item.poster)}`}
+  canonical={`${site}/title/${encodeURIComponent(item.slug)}`}
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={ld(titleLd(site, item))} />

@@ -1,4 +1,5 @@
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
 
 /**
  * macCMS 採集：多源抓取 → 以「片名+年份」去重 → 同片多源合併線路
@@ -341,8 +342,21 @@ for (const src of sources) {
 
 // 併入舊資料（保留 lastSeen，令 STALE_DAYS 有意義）
 let old = [];
+/** 災難 fallback：CI cache 斷鏈（restore 到舊/空版）時，由 git 內嘅 gzip 種子補回全庫。
+ *  2026-12-17 事故：cache 鏈斷 → 每輪 sync 由零起，58,741 部連 keep 旗一齊消失、全站 404。 */
+const SEED = 'src/data/generated/library-seed.json.gz';
 try {
   old = JSON.parse(await readFile(OUT, 'utf8'));
+} catch {}
+try {
+  const seeded = JSON.parse(gunzipSync(await readFile(SEED)).toString('utf8'));
+  if (seeded.length > old.length) {
+    // 現有庫細過種子（cache 爛咗）→ 以種子做底，現有庫（若比種子新）後覆蓋
+    const have = new Set(old.map((x) => x.slug));
+    const fresh = old.filter((x) => x.keep || !seeded.some((s) => s.slug === x.slug));
+    old = [...seeded, ...fresh];
+    console.log(`⚠️ 讀到種子 fallback：現庫 ${have.size} 部 < 種子 ${seeded.length} 部 → 合併回 ${old.length} 部`);
+  }
 } catch {}
 
 for (const t of old) {

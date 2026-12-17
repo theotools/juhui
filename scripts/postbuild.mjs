@@ -171,7 +171,10 @@ const run = async () => {
     }
   }
   const starIndex = {};
-  const starNames = [...starMap.keys()];
+  /** sitemap 只收 ≥2 部作品嘅演員（2026-12-17）：87,881 名之中 56,612 個只演 1 部 —
+   *  薄頁塞爆 sitemap 會食晒 crawl budget，拖累 title 頁收錄。1 部作品嘅 /star/ 頁仍然行得通，只係唔餵 sitemap。 */
+  const starNames = [...starMap.keys()].filter((n) => (starMap.get(n)?.length ?? 0) >= 2);
+  const starAll = starMap.size;
   const starChunks = [];
   for (let i = 0; i < starNames.length; i += STAR_CHUNK) {
     const names = starNames.slice(i, i + STAR_CHUNK);
@@ -242,7 +245,7 @@ const run = async () => {
   } catch {}
 
   console.log(
-    `postbuild: ${rows.length} 部 → ${nChunks} 個分塊 · static watch 頁 ${staticSlugs.length} 部 · sitemap-tail ${tail.length} 條 URL（${nFiles} 檔）· 演員 ${starNames.length} 名（${starChunks.length} 塊 / ${nStarFiles} 檔 sitemap）`
+    `postbuild: ${rows.length} 部 → ${nChunks} 個分塊 · static watch 頁 ${staticSlugs.length} 部 · sitemap-tail ${tail.length} 條 URL（${nFiles} 檔）· 演員 sitemap ${starNames.length}/${starAll} 名（≥2 部；${starChunks.length} 塊 / ${nStarFiles} 檔）`
   );
 };
 

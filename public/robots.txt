@@ -10,8 +10,20 @@ Disallow: /admin-ads
 # 工具位唔畀爬蟲掂：/api*、/track 係內部接口，爬咗純燒 Functions quota（100k/日）
 Disallow: /api/
 Disallow: /track
-# 圖片代理：唔畀 AI 爬蟲拎（Googlebot 照畀 — 搜尋縮圖要佢）
-Disallow: /img/
+# 圖片代理 /img/ 保持開放（Googlebot 要抓縮圖）— AI 爬蟲各自 group 已封。
+# Googlebot / Googlebot-Image：/img/ 必須開放（og:image 同 VideoObject thumbnail 都經 /img/ext）
+# 其餘工具位照封，避免燒 Functions quota
+User-agent: Googlebot
+User-agent: Googlebot-Image
+User-agent: AdsBot-Google
+Allow: /
+Disallow: /search
+Disallow: /me
+Disallow: /live
+Disallow: /admin
+Disallow: /api/
+Disallow: /track
+
 # Bing/AI 爬蟲尊重 Crawl-delay（Googlebot 唔理呢行，用 Search Console 控制爬速）
 Crawl-delay: 3
 

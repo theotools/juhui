@@ -23,6 +23,16 @@ const {
 
 const site = Astro.site?.origin ?? 'https://juhuitv.app';
 const path = Astro.url.pathname;
+/** 詳情/播放頁 canonical 統一面：同 sitemap loc 對齊（無尾 slash、URL encode）。
+ *  其他 listing 頁（/tv/ 等）保持 Astro 原樣（sitemap 都帶 slash）。 */
+const canonHref = (() => {
+  if (canonical) return canonical;
+  const clean = path === '/' ? '/' : path.replace(/\/+$/, '');
+  if (/^\/(title|watch)\//.test(clean)) {
+    return site + clean.split('/').map((seg, i) => (i > 1 ? encodeURIComponent(decodeURIComponent(seg)) : seg)).join('/');
+  }
+  return new URL(path, site).href;
+})();
 const beacon = import.meta.env.PUBLIC_CF_BEACON;
 
 const navs: [string, string][] = [
@@ -56,7 +66,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
     <meta name="apple-mobile-web-app-title" content="剧汇" />
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="alternate" type="application/rss+xml" title="剧汇最新上架" href="/feed.xml" />
-    <link rel="canonical" href={canonical ?? new URL(path, site).href} />
+    <link rel="canonical" href={canonHref} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={desc} />

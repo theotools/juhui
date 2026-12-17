@@ -45,6 +45,15 @@ interface Env {
   ASSETS: Fetcher;
   TMDB_BASE?: string;
 }
+/** 真 404 status（唔好直接回 ASSETS.fetch 404.html — 佢會係 200，Google 當軟 404） */
+const notFound = async (env: Env): Promise<Response> => {
+  const r = await env.ASSETS.fetch(new URL('https://internal/404.html'));
+  return new Response(r.body, {
+    status: 404,
+    headers: { 'content-type': 'text/html;charset=UTF-8', 'cache-control': 'public, max-age=0, s-maxage=3600' },
+  });
+};
+
 
 const KIND_LABEL: Record<string, string> = {
   tv: '剧集',
@@ -304,7 +313,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     const title = await chunkOf(env, url, slug);
   if (!title) {
     // 真冇呢部片 → 照 static 404
-    return env.ASSETS.fetch(new URL('https://internal/404.html'));
+    return notFound(env);
   }
 
   // 3. 殼 + 內容

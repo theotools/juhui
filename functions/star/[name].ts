@@ -11,6 +11,15 @@ import staticSlugs from '../_static-slugs.json';
 interface Env {
   ASSETS: Fetcher;
 }
+/** 真 404 status（唔好直接回 ASSETS.fetch 404.html — 佢會係 200，Google 當軟 404） */
+const notFound = async (env: Env): Promise<Response> => {
+  const r = await env.ASSETS.fetch(new URL('https://internal/404.html'));
+  return new Response(r.body, {
+    status: 404,
+    headers: { 'content-type': 'text/html;charset=UTF-8', 'cache-control': 'public, max-age=0, s-maxage=3600' },
+  });
+};
+
 
 let shellCache: string | null = null;
 let starIndex: Record<string, number> | null = null;
@@ -122,10 +131,10 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const url = new URL(request.url);
 
   const rows = await filmographyOf(env, url, name);
-  if (!rows?.length) return env.ASSETS.fetch(new URL('https://internal/404.html'));
+  if (!rows?.length) return notFound(env);
 
   const s = await shell(env);
-  if (!s) return env.ASSETS.fetch(new URL('https://internal/404.html'));
+  if (!s) return notFound(env);
   const main = renderMain(name, rows, url.origin);
 
   let html = s
