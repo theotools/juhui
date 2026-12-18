@@ -220,14 +220,16 @@ const run = async () => {
       path.join(outDir, 'status.json'),
       JSON.stringify(Object.fromEntries(allRows.map((t) => [t.slug, String(t.status ?? '').slice(0, 14)])))
     );
+    // 指標檔刻意寫兩份：目錄內一份（debug 用）、/lib/idx-meta.json 一份（前端實際讀）。
+    // 放喺 hash 目錄之外，係為咗唔想食到 /lib/idx/* 嘅 immutable 快取。
     await writeFile(
       path.join(outDir, 'meta.json'),
       JSON.stringify({ dir: `/lib/idx/${hash}`, n: nSearch, total: encRows.length, hosts })
     );
-    // meta.json 指去最新 build（HTML 經 no-cache 拎，永遠跟到最新）
-    await writeFile(path.join(idxDir, 'meta.json'), JSON.stringify({ dir: `/lib/idx/${hash}`, n: nSearch, total: encRows.length, hosts }));
-    await mkdir(PUB, { recursive: true });
-    await writeFile(path.join(PUB, 'idx-meta.json'), JSON.stringify({ dir: `/lib/idx/${hash}` }));
+    await writeFile(
+      path.join(DIST_LIB, 'idx-meta.json'),
+      JSON.stringify({ dir: `/lib/idx/${hash}`, n: nSearch, total: encRows.length, hosts })
+    );
   }
 
   // ── 3.6 演員 filmography chunks（2026-12-16：演員人名 SEO 頁 /star/<名>）──

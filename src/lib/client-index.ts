@@ -33,7 +33,7 @@ const notify = () => waiters.forEach((f) => f());
 async function getMeta(): Promise<Meta | null> {
   if (meta) return meta;
   if (!metaPromise) {
-    metaPromise = fetch('/lib/idx/meta.json', { cache: 'no-cache' })
+    metaPromise = fetch('/lib/idx-meta.json', { cache: 'no-cache' })
       .then((r) => (r.ok ? (r.json() as Promise<Meta>) : null))
       .then((m) => (meta = m))
       .catch(() => null);

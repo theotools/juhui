@@ -2,12 +2,24 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# 客戶端索引分塊（檔名含 build hash，內容不可變）
+# 客戶端索引分塊（路徑含 build hash，內容不可變）
 /lib/idx/*
   Cache-Control: public, max-age=31536000, immutable
 
 # 其他 lib 資料（chunk／facet／star，檔名固定、內容每次 build 會變）
-/lib/*.json
+# 註：索引指標刻意用 /lib/idx-meta.json（唔喺 /lib/idx/ 之下），
+#     咁就唔會食到上面嘅 immutable，改由最尾 /* 嗰條 max-age=0 強制驗證。
+/lib/chunk-*
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+/lib/facet-*
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+/lib/star-*
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+/lib/index.json
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+/lib/facet-index.json
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+/lib/star-index.json
   Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
 
 /img/*
