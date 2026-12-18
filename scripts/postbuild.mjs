@@ -152,10 +152,13 @@ const run = async () => {
       .digest('hex')
       .slice(0, 8);
     const idxDir = path.join(DIST_LIB, 'idx');
-    // 舊 build 目錄清走（最多留 2 個，避免部署愈嚟愈大）
+    // 舊 build 目錄：如果 dist 有幸留住就先清舊（astro build 通常會清空 dist，
+    // 所以實際多數只會有一個）。真正防 deploy 斷鏈係靠兩樣：
+    //   1. /lib/idx-meta.json 唔畀邊緣快取（s-maxage=0）
+    //   2. loadChunk 見到 404 會清 cache 再讀一次
     try {
       const olds = (await readdir(idxDir)).sort();
-      for (const o of olds.slice(0, Math.max(0, olds.length - 1))) await rm(path.join(idxDir, o), { recursive: true, force: true });
+      for (const o of olds.slice(0, Math.max(0, olds.length - 3))) await rm(path.join(idxDir, o), { recursive: true, force: true });
     } catch {}
     const outDir = path.join(idxDir, hash);
     await mkdir(outDir, { recursive: true });
