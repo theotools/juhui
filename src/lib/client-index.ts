@@ -68,11 +68,23 @@ export const posterRaw = (enc: string): string => {
 async function loadChunk(i: number): Promise<Row[]> {
   const hit = chunks.get(i);
   if (hit) return hit;
-  const m = await getMeta();
-  if (!m) return [];
-  const r = await fetch(`${m.dir}/search-${i}.json`, { cache: 'force-cache' });
-  if (!r.ok) return [];
-  const rows = (await r.json()) as Row[];
+
+  const fetchChunk = async (): Promise<Row[] | null> => {
+    const m = await getMeta();
+    if (!m) return null;
+    const r = await fetch(`${m.dir}/search-${i}.json`, { cache: 'force-cache' });
+    if (!r.ok) return null;
+    return (await r.json()) as Row[];
+  };
+
+  let rows = await fetchChunk();
+  if (!rows) {
+    // deploy 換咗 build → 舊 dir 已經冇咗：清走 meta cache 再試一次
+    meta = null;
+    metaPromise = null;
+    rows = await fetchChunk();
+  }
+  if (!rows) return [];
   chunks.set(i, rows);
   notify();
   return rows;

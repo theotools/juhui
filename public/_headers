@@ -6,9 +6,14 @@
 /lib/idx/*
   Cache-Control: public, max-age=31536000, immutable
 
+# 索引指標（路徑冇 hash，每次 build 都變）— 唔可以食邊緣快取：
+# deploy 之後邊緣仲留住舊 dir 10 分鐘，但舊 dir 已經喺新 deploy 清走 → 404。
+/lib/idx-meta.json
+  Cache-Control: public, max-age=0, s-maxage=0, must-revalidate
+
 # 其他 lib 資料（chunk／facet／star，檔名固定、內容每次 build 會變）
 # 註：索引指標刻意用 /lib/idx-meta.json（唔喺 /lib/idx/ 之下），
-#     咁就唔會食到上面嘅 immutable，改由最尾 /* 嗰條 max-age=0 強制驗證。
+#     咁就唔會食到上面嘅 immutable。
 /lib/chunk-*
   Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
 /lib/facet-*
