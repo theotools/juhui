@@ -6,14 +6,9 @@
 /lib/idx/*
   Cache-Control: public, max-age=31536000, immutable
 
-# 索引指標（路徑冇 hash，每次 build 都變）— 唔可以食邊緣快取：
-# deploy 之後邊緣仲留住舊 dir 10 分鐘，但舊 dir 已經喺新 deploy 清走 → 404。
-/lib/idx-meta.json
-  Cache-Control: public, max-age=0, s-maxage=0, must-revalidate
-
 # 其他 lib 資料（chunk／facet／star，檔名固定、內容每次 build 會變）
 # 註：索引指標刻意用 /lib/idx-meta.json（唔喺 /lib/idx/ 之下），
-#     咁就唔會食到上面嘅 immutable。
+#     咁就唔會食到上面嘅 immutable；佢自己嗰條放喺檔尾（_headers 係後蓋前）。
 /lib/chunk-*
   Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
 /lib/facet-*
@@ -94,3 +89,8 @@
   Cross-Origin-Opener-Policy: same-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; manifest-src 'self'
+
+# ⚠️ _headers 係「後蓋前」：索引指標必須放喺 /* 之後先蓋得走 s-maxage=600。
+# 路徑冇 hash，每次 build 都變；食咗邊緣快取就會指住已清走嘅舊 dir → chunk 全 404。
+/lib/idx-meta.json
+  Cache-Control: public, max-age=0, s-maxage=0, must-revalidate

@@ -14,7 +14,7 @@ wrangler.log
 .wrangler/
 dev.log
 mock.log
-preview.log
+preview*.log
 
 # postbuild 分塊（生成物）
 public/lib/
