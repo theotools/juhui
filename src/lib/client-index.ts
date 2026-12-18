@@ -33,7 +33,9 @@ const notify = () => waiters.forEach((f) => f());
 async function getMeta(): Promise<Meta | null> {
   if (meta) return meta;
   if (!metaPromise) {
-    metaPromise = fetch('/lib/idx-meta.json', { cache: 'no-cache' })
+    // cache-bust：/lib/idx-meta.json 唔喺 hash 目錄，靠刁鑽嘅 header 規則唔夠穩
+    // （_headers 會同 /* 疊埋一齊出兩條 Cache-Control）。加時間戳就 100% 回源。
+    metaPromise = fetch(`/lib/idx-meta.json?v=${Date.now()}`, { cache: 'no-store' })
       .then((r) => (r.ok ? (r.json() as Promise<Meta>) : null))
       .then((m) => (meta = m))
       .catch(() => null);

@@ -387,7 +387,7 @@ const RAIL_N = 15;
       if (updSec && updList && favs.length) {
         let catalogStatus: Record<string, string> = {};
         try {
-          const metaR = await fetch('/lib/idx-meta.json', { cache: 'no-cache' });
+          const metaR = await fetch(`/lib/idx-meta.json?v=${Date.now()}`, { cache: 'no-store' });
           if (metaR.ok) {
             const m = (await metaR.json()) as { dir?: string };
             if (m.dir) {
