@@ -109,8 +109,9 @@ try {
   const p1 = await readFile('dist/tv/index.html', 'utf8');
   const p2 = await readFile('dist/tv/2/index.html', 'utf8');
 
-  const n1 = (p1.match(/<a class="card"/g) ?? []).length;
-  const n2 = (p2.match(/<a class="card"/g) ?? []).length;
+  // 卡片 2026-12-18 改咗結構：div.card > a ＋ button（以前 <a class="card">）
+  const n1 = (p1.match(/<div class="card"/g) ?? []).length;
+  const n2 = (p2.match(/<div class="card"/g) ?? []).length;
 
   check('/tv 第一頁 24 張', n1 === 24, `實際 ${n1}`);
   check('/tv/2 第二頁有餘數', n2 > 0 && n2 <= 24, `實際 ${n2}`);

@@ -70,11 +70,16 @@ const CHIP_PREF = [
 ];
 const chipHits = (g: string) =>
   catalog.reduce((n, t) => n + ((t.name ?? '').includes(g) || (t.genres ?? []).join('').includes(g) ? 1 : 0), 0);
-/** 門檻跟片庫規模浮動：全庫時 ≥120 部先算「有貨」；smoke build 得 24 部種子時自動放寬到 3。 */
-const CHIP_MIN = catalog.length > 2000 ? 120 : 3;
+
+/** 門檻跟片庫規模浮動：
+ *  正常全庫（>2000 部）→ 要 ≥120 部先算「有貨」，次序照 CHIP_PREF（梅花間竹，唔好一版深色犯罪片）
+ *  smoke build 得 24 部種子 → 門檻降到 1，並改為按實際部數排序，唔好只剩一個 chip。 */
+const big = catalog.length > 2000;
+const CHIP_MIN = big ? 120 : 1;
 const genreChips = CHIP_PREF.map((g) => [g, chipHits(g)] as const)
   .filter(([, n]) => n >= CHIP_MIN)
-  .slice(0, 8);
+  .sort((a, b) => (big ? 0 : b[1] - a[1]))
+  .slice(0, big ? 8 : 6);
 /** 地區分頁：由實際片庫動態生成，保證唔會出現「撳完空白」嘅分頁 */
 const tabRegions = ['全部', ...new Set(featured.map((t) => t.region).filter(Boolean))].slice(0, 6);
 const tabs = tabRegions;

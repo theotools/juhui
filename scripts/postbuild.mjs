@@ -25,12 +25,12 @@ const CHUNK_SIZE = 500;
 
 const run = async () => {
   // ── 1. 讀採集庫 ──────────────────────────────────────────────
+  // 冇 library.json（本機未 sync／smoke build）都要出索引 — 至少種子片要搜到。
   let rows = [];
   try {
     rows = JSON.parse(await readFile(LIB, 'utf8'));
   } catch {
-    console.log('postbuild: 冇 library.json，跳過分塊');
-    return;
+    console.log('postbuild: 冇 library.json — 索引只用種子片');
   }
 
   // seed-links / db 呢啲 merge 完嘅嘢唔入分塊 — 分塊只收採集庫
