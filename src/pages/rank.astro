@@ -12,6 +12,10 @@ const rows = [...catalog].sort((a, b) =>
     : (b.rating ?? 0) - (a.rating ?? 0) || (b.views ?? 0) - (a.views ?? 0)
 );
 const top = rows.slice(0, 100);
+/** meta 唔再 inline 全庫（14.2 MB）—— 只帶靜態榜頭 100 部做首屏，其餘由 lib/idx ? rank.json 補 */
+const topMeta = Object.fromEntries(
+  top.map((t) => [t.slug, { name: t.name, nameTw: t.nameTw ?? '', kind: t.kind, year: t.year, rating: t.rating ?? 0, poster: t.poster }])
+);
 ---
 <Base title="全站熱播榜 — 剧汇 JUHUI" desc="評分 × 實時熱度加權榜單，每日更新。">
   <Fragment slot="head">
@@ -31,25 +35,7 @@ const top = rows.slice(0, 100);
     <a href="/rank?sort=views" class={sort === 'views' ? 'on' : ''}>最多播放</a>
   </div>
 
-  <script
-    type="application/json"
-    id="meta"
-    set:html={JSON.stringify(
-      Object.fromEntries(
-        catalog.map((t) => [
-          t.slug,
-          {
-            name: t.name,
-            nameTw: t.nameTw ?? '',
-            kind: t.kind,
-            year: t.year,
-            rating: t.rating ?? 0,
-            poster: t.poster,
-          },
-        ])
-      )
-    )}
-  />
+  <script type="application/json" id="meta" set:html={JSON.stringify(topMeta)} />
 
   <div class="rlist" id="list">
     {top.map((c, i) => (
@@ -69,7 +55,7 @@ const top = rows.slice(0, 100);
   </div>
 
   <script>
-    import { clientPoster } from '../lib/poster';
+    import { rankMeta } from '../lib/client-index';
 
     type Meta = { name: string; nameTw?: string; kind: string; year: number; rating: number; poster: string };
 
@@ -78,8 +64,15 @@ const top = rows.slice(0, 100);
     const bar = document.getElementById('w');
     let hours = 24;
 
-    /** 前端已有嘅片庫資料：D1 只存 slug，名／圖／分類要靠佢補 */
-    const meta = JSON.parse(document.getElementById('meta')?.textContent || '{}') as Record<string, Meta>;
+    /** 首屏 meta 只有頭 100；D1 榜其餘 slug 由 lib/idx ? rank.json 補名 */
+    const seed = JSON.parse(document.getElementById('meta')?.textContent || '{}') as Record<string, Meta>;
+    let extra: Map<string, Meta> | null = null;
+    const metaOf = async (slug: string): Promise<Meta | undefined> => {
+      if (seed[slug]) return seed[slug];
+      if (!extra) extra = (await rankMeta()) as unknown as Map<string, Meta>;
+      return extra.get(slug);
+    };
+
     const KIND: Record<string, string> = { tv: '剧集', movie: '电影', short: '短剧', anime: '动漫', variety: '综艺' };
 
     async function load() {
@@ -103,29 +96,33 @@ const top = rows.slice(0, 100);
           sw2.textContent = `${fmt(from)} – ${fmt(nowD)} 播放量統計 · 共 ${Math.min(rows.length, 100)} 部上榜`;
         }
 
-        list.innerHTML = rows
-          .slice(0, 100)
-          .map(
-            (row, i) => {
-              // D1 有就用 D1，冇（或係 slug）就 fallback 去靜態片庫
-              const m = meta[row.slug] ?? {};
-              const name = row.name && row.name !== row.slug ? row.name : m.name ?? row.slug;
-              const nameTw = (row.nameTw || m.nameTw || '').replace(/"/g, '&quot;');
-              const kind = row.kind || m.kind || '';
-              const year = row.year || m.year || '';
-              const rating = row.rating || m.rating || 0;
-              const poster = row.poster || m.poster || '';
+        const picked = rows.slice(0, 100);
+        const metas = await Promise.all(picked.map((row) => metaOf(row.slug)));
 
-              return `<a class="rrow" href="/title/${row.slug}">
+        list.innerHTML = picked
+          .map((row, i) => {
+            const m = metas[i] ?? ({} as Meta);
+            const name = row.name && row.name !== row.slug ? row.name : m.name ?? row.slug;
+            const nameTw = (row.nameTw || m.nameTw || '').replace(/"/g, '&quot;');
+            const kind = row.kind || m.kind || '';
+            const year = row.year || m.year || '';
+            const rating = row.rating || m.rating || 0;
+            const poster = row.poster || m.poster || '';
+            const src = poster
+              ? poster.startsWith('http')
+                ? `/img/ext?u=${encodeURIComponent(poster)}`
+                : `/img/tmdb/w185/${poster}`
+              : '/favicon.svg';
+
+            return `<a class="rrow" href="/title/${row.slug}">
                 <span class="n">${i + 1}</span>
-                <img src="${clientPoster(poster, 'w185')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+                <img src="${src}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
                 <span class="m"><span class="t"${nameTw ? ` data-tw="${nameTw}"` : ''}>${name}</span>
                 <span class="s">${KIND[kind] ?? kind} · ${year} · ${row.plays} 次播放</span></span>
                 <span class="score"><b>${Number(rating || 0).toFixed(1)}</b>
                 <i><em style="width:${Math.min(100, Number(rating || 0) * 10)}%"></em></i></span>
               </a>`;
-            }
-          )
+          })
           .join('');
       } catch {}
     }

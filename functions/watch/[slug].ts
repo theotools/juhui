@@ -118,10 +118,28 @@ const chunkOf = async (env: Env, url: URL, slug: string): Promise<Title | null> 
 const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-/** 相關推薦：同一分塊入面同 kind 嘅其他片（平、快、唔使多 fetch） */
+/** 相關推薦：同 static 版一樣嘅評分（同題材 3／同地區 2／同年 1／同 kind 1，只留 ≥2 分）
+ *  以前係「同一分塊內同 kind 頭 6 部」——兩部唔同片會推到一樣嘅推薦。
+ *  分塊係 500 部一個，候選池細，所以順便按評分／新舊排，唔好出殘片。 */
+const relName = (n: string) =>
+  String(n ?? '').replace(/[-·]?(粤语|国语|粤语版|国语版|粤配|国配|中字|双语)[-·]?/g, '');
 const related = (t: Title, chunk: Title[]) => {
-  const same = chunk.filter((x) => x.slug !== t.slug && (x.kind === t.kind || x.region === t.region));
-  return same.slice(0, 6);
+  const g = new Set(t.genres ?? []);
+  const self = relName(t.name);
+  return chunk
+    .filter((x) => x.slug !== t.slug && relName(x.name) !== self)
+    .map((x) => {
+      let s = 0;
+      for (const xg of x.genres ?? []) if (g.has(xg)) s += 3;
+      if (t.region && x.region === t.region) s += 2;
+      if (t.year && Math.abs((x.year ?? 0) - t.year) <= 1) s += 1;
+      if (x.kind === t.kind) s += 1;
+      return { x, s };
+    })
+    .filter((v) => v.s >= 2)
+    .sort((a, b) => b.s - a.s || (b.x.rating ?? 0) - (a.x.rating ?? 0))
+    .slice(0, 6)
+    .map((v) => v.x);
 };
 
 /** 選集範圍（照 static 版邏輯：60 一段） */
@@ -287,18 +305,41 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
           <span class="pill">${lines.length || 1} 條線路</span>
         </div>
         <p class="syn">${esc(t.synopsis ?? '')}</p>
+        <div class="wacts">
+          <button class="watchbtn inline" aria-pressed="false" aria-label="追剧：${esc(t.name)}" title="加入追剧"
+            data-entry="${esc(JSON.stringify({ slug: t.slug, name: t.name, nameTw: t.nameTw || '', kind: t.kind, year: t.year, poster: t.poster, status: t.status, ep: 1 }))}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>加入追剧</span>
+          </button>
+          <button id="shareBtn">
+            <svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v13M8 7l4-4 4 4"></path></svg>
+            分享
+          </button>
+          <a href="/title/${esc(t.slug)}">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+            詳情頁
+          </a>
+        </div>
         <div class="tagrow">
           ${(t.genres ?? []).map((g) => `<a href="/search?q=${encodeURIComponent(g)}">${esc(g)}</a>`).join('')}
           ${t.year ? `<a href="/${t.kind}">${esc(t.year)}</a>` : ''}
         </div>
         ${((t.director ?? []).length || (t.actors ?? []).length) ? `<div class="castbox">
-          ${(t.director ?? []).length ? `<p><span class="lab">导演</span>${(t.director ?? []).map((d) => `<a href="/search?q=${encodeURIComponent(d)}">${esc(d)}</a>`).join('<i> / </i>')}</p>` : ''}
-          ${(t.actors ?? []).length ? `<p><span class="lab">主演</span>${(t.actors ?? []).slice(0, 8).map((a) => `<a href="/search?q=${encodeURIComponent(a)}">${esc(a)}</a>`).join('<i> / </i>')}</p>` : ''}
+          ${(t.director ?? []).length ? `<p><span class="lab">导演</span>${(t.director ?? []).map((d) => `<a href="/star/${encodeURIComponent(d)}">${esc(d)}</a>`).join('<i> / </i>')}</p>` : ''}
+          ${(t.actors ?? []).length ? `<p><span class="lab">主演</span>${(t.actors ?? []).slice(0, 8).map((a) => `<a href="/star/${encodeURIComponent(a)}">${esc(a)}</a>`).join('<i> / </i>')}</p>` : ''}
         </div>` : ''}
       </div>
 
       <div class="epbox">
-        <div class="ephd"><h2>选集</h2><span class="cnt">共 ${maxEp} 集</span></div>
+        <div class="ephd">
+          <h2>选集</h2><span class="cnt">共 ${maxEp} 集</span>
+          ${
+            ranges(maxEp).length > 1
+              ? `<div class="rng">${ranges(maxEp)
+                  .map(([a, b], i) => `<button class="${i === 0 ? 'on' : ''}" data-from="${a}">${a}-${b}</button>`)
+                  .join('')}<button id="revBtn" data-rev="1">倒序</button></div>`
+              : ''
+          }
+        </div>
         <div class="eps" id="eps">
           ${eps.map((n) => `<a href="/watch/${esc(t.slug)}?ep=${n}" data-n="${n}">${n}</a>`).join('')}
         </div>
@@ -322,34 +363,102 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
   <script type="application/ld+json">${ld}</script>
   <script type="application/ld+json">${videoLd}</script>
   <script>
-    // 動態頁都要行 Player 邏輯 — module script（hls.js）已由 layout 殼載入，
-    // 呢度只做「第 1 集 URL 換成 ?ep= 指定集」＋ 選集連結 refresh
+    // 動態頁附屬行為（唔關播放事）——純 DOM，唔用 module：
+    //  1) ?ep= 換集時同步 lineData／標題／高亮（Player module 負責真正播放）
+    //  2) 加入追劇（同 components/WatchButton.astro 同邏輯，Function 唔可以 import src）
+    //  3) 分享
+    //  4) 選集範圍／倒序（同 static 頁一致 — 357 集嘅劇唔可以只出頭 60 集）
     (function () {
       var q = new URLSearchParams(location.search).get('ep');
-      if (!q || q === '1') return;
-      var slugEl = document.querySelector('.stage');
-      var stage = slugEl;
+      var stage = document.querySelector('.stage');
       var slug = stage ? stage.dataset.slug : '';
-      var data = JSON.parse((document.getElementById('lineData') || {}).textContent || '[]');
-      for (var i = 0; i < data.length; i++) {
-        var u = data[i].eps && data[i].eps[q];
-        if (u) data[i].url = u;
+      var maxEp = Number((document.querySelector('.epbox .cnt') || {}).textContent.replace(/\\D/g, '')) || 60;
+
+      if (q && q !== '1') {
+        var data = JSON.parse((document.getElementById('lineData') || {}).textContent || '[]');
+        for (var i = 0; i < data.length; i++) {
+          var u = data[i].eps && data[i].eps[q];
+          if (u) data[i].url = u;
+        }
         document.getElementById('lineData').textContent = JSON.stringify(data);
+        var now = document.getElementById('epNow');
+        if (now) now.textContent = '正片 · 第 ' + q + ' 集';
+        // tab title 同步（同 static 頁 Player 邏輯一致）
+        try {
+          var nm = stage.dataset.name;
+          if (nm && Number(q) > 1) document.title = nm + ' 第' + q + '集 — 剧汇 JUHUI';
+        } catch (e) {}
+        document.querySelectorAll('.eps a[data-n]').forEach(function (a) {
+          a.setAttribute('aria-current', a.getAttribute('data-n') === q ? 'true' : 'false');
+        });
+        stage.dataset.ep = q;
+        // 當前集喺第二段之後先到 → 自動切去嗰個範圍
+        var needFrom = Math.floor((Number(q) - 1) / 60) * 60 + 1;
+        var rngBtn = document.querySelector('.ephd .rng button[data-from="' + needFrom + '"]');
+        if (rngBtn) rngBtn.click();
       }
-      var now = document.getElementById('epNow');
-      if (now) now.textContent = '正片 · 第 ' + q + ' 集';
-      // tab title 同步（同 static 頁 Player 邏輯一致）
-      try {
-        var nm = stage.dataset.name;
-        if (nm && q > 1) document.title = nm + ' 第' + q + '集 — 剧汇 JUHUI';
-      } catch (e) {}
-      document.querySelectorAll('.eps a[data-n]').forEach(function (a) {
-        a.setAttribute('aria-current', a.getAttribute('data-n') === q ? 'true' : 'false');
-      });
-      stage.dataset.ep = q;
+
+      // ---- 加入追劇 ----
+      // 唔喺度重複實作：殼頁已有 WatchButton module script，佢會綁晒所有 .watchbtn
+      // （data-entry 喺 HTML 已寫好），撳落去由 watchlist.ts 統一處理。
+
+      // ---- 分享 ----
+      var shareBtn = document.getElementById('shareBtn');
+      if (shareBtn) {
+        shareBtn.addEventListener('click', function () {
+          var url = location.href;
+          if (navigator.share) {
+            navigator.share({ title: document.title, url: url }).catch(function () {});
+            return;
+          }
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(url).then(function () {
+              shareBtn.textContent = '已複製連結';
+              setTimeout(function () {
+                shareBtn.textContent = '分享';
+              }, 1600);
+            });
+          }
+        });
+      }
+
+      // ---- 選集範圍／倒序 ----
+      var eps = document.getElementById('eps');
+      var rng = document.querySelector('.ephd .rng');
+      var rev = false;
+      var from = 1;
+      var renderEps = function () {
+        if (!eps) return;
+        var list = [];
+        for (var n = from; n < from + 60 && n <= maxEp; n++) list.push(n);
+        if (rev) list.reverse();
+        eps.innerHTML = list
+          .map(function (n) {
+            return '<a href="/watch/' + slug + '?ep=' + n + '" data-n="' + n + '">' + n + '</a>';
+          })
+          .join('');
+      };
+      if (rng) {
+        rng.addEventListener('click', function (e) {
+          var b = e.target.closest('button');
+          if (!b) return;
+          if (b.dataset.rev) {
+            rev = !rev;
+            b.classList.toggle('on', rev);
+            renderEps();
+            return;
+          }
+          from = Number(b.dataset.from) || 1;
+          rng.querySelectorAll('button[data-from]').forEach(function (x) {
+            x.classList.remove('on');
+          });
+          b.classList.add('on');
+          renderEps();
+        });
+      }
+
       // 當前線路卡同步（同 static Player 一致：badge 跟組別、名同 ms 由播放邏輯寫）
       (function () {
-        var rowBtns = [].slice.call(document.querySelectorAll('.lines .row button[data-i]'));
         function paintCur() {
           var on = document.querySelector('.lines button.on');
           if (!on) return;

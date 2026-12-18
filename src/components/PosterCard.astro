@@ -6,9 +6,10 @@ import WatchButton from './WatchButton.astro';
 const { item, lazy = true } = Astro.props as { item: Title; lazy?: boolean };
 const kindLabel = KINDS[item.kind]?.label ?? '剧集';
 ---
-<a
+{/* 卡片係 <div>，入面先係 <a>（連詳情）＋ <button>（加入追劇）兩個獨立 focus target。
+    以前 <a> 包住 <button> 係無效嵌套，鍵盤 focus 同部分瀏覽器都會亂。 */}
+<div
   class="card"
-  href={`/title/${item.slug}`}
   data-genres={item.genres.join(',')}
   data-region={item.region ?? ''}
   data-year={item.year ?? 0}
@@ -17,36 +18,38 @@ const kindLabel = KINDS[item.kind]?.label ?? '剧集';
   data-lang={item.lang ?? ''}
   data-quality={item.quality ?? ''}
 >
-  <span class="poster-wrap">
-    <span class="ph">
-      <span class="top">
-        <span class="kind">{kindLabel}</span>
-        <span class="yr">{item.year || ''}</span>
+  <a class="cardlink" href={`/title/${item.slug}`} aria-label={`${item.name}${item.year ? `（${item.year}）` : ''} — 睇詳情`}>
+    <span class="poster-wrap">
+      <span class="ph">
+        <span class="top">
+          <span class="kind">{kindLabel}</span>
+          <span class="yr">{item.year || ''}</span>
+        </span>
+        <span class="tt" data-tw={item.nameTw || undefined}>{item.name}</span>
       </span>
-      <span class="tt" data-tw={item.nameTw || undefined}>{item.name}</span>
+      <img
+        src={posterUrl(item.poster)}
+        alt={item.name}
+        loading={lazy ? 'lazy' : 'eager'}
+        onerror="this.style.display='none'"
+      />
+      <span class="ov">
+        <span class="badge">{item.status}</span>
+        <span class="t" data-tw={item.nameTw || undefined}>{item.name}</span>
+        <span class="r">
+          <span>{item.year || ''}</span>
+          {item.rating ? <b>★ {item.rating.toFixed(1)}</b> : null}
+        </span>
+      </span>
     </span>
-    <img
-      src={posterUrl(item.poster)}
-      alt={item.name}
-      loading={lazy ? 'lazy' : 'eager'}
-      onerror="this.style.display='none'"
-    />
-    <span class="ov">
-      <span class="badge">{item.status}</span>
-      <span class="t" data-tw={item.nameTw || undefined}>{item.name}</span>
-      <span class="r">
+    <span class="cap">
+      <span class="n" data-tw={item.nameTw || undefined}>{item.name}</span>
+      <span class="y">
         <span>{item.year || ''}</span>
+        <span style="color:rgba(255,255,255,.42)">{kindLabel}</span>
         {item.rating ? <b>★ {item.rating.toFixed(1)}</b> : null}
       </span>
     </span>
-  </span>
-  <span class="cap">
-    <span class="n" data-tw={item.nameTw || undefined}>{item.name}</span>
-    <span class="y">
-      <span>{item.year || ''}</span>
-      <span style="color:rgba(255,255,255,.42)">{kindLabel}</span>
-      {item.rating ? <b>★ {item.rating.toFixed(1)}</b> : null}
-    </span>
-  </span>
+  </a>
   <WatchButton item={item} variant="card" />
-</a>
+</div>

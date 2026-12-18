@@ -129,7 +129,7 @@ const sub = related(item, 6);
             {item.director.map((d, i) => (
               <>
                 {i > 0 && <i> / </i>}
-                <a href={`/search?q=${encodeURIComponent(d)}`}>{d}</a>
+                <a href={`/star/${encodeURIComponent(d)}`}>{d}</a>
               </>
             ))}
           </p>
@@ -140,7 +140,7 @@ const sub = related(item, 6);
             {item.actors.map((a, i) => (
               <>
                 {i > 0 && <i> / </i>}
-                <a href={`/search?q=${encodeURIComponent(a)}`}>{a}</a>
+                <a href={`/star/${encodeURIComponent(a)}`}>{a}</a>
               </>
             ))}
           </p>

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import WatchButton from '../../components/WatchButton.astro';
 import { catalog, bySlug, related, posterUrl, KINDS, linesOf } from '../../data/library';
 import { ld, titleLd, breadcrumb } from '../../lib/jsonld';
 
@@ -80,7 +81,7 @@ const quickEps = Array.from({ length: Math.min(maxEp, 24) }, (_, i) => i + 1);
               {item.director.map((d, i) => (
                 <>
                   {i > 0 && <i> / </i>}
-                  <a href={`/search?q=${encodeURIComponent(d)}`}>{d}</a>
+                  <a href={`/star/${encodeURIComponent(d)}`}>{d}</a>
                 </>
               ))}
             </p>
@@ -91,7 +92,7 @@ const quickEps = Array.from({ length: Math.min(maxEp, 24) }, (_, i) => i + 1);
               {item.actors.map((a, i) => (
                 <>
                   {i > 0 && <i> / </i>}
-                  <a href={`/search?q=${encodeURIComponent(a)}`}>{a}</a>
+                  <a href={`/star/${encodeURIComponent(a)}`}>{a}</a>
                 </>
               ))}
             </p>
@@ -104,6 +105,7 @@ const quickEps = Array.from({ length: Math.min(maxEp, 24) }, (_, i) => i + 1);
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
           立即播放
         </a>
+        <WatchButton item={item} variant="inline" />
         <span class="tlines">{lines.length} 條線路 · 免費高清</span>
       </div>
 

@@ -117,6 +117,9 @@ export const catalog: Title[] = [...merged.values()]
   .filter((t) => !t.hidden && !ov[t.slug]?.hidden)
   .sort((a, b) => (ov[b.slug]?.pinned ?? 0) - (ov[a.slug]?.pinned ?? 0));
 
+/** ???? slug?postbuild ????????????????? */
+export const seedSlugs = seedCatalog.map((t) => t.slug);
+
 export const bySlug = (s: string) => catalog.find((t) => t.slug === s);
 export const byKind = (k: Kind | string) => catalog.filter((t) => t.kind === k);
 
@@ -144,10 +147,29 @@ export const top10 = () => [
   ...curated(byKind('variety')).slice(0, 1),
 ];
 
-export const related = (t: Title, limit = 6) =>
-  catalog
-    .filter((x) => x.slug !== t.slug && (x.kind === t.kind || x.genres?.[0] === t.genres?.[0]))
-    .slice(0, limit);
+/** 相關推薦：以前係「同 kind 頭 N 部」——兩部唔同劇會推到一樣嘅片。
+ *  而家按「同題材 3 分／同地區 2 分／同年 1 分／同 kind 1 分」評分，只留 2 分以上，
+ *  同分再比評分同新舊。保證推薦有解釋得通嘅關聯。
+ *  exclude 用嚟避開「同一套劇唔同語言版本」（名去版本後一樣）。 */
+const relName = (n: string) =>
+  String(n ?? '').replace(/[-·]?(粤语|国语|粤语版|国语版|粤配|国配|中字|双语)[-·]?/g, '');
+export const related = (t: Title, limit = 6) => {
+  const g = new Set(t.genres ?? []);
+  const self = relName(t.name);
+  const scored = catalog
+    .filter((x) => x.slug !== t.slug && relName(x.name) !== self)
+    .map((x) => {
+      let s = 0;
+      for (const xg of x.genres ?? []) if (g.has(xg)) s += 3;
+      if (t.region && x.region === t.region) s += 2;
+      if (t.year && Math.abs(x.year - t.year) <= 1) s += 1;
+      if (x.kind === t.kind) s += 1;
+      return { x, s };
+    })
+    .filter((v) => v.s >= 2)
+    .sort((a, b) => b.s - a.s || (b.x.rating ?? 0) - (a.x.rating ?? 0) || (b.x.updatedAt ?? 0) - (a.x.updatedAt ?? 0));
+  return scored.slice(0, limit).map((v) => v.x);
+};
 
 /** 同一部片嘅所有可用線路（採集結果有 lines，手寫種子冇就俾示範流） */
 const DEMO_STREAMS = [

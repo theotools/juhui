@@ -1,8 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import { searchIndex, KINDS } from '../data/library';
+import { KINDS } from '../data/library';
 
-const local = searchIndex();
 const meili = {
   host: import.meta.env.PUBLIC_MEILI_HOST ?? '',
   key: import.meta.env.PUBLIC_MEILI_KEY ?? '',
@@ -40,17 +39,17 @@ const kindChips: [string, string][] = [
 
   <div id="out"><div class="empty">輸入關鍵字開始搜索</div></div>
 
-  <script type="application/json" id="idx" set:html={JSON.stringify(local)} />
   <script type="application/json" id="cfg" set:html={JSON.stringify(meili)} />
 
   <script>
-    import { clientPoster } from '../lib/poster';
-
-    type LocalRow = { s: string; n: string; n2: string; k: string; y: number; g: string; r: string; p: string; st: string; a?: string };
+    /**
+     * 搜尋：索引搬咗去 lib/idx 分塊目錄（唔再 inline 16.7 MB 落 HTML）。
+     * 逐塊串流掃描 — 第一塊到就有結果，其餘背景補上，掃完即刻停。
+     */
+    import { streamAll, onRows, loadedFrom, posterOf, type Row } from '../lib/client-index';
 
     const out = document.getElementById('out') as HTMLElement;
     const input = document.getElementById('q') as HTMLInputElement;
-    const data = JSON.parse(document.getElementById('idx')?.textContent || '[]') as LocalRow[];
     const cfg = JSON.parse(document.getElementById('cfg')?.textContent || '{}') as { host?: string; key?: string };
 
     const KIND: Record<string, string> = { tv: '剧集', movie: '电影', short: '短剧', anime: '动漫', variety: '综艺' };
@@ -60,6 +59,7 @@ const kindChips: [string, string][] = [
     let total = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let run = 0;
+    let term = '';
 
     const MAP: Record<string, string> = {
       劇: '剧', 電: '电', 視: '视', 動: '动', 殺: '杀', 戰: '战', 靈: '灵',
@@ -85,127 +85,155 @@ const kindChips: [string, string][] = [
     /** 一個查詢可能同時試幾個字（原字 + 別名） */
     const terms = (q: string) => {
       const t = norm(q);
-      const out = new Set<string>([t]);
-      for (const [k, v] of Object.entries(ALIAS)) {
-        if (t === norm(k)) out.add(norm(v));
-      }
-      return [...out].filter(Boolean);
+      const set = new Set<string>([t]);
+      for (const [k, v] of Object.entries(ALIAS)) if (t === norm(k)) set.add(norm(v));
+      return [...set].filter(Boolean);
     };
 
-    const poster = (p: string) => clientPoster(p, 'w342');
+    const cardHtml = (h: Row) => {
+      const [, name, nameTw, k, year, poster, status, rating] = h;
+      const tw = nameTw ? ` data-tw="${nameTw}"` : '';
+      return `<a class="card" href="/title/${h[0]}">
+        <span class="poster-wrap"><span class="ph"><span class="top"><span class="kind">${KIND[k] ?? k}</span><span class="yr">${year || ''}</span></span><span class="tt"${tw}>${name}</span></span>
+        <img src="${posterOf(poster)}" loading="lazy" onerror="this.style.display='none'">
+        <span class="ov"><span class="badge">${status}</span><span class="t"${tw}>${name}</span></span></span>
+        <span class="cap"><span class="n"${tw}>${name}</span><span class="y"><span>${year || ''}</span><span style="color:rgba(255,255,255,.42)">${KIND[k] ?? k}</span>${rating ? `<b>★ ${Number(rating).toFixed(1)}</b>` : ''}</span></span></a>`;
+    };
 
-    const cardHtml = (h: { slug: string; name: string; nameTw?: string; kind?: string; year?: number; poster?: string; status?: string; rating?: number }) =>
-      `<a class="card" href="/title/${h.slug}">
-        <span class="poster-wrap"><span class="ph"><span class="top"><span class="kind">${KIND[h.kind ?? ''] ?? h.kind ?? ''}</span><span class="yr">${h.year || ''}</span></span><span class="tt"${h.nameTw ? ` data-tw="${h.nameTw}"` : ''}>${h.name}</span></span>
-        <img src="${poster(h.poster ?? '')}" loading="lazy" onerror="this.style.display='none'">
-        <span class="ov"><span class="badge">${h.status ?? ''}</span><span class="t"${h.nameTw ? ` data-tw="${h.nameTw}"` : ''}>${h.name}</span></span></span>
-        <span class="cap"><span class="n"${h.nameTw ? ` data-tw="${h.nameTw}"` : ''}>${h.name}</span><span class="y"><span>${h.year || ''}</span><span style="color:rgba(255,255,255,.42)">${KIND[h.kind ?? ''] ?? h.kind ?? ''}</span>${h.rating ? `<b>★ ${h.rating.toFixed(1)}</b>` : ''}</span></span></a>`;
+    /** 相關度：片名開頭最重，其次片名，再演員／題材／地區；同分用評分同新舊 */
+    const score = (x: Row, ts: string[]) => {
+      if (kind !== '全部' && x[3] !== kind) return -1;
+      const n = norm(x[1]);
+      const n2 = norm(x[2]);
+      let s = 0;
+      for (const t of ts) {
+        if (!t) continue;
+        if (n === t) s = Math.max(s, 100);
+        else if (n.startsWith(t)) s = Math.max(s, 80);
+        else if (n.includes(t)) s = Math.max(s, 60);
+        else if (n2 && n2.includes(t)) s = Math.max(s, 55);
+        else if (norm(x[8]).includes(t)) s = Math.max(s, 45);
+        else if (norm(x[10]).includes(t)) s = Math.max(s, 32);
+        else if (norm(x[9]).includes(t)) s = Math.max(s, 30);
+        else if (norm(KIND[x[3]] ?? x[3]).includes(t)) s = Math.max(s, 20);
+      }
+      return s;
+    };
 
-    function localHits(term: string) {
+    let pending = 0;
+    const paint = () => {
+      if (!term) return;
       const ts = terms(term);
-      const all = data
-        .filter((x) => kind === '全部' || x.k === kind)
-        .filter((x) =>
-          ts.some(
-            (t) =>
-              norm(x.n).includes(t) ||
-              norm(x.n2).includes(t) ||
-              norm(x.g).includes(t) ||
-              norm(x.r).includes(t) ||
-              norm(x.a ?? '').includes(t) ||
-              norm(KIND[x.k] ?? x.k).includes(t)
-          )
-        );
+      const all: { x: Row; s: number }[] = [];
+      for (const x of loadedFrom(0)) {
+        const s = score(x, ts);
+        if (s > 0) all.push({ x, s });
+      }
+      all.sort((a, b) => b.s - a.s || Number(b.x[7]) - Number(a.x[7]) || Number(b.x[4]) - Number(a.x[4]));
       total = all.length;
-      return all.slice((page - 1) * 24, page * 24).map((x) => ({
-        slug: x.s,
-        name: x.n,
-        nameTw: x.n2,
-        kind: x.k,
-        year: x.y,
-        poster: x.p,
-        status: x.st,
-      }));
-    }
 
-    async function remoteHits(term: string) {
-      const filter: string[] = [];
-      if (kind !== '全部') filter.push(`kind = "${kind}"`);
+      const shownNow = Math.min(total, page * 24);
+      const head =
+        `<div class="sres">「<b>${term}</b>」共 <b>${total}</b> 個結果` +
+        (live ? '<span class="scanhint"> · 仍在掃描全庫…</span>' : '') +
+        `</div>`;
 
-      const r = await fetch(`${cfg.host}/indexes/titles/search`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', Authorization: `Bearer ${cfg.key}` },
-        body: JSON.stringify({
-          q: term,
-          limit: 24,
-          offset: (page - 1) * 24,
-          ...(filter.length ? { filter } : {}),
-        }),
-      });
-      if (!r.ok) throw new Error(String(r.status));
-      const j = (await r.json()) as { hits: any[]; estimatedTotalHits?: number };
-      total = j.estimatedTotalHits ?? j.hits.length;
-      return j.hits;
-    }
-
-    async function render(append = false) {
-      const term = input.value.trim();
-      if (!term) {
-        out.innerHTML = '<div class="empty">輸入關鍵字開始搜索</div>';
-        total = 0;
-        return;
-      }
-
-      const my = ++run;
-      let hits: any[] = [];
-
-      if (cfg.host && cfg.key) {
-        try {
-          hits = await remoteHits(term);
-        } catch {
-          hits = localHits(term);
-        }
-      } else {
-        hits = localHits(term);
-      }
-      if (my !== run) return;
-
-      const head = `<div class="sres">「<b>${term}</b>」共 <b>${total}</b> 個結果</div>`;
-      if (!hits.length) {
+      if (!total) {
         out.innerHTML = `${head}<div class="empty">搵唔到「${term}」<br><span style="font-size:11px">試下短啲嘅關鍵字</span></div>`;
         return;
       }
 
-      const more = total > page * 24 && page < 20 ? `<div class="pager"><button id="more">載入更多</button></div>` : '';
-
-      if (append) {
-        out.querySelector('.pager')?.remove();
-        out.querySelector('.grid')?.insertAdjacentHTML('beforeend', hits.map(cardHtml).join(''));
-        if (more) out.insertAdjacentHTML('beforeend', more);
-      } else {
-        out.innerHTML = `${head}<div class="grid">${hits.map(cardHtml).join('')}</div>${more}`;
-      }
-
+      const more = total > shownNow && page < 20 ? `<div class="pager"><button id="more">載入更多</button></div>` : '';
+      out.innerHTML = `${head}<div class="grid">${all.slice(0, shownNow).map(({ x }) => cardHtml(x)).join('')}</div>${more}`;
       document.getElementById('more')?.addEventListener('click', () => {
         page += 1;
-        render(true);
+        paint();
       });
+    };
+
+    /** chunk 陸續到：合併成每 160ms 一次重繪，唔好每塊都掃一次 */
+    const repaint = () => {
+      if (pending) return;
+      pending = window.setTimeout(() => {
+        pending = 0;
+        paint();
+      }, 160);
+    };
+
+    async function remoteHits(t: string): Promise<Row[]> {
+      const filter: string[] = [];
+      if (kind !== '全部') filter.push(`kind = "${kind}"`);
+      const r = await fetch(`${cfg.host}/indexes/titles/search`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', Authorization: `Bearer ${cfg.key}` },
+        body: JSON.stringify({ q: t, limit: 24, offset: (page - 1) * 24, ...(filter.length ? { filter } : {}) }),
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      const j = (await r.json()) as { hits: any[] };
+      return j.hits.map((h) => [h.slug, h.name, h.nameTw ?? '', h.kind, h.year, h.poster ?? '', h.status ?? '', h.rating ?? 0, '', h.region ?? '', ''] as Row);
+    }
+
+    let streaming: (() => void) | null = null;
+    let live = false;
+
+    async function render() {
+      const q = input.value.trim();
+      term = q;
+      streaming?.();
+      streaming = null;
+      const my = ++run;
+
+      if (!q) {
+        out.innerHTML = '<div class="empty">輸入關鍵字開始搜索</div>';
+        total = 0;
+        return;
+      }
+      if (page === 1) out.innerHTML = '<div class="empty" style="padding:24px 16px">搜索緊…</div>';
+
+      if (cfg.host && cfg.key) {
+        try {
+          const hitsR = await remoteHits(q);
+          if (my !== run) return;
+          total = hitsR.length;
+          const head = `<div class="sres">「<b>${q}</b>」共 <b>${total}</b> 個結果</div>`;
+          out.innerHTML = total
+            ? `${head}<div class="grid">${hitsR.map(cardHtml).join('')}</div>`
+            : `${head}<div class="empty">搵唔到「${q}」</div>`;
+          return;
+        } catch {}
+      }
+
+      // 本地串流：第一塊到就先出，之後每塊到再補；掃完就收「仍在掃描」提示
+      live = true;
+      const s = streamAll(6, () => {
+        live = false;
+        if (my === run) paint();
+      });
+      const off = onRows(() => {
+        if (my === run) repaint();
+      });
+      streaming = () => {
+        live = false;
+        s.stop();
+        off();
+      };
+      paint();
     }
 
     input.addEventListener('input', () => {
       page = 1;
       clearTimeout(timer);
-      timer = setTimeout(() => render(false), 180);
+      timer = setTimeout(render, 180);
     });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         page = 1;
-        render(false);
+        render();
       }
     });
     document.getElementById('go')?.addEventListener('click', () => {
       page = 1;
-      render(false);
+      render();
     });
 
     document.getElementById('filters')?.addEventListener('click', (e) => {
@@ -215,21 +243,21 @@ const kindChips: [string, string][] = [
       b.classList.add('on');
       kind = b.dataset.k || '全部';
       page = 1;
-      render(false);
+      render();
     });
 
     document.querySelectorAll<HTMLButtonElement>('.hot button').forEach((b) =>
       b.addEventListener('click', () => {
         input.value = b.dataset.k || '';
         page = 1;
-        render(false);
+        render();
       })
     );
 
     const initial = new URLSearchParams(location.search).get('q');
     if (initial) {
       input.value = initial;
-      render(false);
+      render();
     }
   </script>
 </Base>

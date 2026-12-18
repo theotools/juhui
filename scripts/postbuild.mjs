@@ -11,6 +11,7 @@
  * 唔使加任何 dependency：全部 Node 內建。
  */
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 
 const LIB = 'src/data/generated/library.json';
@@ -138,6 +139,96 @@ const run = async () => {
   const facetIdxBody = JSON.stringify(facetIndex);
   await writeFile(path.join(PUB, 'facet-index.json'), facetIdxBody);
   await writeFile(path.join(DIST_LIB, 'facet-index.json'), facetIdxBody);
+
+  // ── 3.55 客戶端索引（2026-12-18）：/search、/rank 以前將全庫 inline 落 HTML ──
+  //   /search 21.5 MB、/rank 16.7 MB（HTML 本身），手機一撳就轉圈。
+  //   改為：HTML 只留幾十 KB 殼，索引做獨立 immutable asset（browser 快取、gzip/br 壓縮好）。
+  //   dist/lib/idx/<hash>/meta.json + search-N.json + rank.json
+  //   row = [slug,name,nameTw,kind,year,posterEnc,status,rating,actors,region,genres]
+  //   posterEnc = `${hostIdx}/${path}` | `c:${cfImageId}` | ``（URL 拆開，比原文短 40%）
+  {
+    const hash = createHash('sha1')
+      .update(`${rows.length}:${rows[0]?.slug ?? ''}:${rows[rows.length - 1]?.slug ?? ''}:${Date.now()}`)
+      .digest('hex')
+      .slice(0, 8);
+    const idxDir = path.join(DIST_LIB, 'idx');
+    // 舊 build 目錄清走（最多留 2 個，避免部署愈嚟愈大）
+    try {
+      const olds = (await readdir(idxDir)).sort();
+      for (const o of olds.slice(0, Math.max(0, olds.length - 1))) await rm(path.join(idxDir, o), { recursive: true, force: true });
+    } catch {}
+    const outDir = path.join(idxDir, hash);
+    await mkdir(outDir, { recursive: true });
+
+    const hosts = [];
+    const hostIx = new Map();
+    const encPoster = (p) => {
+      const s = String(p ?? '');
+      if (!s) return '';
+      if (s.startsWith('cfimg:')) return `c:${s.slice(6)}`;
+      try {
+        const u = new URL(s);
+        let i = hostIx.get(u.host);
+        if (i === undefined) {
+          i = hosts.length;
+          hosts.push(u.host);
+          hostIx.set(u.host, i);
+        }
+        return `${i}${u.pathname}${u.search}`;
+      } catch {
+        return '';
+      }
+    };
+
+    const SEARCH_CHUNK = 2000;
+    /** 手寫種子片（24 部 hero／精選主力）唔喺 library.json — build 期由 /lib/seed.json 帶入，
+     *  排最前面（搜尋同名時種子版優先），之後刪走個臨時檔。 */
+    let seeds = [];
+    try {
+      seeds = JSON.parse(await readFile(path.join(DIST_LIB, 'seed.json'), 'utf8'));
+    } catch {}
+    const allRows = [...seeds, ...rows];
+    const encRows = allRows.map((t) => [
+      t.slug,
+      String(t.name ?? '').slice(0, 40),
+      String(t.nameTw ?? '').slice(0, 40),
+      t.kind,
+      t.year || 0,
+      encPoster(t.poster),
+      String(t.status ?? '').slice(0, 14),
+      t.rating || 0,
+      (t.actors ?? []).slice(0, 2).join('|').slice(0, 24),
+      String(t.region ?? '').slice(0, 8),
+      (t.genres ?? []).slice(0, 2).join('|').slice(0, 20),
+    ]);
+    let nSearch = 0;
+    for (let i = 0; i < encRows.length; i += SEARCH_CHUNK) {
+      await writeFile(path.join(outDir, `search-${nSearch}.json`), JSON.stringify(encRows.slice(i, i + SEARCH_CHUNK)));
+      nSearch++;
+    }
+    // 種子片一定要喺第一個 chunk（搜尋第一塊就有），上面 allRows 已排最前，唔使特別處理
+    try {
+      await rm(path.join(DIST_LIB, 'seed.json'));
+    } catch {}
+    // 榜單補名用（全部 slug → 名／類／年／圖／分）：14 MB → 8.2 MB raw
+    await writeFile(
+      path.join(outDir, 'rank.json'),
+      JSON.stringify(encRows.map((r) => [r[0], r[1], r[2], r[3], r[4], r[5], r[7]]))
+    );
+    // 追劇更新提醒用（slug → status）：以前 1.85 MB inline 落首頁，改為按需 fetch
+    await writeFile(
+      path.join(outDir, 'status.json'),
+      JSON.stringify(Object.fromEntries(allRows.map((t) => [t.slug, String(t.status ?? '').slice(0, 14)])))
+    );
+    await writeFile(
+      path.join(outDir, 'meta.json'),
+      JSON.stringify({ dir: `/lib/idx/${hash}`, n: nSearch, total: encRows.length, hosts })
+    );
+    // meta.json 指去最新 build（HTML 經 no-cache 拎，永遠跟到最新）
+    await writeFile(path.join(idxDir, 'meta.json'), JSON.stringify({ dir: `/lib/idx/${hash}`, n: nSearch, total: encRows.length, hosts }));
+    await mkdir(PUB, { recursive: true });
+    await writeFile(path.join(PUB, 'idx-meta.json'), JSON.stringify({ dir: `/lib/idx/${hash}` }));
+  }
 
   // ── 3.6 演員 filmography chunks（2026-12-16：演員人名 SEO 頁 /star/<名>）──
   // 61,726 uniq 名（平均 ≈3.6 部片/名）— 動態 Function 頁讀呢批資料 render filmography。

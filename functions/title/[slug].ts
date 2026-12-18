@@ -119,10 +119,27 @@ const chunkOf = async (env: Env, url: URL, slug: string): Promise<Title | null> 
 const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-/** 相關推薦：同一分塊入面同 kind 嘅其他片 */
+/** 相關推薦：同 static 版一致嘅評分（同題材 3／同地區 2／同年 1／同 kind 1，只留 ≥2 分）。
+ *  以前係「同一分塊內同 kind 頭 12 部」，同/唔同片都會推到一樣。 */
+const relName = (n: string) =>
+  String(n ?? '').replace(/[-·]?(粤语|国语|粤语版|国语版|粤配|国配|中字|双语)[-·]?/g, '');
 const related = (t: Title, chunk: Title[]) => {
-  const same = chunk.filter((x) => x.slug !== t.slug && (x.kind === t.kind || x.region === t.region));
-  return same.slice(0, 12);
+  const g = new Set(t.genres ?? []);
+  const self = relName(t.name);
+  return chunk
+    .filter((x) => x.slug !== t.slug && relName(x.name) !== self)
+    .map((x) => {
+      let s = 0;
+      for (const xg of x.genres ?? []) if (g.has(xg)) s += 3;
+      if (t.region && x.region === t.region) s += 2;
+      if (t.year && Math.abs((x.year ?? 0) - t.year) <= 1) s += 1;
+      if (x.kind === t.kind) s += 1;
+      return { x, s };
+    })
+    .filter((v) => v.s >= 2)
+    .sort((a, b) => b.s - a.s || (b.x.rating ?? 0) - (a.x.rating ?? 0))
+    .slice(0, 12)
+    .map((v) => v.x);
 };
 
 /** 更新進度卡 HTML — 冇 log 就空字串 */
@@ -198,14 +215,18 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
       </div>
       <p class="syn">${esc(t.synopsis || `${esc(t.name)} 高清线上看。`)}</p>
       ${((t.director ?? []).length || (t.actors ?? []).length) ? `<div class="castbox">
-        ${(t.director ?? []).length ? `<p><span class="lab">导演</span>${(t.director ?? []).map((d) => `<a href="/search?q=${encodeURIComponent(d)}">${esc(d)}</a>`).join('<i> / </i>')}</p>` : ''}
-        ${(t.actors ?? []).length ? `<p><span class="lab">主演</span>${(t.actors ?? []).slice(0, 8).map((a) => `<a href="/search?q=${encodeURIComponent(a)}">${esc(a)}</a>`).join('<i> / </i>')}</p>` : ''}
+        ${(t.director ?? []).length ? `<p><span class="lab">导演</span>${(t.director ?? []).map((d) => `<a href="/star/${encodeURIComponent(d)}">${esc(d)}</a>`).join('<i> / </i>')}</p>` : ''}
+        ${(t.actors ?? []).length ? `<p><span class="lab">主演</span>${(t.actors ?? []).slice(0, 8).map((a) => `<a href="/star/${encodeURIComponent(a)}">${esc(a)}</a>`).join('<i> / </i>')}</p>` : ''}
       </div>` : ''}
       <div class="tacts">
         <a class="playbig" href="/watch/${encodeURIComponent(t.slug)}" title="播放《${esc(t.name)}》第 1 集">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
           立即播放
         </a>
+        <button class="watchbtn inline" aria-pressed="false" aria-label="追剧：${esc(t.name)}" title="加入追剧"
+          data-entry="${esc(JSON.stringify({ slug: t.slug, name: t.name, nameTw: t.nameTw || '', kind: t.kind, year: t.year, poster: t.poster, status: t.status, ep: 1 }))}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>加入追剧</span>
+        </button>
         <span class="tlines">${lines.length || 1} 條線路 · 免費高清</span>
       </div>
       ${maxEp > 1 ? `<div class="epbox" style="margin-top:14px">

@@ -61,23 +61,38 @@ while (heroes.length < HERO_N && kinds.length) {
 const featured = curated(newest(200))
   .filter((t) => t.kind === 'tv' || t.kind === 'movie' || t.kind === 'anime')
   .slice(0, 24);
-const genreChips = ['古装权谋', '悬疑犯罪', '科幻冒险', '都市甜宠', '热血战神', '高分院线', '日本新番', '下饭综艺'];
+/** 題材探索 chip — 手寫「動機詞」但按真實片庫過濾（以前 8 個有 6 個撳落去 0 結果）。
+ *  次序刻意梅花間竹（懸疑／重生／古裝…），唔好一版深色犯罪片；
+ *  少過 120 部嘅題材自動唔出，保證每個 chip 撳落去都有貨。 */
+const CHIP_PREF = [
+  '悬疑', '重生', '古装', '武侠', '真人秀', '犯罪', '科幻', '恐怖',
+  '穿越', '纪录片', '家庭', '运动', '历史', '战争',
+];
+const chipHits = (g: string) =>
+  catalog.reduce((n, t) => n + ((t.name ?? '').includes(g) || (t.genres ?? []).join('').includes(g) ? 1 : 0), 0);
+/** 門檻跟片庫規模浮動：全庫時 ≥120 部先算「有貨」；smoke build 得 24 部種子時自動放寬到 3。 */
+const CHIP_MIN = catalog.length > 2000 ? 120 : 3;
+const genreChips = CHIP_PREF.map((g) => [g, chipHits(g)] as const)
+  .filter(([, n]) => n >= CHIP_MIN)
+  .slice(0, 8);
 /** 地區分頁：由實際片庫動態生成，保證唔會出現「撳完空白」嘅分頁 */
 const tabRegions = ['全部', ...new Set(featured.map((t) => t.region).filter(Boolean))].slice(0, 6);
 const tabs = tabRegions;
 /** 首頁橫欄只擺頭幾張，否則片庫過千時整頁 HTML 會爆大 */
 const RAIL_N = 15;
 
-/** 追劇更新提醒用：slug → 最新 status（只收錄有用嘅，控制 JSON island 大細）
- *  注意：只收「追劇清單可能有嘅片」唔可能預知，所以收全部但字串短（status 只係十幾字） */
-const statusMap = Object.fromEntries(catalog.map((t) => [t.slug, t.status ?? '']));
-const STATUS_JSON = JSON.stringify(statusMap);
+/** 追劇更新提醒用：以前將全庫 slug→status 1.85 MB inline 落 HTML，
+ *  而家改為「有追劇先 fetch lib/idx ??? status.json」—— 冇追劇嘅新訪客完全唔使下載。 */
 ---
 <Base title="剧汇 JUHUI — 热播剧集、电影、短剧与动漫高清线上看">
   <section class="hero" id="hero">
     {heroes.map((h, i) => (
       <div class={`slide${i === 0 ? ' on' : ''}`} data-no={i + 1}>
-        <img src={posterUrl(h.poster, 'w1280')} alt={h.name} loading={i === 0 ? 'eager' : 'lazy'} />
+        {/* 採集源好多海報只得 200–400px 闊 — 直接 stretch 到 1280 會好蒙。
+            所以分兩層：模糊放大版做底（填滿、唔見接縫），上面一張 contain 正中顯示，
+            寧願兩邊留空都由得個底層頂住，好過硬拉變形。 */}
+        <img class="bgimg" src={posterUrl(h.poster, 'w342')} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'} />
+        <img class="fgimg" src={posterUrl(h.poster, 'w1280')} alt={h.name} loading={i === 0 ? 'eager' : 'lazy'} />
         <div class="inner">
           <div class="hotag"><i>—</i> 今日精选 · NO.{String(i + 1).padStart(2, '0')}</div>
           <div class="meta">
@@ -226,7 +241,12 @@ const STATUS_JSON = JSON.stringify(statusMap);
   <div class="gbox">
     <h3>热门题材探索</h3>
     <div class="glist">
-      {genreChips.map((g) => <a href={`/search?q=${encodeURIComponent(g)}`}>{g}</a>)}
+      {genreChips.map(([g, n]) => (
+        <a href={`/search?q=${encodeURIComponent(g)}`} title={`${n} 部`}>
+          <span>{g}</span>
+          <em>{n}</em>
+        </a>
+      ))}
     </div>
   </div>
 
@@ -354,11 +374,24 @@ const STATUS_JSON = JSON.stringify(statusMap);
     });
 
     // ---- 追劇更新提醒（你追緊嘅劇有新集！）----
+    // status 表以前 inline 1.85 MB；而家只有「有追劇」先按需 fetch。
     {
       const updSec = document.getElementById('updSec');
       const updList = document.getElementById('updList');
-      if (updSec && updList) {
-        const catalogStatus = JSON.parse(document.getElementById('statusData')?.textContent || '{}') as Record<string, string>;
+      const favs = JSON.parse(localStorage.getItem('juhui_fav') || '[]') as { slug: string }[];
+      if (updSec && updList && favs.length) {
+        let catalogStatus: Record<string, string> = {};
+        try {
+          const metaR = await fetch('/lib/idx/meta.json', { cache: 'no-cache' });
+          if (metaR.ok) {
+            const m = (await metaR.json()) as { dir?: string };
+            if (m.dir) {
+              const r = await fetch(`${m.dir}/status.json`, { cache: 'force-cache' });
+              if (r.ok) catalogStatus = (await r.json()) as Record<string, string>;
+            }
+          }
+        } catch {}
+
         const seen = seenUpdates();
         const upd = updatedFavs(catalogStatus).filter((u) => seen[u.slug] !== u.newStatus);
         updSec.hidden = !upd.length;
@@ -389,5 +422,3 @@ const STATUS_JSON = JSON.stringify(statusMap);
     }
   </script>
 </Base>
-
-<script type="application/json" id="statusData" set:html={STATUS_JSON} />

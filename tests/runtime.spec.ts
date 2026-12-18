@@ -55,16 +55,15 @@ test('播放頁有播放器同選集', async ({ page }) => {
   await expect(page.locator('.lines button').first()).toBeVisible();
 });
 
-test('播放頁顯示演職員，演員名可搜尋', async ({ page }) => {
+test('播放頁顯示演職員，演員名連去演員頁', async ({ page }) => {
   await page.goto('/watch/liangjing15');
   await expect(page.locator('.castbox .lab').first()).toHaveText('导演');
   await expect(page.locator('.castbox')).toContainText('沈亦舟');
-
-  // 撳演員名 → 搜尋應該搵到同一部片
-  await page.locator('.castbox a', { hasText: '沈亦舟' }).first().click();
-  await page.waitForURL(/\/search\?q=/);
-  await expect(page.locator('#out .card').first()).toBeVisible({ timeout: 10_000 });
-  await expect(page.locator('.sres, #out .sres, #out div').first()).toContainText('結果');
+  // 演員名 → /star/ 作品頁（該頁由 Pages Function render，astro preview 冇 Function，所以只驗連結）
+  await expect(page.locator('.castbox a', { hasText: '沈亦舟' }).first()).toHaveAttribute(
+    'href',
+    '/star/' + encodeURIComponent('沈亦舟')
+  );
 });
 
 test('繼續观看：首頁會出現上次睇到嘅片', async ({ page }) => {
@@ -134,10 +133,10 @@ test('追劇清單可寫入 / 移除', async ({ page }) => {
 });
 
 test('追劇更新提醒：status 有新集先顯示', async ({ page }) => {
-  // 先攞一部真片嘅 slug 同 status
+  // 先攞一部真片嘅 slug 同 status（卡片係 div.card > a，href 喺入面條 a）
   await page.goto('/tv');
   const card = page.locator('.grid > .card').first();
-  const slug = (await card.getAttribute('href'))?.replace(/^\/(watch|title)\//, '').split('?')[0] ?? '';
+  const slug = (await card.locator('a').first().getAttribute('href'))?.replace(/^\/(watch|title)\//, '').split('?')[0] ?? '';
   expect(slug).toBeTruthy();
 
   // 模擬用戶「舊快照」：status 集數比而家細
