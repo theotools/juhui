@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+
+const updated = '2026-12-19';
+---
+<Base title="私隱政策 — 剧汇 JUHUI" desc="劇匯 JUHUI 收集咩資料、點用、點解可以唔使登入。">
+  <div class="cathead">
+    <h1>私隱政策</h1>
+    <p>最後更新：{updated} · 適用於 juhuitv.app 全站</p>
+  </div>
+
+  <div class="gbox" style="line-height:1.95">
+    <h3>一句話版本</h3>
+    <p style="font-size:12.5px;color:rgba(255,255,255,.7)">
+      唔使註冊、唔使 email、唔賣你嘅資料。追劇清單同觀看紀錄只存在你部機（localStorage），
+      我哋睇唔到。只有匿名嘅點擊統計同播放次數會送到伺服器。
+    </p>
+
+    <h3 style="margin-top:18px">一、存在你部機嘅嘢（唔會上傳）</h3>
+    <ul style="font-size:12.5px;color:rgba(255,255,255,.66);padding-left:20px;line-height:2">
+      <li>追劇清單、觀看進度、最近睇過（<code>juhui_fav</code>、<code>juhui_hist</code>）</li>
+      <li>介面偏好：主題、簡繁、代理／直連、已關閉提示（<code>juhui_theme</code> 等）</li>
+      <li>線路健康度記憶（<code>line_health</code>）</li>
+    </ul>
+    <p style="font-size:11.5px;color:rgba(255,255,255,.45);margin-top:6px">
+      清除瀏覽器資料就會冇晒，我哋冇備份，亦冇辧法代你救。
+    </p>
+
+    <h3 style="margin-top:18px">二、會送到伺服器嘅嘢</h3>
+    <ul style="font-size:12.5px;color:rgba(255,255,255,.66);padding-left:20px;line-height:2">
+      <li><b>播放次數</b>：片名代號 + 集數。用「IP + 片 + 小時」做雜湊去重，唔存 raw IP。</li>
+      <li><b>廣告成效</b>：邊個版位被見到、被撳。同樣用雜湊去重，只匯總成每日總數。</li>
+      <li><b>基本技術資料</b>：由 Cloudflare 提供（國家、裝置類型、瀏覽器），用嚟睇邊個地區要用邊種語言同線路。</li>
+    </ul>
+
+    <h3 style="margin-top:18px">三、Cookie 同第三方</h3>
+    <p style="font-size:12.5px;color:rgba(255,255,255,.66)">
+      本站自己<b>唔用 cookie</b>，只用 localStorage。第三方只有兩種：
+    </p>
+    <ul style="font-size:12.5px;color:rgba(255,255,255,.66);padding-left:20px;line-height:2">
+      <li><b>Cloudflare</b>（託管同流量分析）— 見 Cloudflare 私隱政策。</li>
+      <li><b>贊助商連結</b>（VPN／App 推廣）— 撳出去之後，對方網站會用佢哋自己嘅追蹤，包括 affiliate 識別碼同 UTM 參數，用嚟計佣金。佢哋收到咩由佢哋政策管。</li>
+    </ul>
+    <p style="font-size:12.5px;color:rgba(255,255,255,.66);margin-top:8px">
+      贊助卡有「贊助」標記、<code>rel="sponsored nofollow"</code>，唔會扮成站內內容。
+    </p>
+
+    <h3 style="margin-top:18px">四、唔會做嘅事</h3>
+    <ul style="font-size:12.5px;color:rgba(255,255,255,.66);padding-left:20px;line-height:2">
+      <li>唔賣、唔交換你嘅資料</li>
+      <li>唔用指紋辨識（fingerprinting）跨站追你</li>
+      <li>唔彈 cookie 同意橫幅騷擾你（因為冇必要）</li>
+      <li>唔將你嘅追劇清單上傳</li>
+    </ul>
+
+    <h3 style="margin-top:18px">五、圖片同影片代理</h3>
+    <p style="font-size:12.5px;color:rgba(255,255,255,.66)">
+      海報同影片會經本站代理（<code>/img</code>、<code>/m3u8</code>）轉發，所以片源站見到我哋嘅伺服器而唔係你部機。
+      代理會暫時快取內容，減少重複請求。
+    </p>
+
+    <h3 style="margin-top:18px">六、小朋友</h3>
+    <p style="font-size:12.5px;color:rgba(255,255,255,.66)">
+      本站唔設帳號，所以唔會刻意收集兒童個人資料。
+    </p>
+
+    <h3 style="margin-top:18px">七、改動同聯絡</h3>
+    <p style="font-size:12.5px;color:rgba(255,255,255,.66)">
+      政策有改會更新上面日期。查詢：<b style="color:var(--acc)">hello [at] juhuitv [dot] app</b>。
+      版權事宜請去<a href="/dmca" style="color:var(--acc)">版權頁</a>。
+    </p>
+  </div>
+
+  <div class="pager"><a href="/">回首頁</a> <a href="/about">關於本站</a> <a href="/terms">使用條款</a></div>
+</Base>

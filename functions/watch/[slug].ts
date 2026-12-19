@@ -200,8 +200,9 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
   ).replace(/</g, '\\u003c');
 
   // 側欄贊助卡（同 components/AdSlot.astro watchSide 版位同款 — Function 冇 ad config，內嵌）
+  // UTM 一定要同 ads.ts 一致，否則 /api/adstats 同聯盟報表對唔上。
   const sideAd = `<div class="adbox in-side sticky-ad" data-adbox="watchSide">
-      <a class="ad adcard" href="https://go.nordvpn.net/aff_c?offer_id=15&aff_id=162924&url_id=22500" target="_blank" rel="noopener nofollow sponsored" aria-label="NordVPN — 加密上網，跨境睇劇唔卡頓">
+      <a class="ad adcard" href="https://go.nordvpn.net/aff_c?offer_id=15&aff_id=162924&url_id=22500&amp;utm_source=juhui&amp;utm_medium=card&amp;utm_campaign=watchSide" target="_blank" rel="noopener nofollow sponsored" aria-label="NordVPN — 加密上網，跨境睇劇唔卡頓（贊助連結，另開新視窗）">
         <span class="t">睇劇唔卡頓，上網要加密</span>
         <span class="d">NordVPN 6 機同用，跨境劇源直連，限時 75% 折扣。30 日退款保證。</span>
         <span class="cta">攞 75% 折扣 ›</span>

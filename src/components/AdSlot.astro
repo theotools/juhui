@@ -1,32 +1,45 @@
 ﻿---
 import { ads, liveAds } from '../data/ads';
-import { clientPoster } from '../lib/poster';
 
 interface Props {
-  /** 版位：homeTop / watchSide / watchBelow */
-  slot: 'homeTop' | 'watchSide' | 'watchBelow';
+  /** 版位：homeTop / watchSide / watchSide2 / watchBelow */
+  slot: 'homeTop' | 'watchSide' | 'watchSide2' | 'watchBelow';
   class?: string;
 }
 const { slot, class: cls } = Astro.props;
 const items = liveAds(ads[slot]);
----
 
+/** 站內絕對路徑（/ad-slot.svg 呢類）直接出；外部先用代理 */
+const imgSrc = (src: string) =>
+  src.startsWith('/') ? src : src.startsWith('cfimg:') ? `/img?k=posters/${src.slice(6)}` : `/img/ext?u=${encodeURIComponent(src)}`;
+
+/** 站內連結唔應該另開新視窗（自家 /advertise 會咁） */
+const isExt = (link: string) => /^https?:/i.test(link);
+const rel = (link: string) => (isExt(link) ? 'noopener nofollow sponsored' : '');
+const target = (link: string) => (isExt(link) ? '_blank' : undefined);
+const aria = (label: string, link: string) => (isExt(link) ? `${label}（贊助連結，另開新視窗）` : label);
+---
 
 {items.length > 0 && (
   <div class={`adbox ${cls ?? ''}`} data-adbox={slot}>
     {items.map((a) =>
       a.kind === 'card' ? (
-        <a class="ad adcard" href={a.link} target="_blank" rel="noopener nofollow sponsored" aria-label={a.label}>
+        <a class="ad adcard" href={a.link} target={target(a.link)} rel={rel(a.link)} aria-label={aria(a.label, a.link)}>
           <span class="t">{a.title}</span>
           {a.desc && <span class="d">{a.desc}</span>}
           {a.cta && <span class="cta">{a.cta} ›</span>}
         </a>
       ) : (
-        <a class="ad" href={a.link} target="_blank" rel="noopener nofollow sponsored" aria-label={a.label}>
-          <img src={clientPoster(a.img!)} alt={a.label} loading="lazy" onerror="this.parentElement.style.display='none'" />
+        <a class="ad" href={a.link} target={target(a.link)} rel={rel(a.link)} aria-label={aria(a.label, a.link)}>
+          <img src={imgSrc(a.img!)} alt={a.label} loading="lazy" onerror="this.parentElement.style.display='none'" />
         </a>
       )
     )}
     <span class="adtag">贊助</span>
   </div>
 )}
+
+<script>
+  import { watchAds } from '../lib/ads';
+  watchAds();
+</script>

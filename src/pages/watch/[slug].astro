@@ -188,6 +188,7 @@ const sub = related(item, 6);
     <aside class="wside">
       <!-- 贊助卡：桌面 sticky（睇片全程喺視線範圍）；手機喺播放器下方重複一個精簡位 -->
       <div><AdSlot slot="watchSide" class="in-side sticky-ad" /></div>
+      <div><AdSlot slot="watchSide2" class="in-side" /></div>
       <div class="sidebox">
         <h3>相关推荐</h3>    {sub.map((r) => (
           <a class="sitem" href={`/title/${r.slug}`}>

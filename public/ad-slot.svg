@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 200" width="1200" height="200" role="img" aria-label="劇匯版位招租">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111114"/>
+      <stop offset=".55" stop-color="#0b0b0e"/>
+      <stop offset="1" stop-color="#16130a"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f5c518" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#f5c518" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="200" fill="url(#bg)"/>
+  <rect width="1200" height="200" fill="url(#glow)"/>
+  <g font-family="-apple-system, 'PingFang HK', 'Microsoft JhengHei', sans-serif">
+    <text x="64" y="66" fill="#f5c518" font-size="16" font-weight="700" letter-spacing="3">版位招租</text>
+    <text x="64" y="116" fill="#fafafa" font-size="38" font-weight="800" letter-spacing="-1">呢個位，等緊你</text>
+    <text x="64" y="150" fill="#a1a1aa" font-size="17">4 個版位 · 靜態卡 · 零彈窗零插播 · 每格只放一張</text>
+    <g transform="translate(64, 162)">
+      <rect width="168" height="30" rx="15" fill="#f5c518"/>
+      <text x="84" y="20" fill="#0a0a0a" font-size="14" font-weight="800" text-anchor="middle">睇版位同價錢</text>
+    </g>
+  </g>
+  <g transform="translate(1035,100)" fill="none" stroke="#f5c518" stroke-opacity=".45" stroke-width="2.5">
+    <rect x="-70" y="-42" width="140" height="84" rx="10"/>
+    <path d="M-38 -42 V42 M38 -42 V42 M-70 -12 H70 M-70 12 H70"/>
+  </g>
+</svg>

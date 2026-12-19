@@ -1,0 +1,9 @@
+# ads.txt — 授權廣告賣家
+# 只列實際用緊嘅聯盟。加新聯盟先加行，唔好亂加（ads.txt 亂寫會令買家拒投）。
+# 格式：<domain>, <publisher id>, <DIRECT|RESELLER>, <certification authority id>
+#
+# 目前全部係文字卡／banner 直連 CPA，冇經任何程序化廣告賣家，
+# 所以暫時只需保留註解。正式接第三方廣告網絡時，喺下面加返對應行：
+#
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0   # AdSense（申請獲批後填 pub id）
+# adsterra.com, XXXXXXXX, DIRECT                               # Adsterra（後台會提供 publisher id）
