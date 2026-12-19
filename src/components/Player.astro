@@ -2,11 +2,13 @@
 import type { Line } from '../data/catalog';
 import { isPreferred, prettyLineName } from '../lib/linegroup';
 
-const { poster, lines, ep, slug, meta = {} as Record<string, string> } = Astro.props as {
+const { poster, lines, ep, slug, maxEp = ep, meta = {} as Record<string, string> } = Astro.props as {
   poster: string;
   lines: Line[];
   ep: number;
   slug: string;
+  /** 總集數（自動下一集用；長尾 Function 頁會喺 stage data-maxep 傳入） */
+  maxEp?: number;
   /** 給「繼續观看」記錄用 */
   meta?: { name?: string; nameTw?: string; kind?: string; year?: number | string; posterPath?: string; status?: string };
 };
@@ -38,12 +40,14 @@ const payload = JSON.stringify(
   data-year={String(meta.year ?? '')}
   data-posterpath={meta.posterPath ?? ''}
   data-status={meta.status ?? ''}
+  data-maxep={String(maxEp)}
 >
   <video id="v" poster={poster} playsinline controls preload="metadata"></video>
   <div class="top">
     <span id="epNow">正片 · 第 {ep} 集</span>
     <span class="tools">
       <span id="st">待機</span>
+      <button id="rateBtn" aria-label="播放速度" title="播放速度">1×</button>
       <button id="fsBtn" aria-label="放大至全螢幕" title="放大（全螢幕）">⛶</button>
     </span>
   </div>
@@ -134,6 +138,7 @@ const payload = JSON.stringify(
 
   if (stage && video) {
     const slug = stage.dataset.slug || '';
+    const maxEp = Math.max(1, Number(stage.dataset.maxep) || 1);
     const lines = JSON.parse(document.getElementById('lineData')?.textContent || '[]') as LineInfo[];
 
     // static build 嘅 data-ep 係 build time 硬編碼；真正想播嘅集數由 ?ep= 讀返先準
@@ -238,6 +243,51 @@ const payload = JSON.stringify(
     let cand = 0;
     let triedLines = new Set<number>();
 
+    /* ---- 怠惰：記住上次線路＋播放速度（localStorage，免登入） ---- */
+    const LASTLINE_KEY = 'juhui_lastline';
+    const RATE_KEY = 'juhui_rate';
+    const readLastLine = (): string => {
+      try {
+        const m = JSON.parse(localStorage.getItem(LASTLINE_KEY) || '{}') as Record<string, string>;
+        return m[slug] || '';
+      } catch {
+        return '';
+      }
+    };
+    const saveLastLine = (name: string) => {
+      try {
+        const m = JSON.parse(localStorage.getItem(LASTLINE_KEY) || '{}') as Record<string, string>;
+        m[slug] = name;
+        // 只留最近 120 部，唔好無限脹
+        const keys = Object.keys(m);
+        for (const k of keys.slice(0, Math.max(0, keys.length - 120))) delete m[k];
+        localStorage.setItem(LASTLINE_KEY, JSON.stringify(m));
+      } catch {}
+    };
+    const RATES = [0.75, 1, 1.25, 1.5, 2];
+    let rate = (() => {
+      try {
+        const r = Number(localStorage.getItem(RATE_KEY));
+        return RATES.includes(r) ? r : 1;
+      } catch {
+        return 1;
+      }
+    })();
+    const rateBtn = document.getElementById('rateBtn');
+    const paintRate = () => {
+      if (rateBtn) rateBtn.textContent = `${rate}×`;
+      // defaultPlaybackRate 都要設：hls.attachMedia / load() 會用返預設速度，淨係設 playbackRate 會被重設
+      video.defaultPlaybackRate = rate;
+      video.playbackRate = rate;
+    };
+    paintRate();
+    rateBtn?.addEventListener('click', () => {
+      rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
+      try { localStorage.setItem(RATE_KEY, String(rate)); } catch {}
+      paintRate();
+      setStatus(`播放速度 ${rate}×`, true);
+    });
+
     const setStatus = (text: string, ok = false) => {
       if (!st) return;
       st.textContent = text;
@@ -278,6 +328,7 @@ const payload = JSON.stringify(
           }
 
           recordPlay(video!.currentTime || 0);
+          paintRate();
 
           fetch('/api/play', {
             method: 'POST',
@@ -338,6 +389,7 @@ const payload = JSON.stringify(
 
       idx = i;
       cand = 0;
+      saveLastLine(line.name);
       btns.forEach((b, k) => b.classList.toggle('on', Number(b.dataset.i) === i));
       // 當前線路卡同步（iKanPP 式「当前线路」頭頂資訊）
       updateCurLine(i);
@@ -530,8 +582,52 @@ const payload = JSON.stringify(
       recordPlay(video.currentTime);
     });
 
+    /* ---- 怠惰：自動下一集（10 秒可取消） ---- */
+    let autoTimer: ReturnType<typeof setInterval> | undefined;
+    let autoBox: HTMLElement | null = null;
+    const cancelAutoNext = () => {
+      if (autoTimer) clearInterval(autoTimer);
+      autoTimer = undefined;
+      autoBox?.remove();
+      autoBox = null;
+    };
+    const startAutoNext = () => {
+      if (ep >= maxEp || autoBox) return;
+      const nextEp = ep + 1;
+      let left = 10;
+      autoBox = document.createElement('div');
+      autoBox.className = 'autonext';
+      autoBox.setAttribute('role', 'status');
+      autoBox.innerHTML =
+        `<span class="an-tx">第 ${nextEp} 集 · <b class="an-n">10</b> 秒後自動播放</span>` +
+        `<button type="button" class="an-now">立即播</button>` +
+        `<button type="button" class="an-cancel">取消</button>`;
+      stage.appendChild(autoBox);
+      const goNext = () => {
+        cancelAutoNext();
+        track('auto_next', { slug, ep: nextEp });
+        location.href = `/watch/${encodeURIComponent(slug)}?ep=${nextEp}`;
+      };
+      autoBox.querySelector('.an-now')?.addEventListener('click', goNext);
+      autoBox.querySelector('.an-cancel')?.addEventListener('click', cancelAutoNext);
+      autoTimer = setInterval(() => {
+        left -= 1;
+        const n = autoBox?.querySelector('.an-n');
+        if (n) n.textContent = String(Math.max(0, left));
+        if (left <= 0) goNext();
+      }, 1000);
+    };
+    video.addEventListener('ended', startAutoNext);
+    // 用戶再撳播放（重播）就取消自動跳集
+    video.addEventListener('play', () => {
+      if (autoBox && !video.ended) cancelAutoNext();
+    });
+
     if (btns.length) {
-      const first = sorted[0] ? Number(sorted[0].b.dataset.i) : 0;
+      // 記住上次用過嘅線路（如果仲喺 lines 入面）；冇就用速度排序第一條
+      const last = readLastLine();
+      const lastIdx = last ? lines.findIndex((l) => l.name === last) : -1;
+      const first = lastIdx >= 0 ? lastIdx : sorted[0] ? Number(sorted[0].b.dataset.i) : 0;
       play(first, false);
       // 並行測速喺背景跑 — mount 完第一條線之後，靜靜地測晒其他線
       // 如果發現明現更快嘅線路而影片未播過 5 秒，就自動切過去

@@ -235,6 +235,71 @@ const run = async () => {
     );
   }
 
+  // ── 3.57 老虎機／今晚睇乜 候選索引（2026-12-20 Phase 1）──
+  //   dist/lib/spin-<kind>-<n>.json — 每行 12 欄，同 facet 一樣 500 部一塊：
+  //     [slug, name, nameTw, year, region, genres(join|), rating, status, poster, aliveLines, episodes, hook]
+  //   只收「真可播」候選：有海報、有評分（>= 5）、年份 1990–今年、至少一條非 dead 且有 URL 嘅線路、
+  //   名稱唔係預告／花絮、唔係單字垃圾名。其餘長尾留返 /search。
+  //   spin-index.json — { kind: [塊數, 總數] }，幾百 bytes，前端開頁只 fetch 呢個 + 用嗰個 kind 嘅塊。
+  {
+    for (const dir of [PUB, DIST_LIB]) {
+      try {
+        for (const f of await readdir(dir)) if (/^spin-(\w+-\d+|index)\.json$/.test(f)) await rm(path.join(dir, f));
+      } catch {}
+    }
+    const thisYear = new Date().getFullYear();
+    const spinIndex = {};
+    const spinRow = (t) => {
+      const alive = (t.lines ?? []).filter(
+        (l) => l.health !== 'dead' && l.episodes?.length && l.episodes.some((e) => e && e.url)
+      );
+      return [
+        t.slug,
+        String(t.name ?? '').slice(0, 40),
+        String(t.nameTw ?? '').slice(0, 40),
+        t.year || 0,
+        String(t.region ?? '').slice(0, 8),
+        (t.genres ?? []).slice(0, 3).join('|').slice(0, 24),
+        Number(t.rating) || 0,
+        String(t.status ?? '').slice(0, 14),
+        t.poster || '',
+        alive.length,
+        t.episodes || 0,
+        String(t.synopsis ?? '')
+          .replace(/<[^>]+>/g, '')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 72),
+      ];
+    };
+    const spinOk = (t) => {
+      if (!t?.poster || !(Number(t.rating) >= 5)) return false;
+      if (!t.year || t.year < 1990 || t.year > thisYear) return false;
+      const nm = String(t.name ?? '').trim();
+      if (nm.length < 2 || /预告|花絮|彩蛋|幕后|拍摄特辑|先导|抢先/.test(nm)) return false;
+      const alive = (t.lines ?? []).filter(
+        (l) => l.health !== 'dead' && l.episodes?.length && l.episodes.some((e) => e && e.url)
+      );
+      return alive.length > 0;
+    };
+    for (const kind of ['tv', 'movie', 'anime', 'variety', 'short']) {
+      const items = rows.filter((t) => t?.kind === kind && spinOk(t));
+      if (!items.length) continue;
+      let n = 0;
+      for (let i = 0; i < items.length; i += FACET_SIZE) {
+        const body = JSON.stringify(items.slice(i, i + FACET_SIZE).map(spinRow));
+        const name = `spin-${kind}-${n}.json`;
+        await writeFile(path.join(PUB, name), body);
+        await writeFile(path.join(DIST_LIB, name), body);
+        n++;
+      }
+      spinIndex[kind] = [n, items.length];
+    }
+    const spinIdxBody = JSON.stringify(spinIndex);
+    await writeFile(path.join(PUB, 'spin-index.json'), spinIdxBody);
+    await writeFile(path.join(DIST_LIB, 'spin-index.json'), spinIdxBody);
+  }
+
   // ── 3.6 演員 filmography chunks（2026-12-16：演員人名 SEO 頁 /star/<名>）──
   // 61,726 uniq 名（平均 ≈3.6 部片/名）— 動態 Function 頁讀呢批資料 render filmography。
   //   dist/lib/star-index.json  { 名 → chunkId }（isolate cache 常駐）

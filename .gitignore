@@ -27,3 +27,7 @@ devtest.log
 src/data/generated/library.json
 # 全庫種子（gzip，CI cache 斷鏈時 fallback）：25MB，入 git 做災難備份
 !src/data/generated/library-seed.json.gz
+
+# 舊 debug 輸出（已由 repo 移除追蹤）
+deepsync.log
+_dbg-play.png

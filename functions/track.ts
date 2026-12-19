@@ -15,6 +15,13 @@ const ALLOWED = new Set([
   'search_empty',
   'fav_add',
   'poster_error',
+  // 老虎機（/spin）— 2026-12-20 Phase 1
+  'spin_open',
+  'spin_result',
+  'spin_play',
+  'spin_store',
+  // 續播（怠惰）
+  'auto_next',
 ]);
 
 const CORS: Record<string, string> = {

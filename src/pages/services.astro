@@ -1,0 +1,280 @@
+---
+import Base from '../layouts/Base.astro';
+import { stats } from '../data/library';
+
+/**
+ * B2B 服務頁（M3，2026-12-20）
+ * 路徑用 /services 而唔用 /api（避開 _routes.json 嘅 /api/* 規則）。
+ * 賣三樣：片庫 API（試用 → 標準）、代建站、版位。
+ * 報價用 USD（同 /advertise 一致）。
+ * Demo 即開即得（GET /api/demo），查詢表單 POST /api/lead 存 D1 leads。
+ */
+const s = stats();
+const total = s.total;
+---
+<Base
+  title="片庫 API 與代建站 — 剧汇 JUHUI 合作"
+  desc="劇匯片庫 API：78,000+ 部已去重、已清死線、繁簡兼備。免費試用免登記，標準 plan 每月 USD 35；代建同款站 USD 600 起。"
+>
+  <div class="cathead">
+    <h1>片庫 API · 代建站</h1>
+    <p>同一份 {total.toLocaleString()} 部片庫，免登記試用 · 報價 USD · 全部人手傾</p>
+  </div>
+
+  <div class="gbox" style="line-height:1.95">
+    <h3>賣緊咩</h3>
+    <ul style="font-size:12.5px;color:rgba(255,255,255,.7);padding-left:18px;display:grid;gap:6px">
+      <li><b>{total.toLocaleString()} 部</b>影視索引：劇集／電影／動漫／綜藝／短劇，已去重、已按 probe 清死線。</li>
+      <li><b>繁簡雙軌</b>：官方繁體譯名（<code>nameTw</code>）＋ OpenCC 詞庫轉換，唔會出「泥麵人」。</li>
+      <li><b>結構化欄位</b>：slug、年份、地區、題材、評分、狀態、海報、語言、畫質、集數、播放線路。</li>
+      <li><b>邊緣動態頁</b>：78,000 部唔使預渲染晒，長尾由 Pages Function 即場出頁（我哋已經係咁跑）。</li>
+    </ul>
+  </div>
+
+  <div class="gbox" style="margin-top:14px">
+    <h3>價目（USD）</h3>
+    <div class="tiers">
+      <div class="tier">
+        <span class="tn">試用</span>
+        <b class="tp">$0</b>
+        <ul>
+          <li>免 key、免登記</li>
+          <li>500 次／月（示範 endpoint 每次 5 行）</li>
+          <li>回傳 schema 同真資料樣本</li>
+        </ul>
+        <a class="tbtn" href="#demo">即睇 Demo ↓</a>
+      </div>
+      <div class="tier hot">
+        <span class="tn">標準</span>
+        <b class="tp">$35<i>/月</i></b>
+        <ul>
+          <li>20,000 次／月、60 req/min</li>
+          <li>全庫 {total.toLocaleString()} 部、分頁、篩選</li>
+          <li>API key（<code>X-API-Key</code>），email 開通</li>
+        </ul>
+        <a class="tbtn" href="#lead">查詢開通 ↓</a>
+      </div>
+      <div class="tier">
+        <span class="tn">自建站</span>
+        <b class="tp">$600<i>起</i></b>
+        <ul>
+          <li>同款 Astro 站台＋你嘅域名／品牌</li>
+          <li>包上 Cloudflare Pages、搜尋索引、後台</li>
+          <li>一次性；後續維護另議</li>
+        </ul>
+        <a class="tbtn" href="#lead">傾需求 ↓</a>
+      </div>
+    </div>
+    <p style="font-size:11px;color:rgba(255,255,255,.4);margin-top:10px">
+      付款：PayPal 或 USDT，先付後開通。試用同標準都係人手開 key，24 小時內回覆。
+    </p>
+  </div>
+
+  <div class="gbox" id="demo" style="margin-top:14px">
+    <h3>即場試用（免登記，真資料）</h3>
+    <p style="font-size:11.5px;color:rgba(255,255,255,.55);margin-bottom:10px">
+      <code>GET /api/demo?kind=tv&amp;limit=5&amp;q=</code> — 下面係即時打返本站 Function 嘅結果（邊緣快取 1 小時）。
+    </p>
+    <div class="democtl">
+      <label>類型
+        <select id="dKind">
+          <option value="tv">tv（劇集）</option>
+          <option value="movie">movie（電影）</option>
+          <option value="anime">anime（動漫）</option>
+          <option value="variety">variety（綜藝）</option>
+          <option value="short">short（短劇）</option>
+          <option value="all">all（全部）</option>
+        </select>
+      </label>
+      <label>關鍵字（可空）
+        <input id="dQ" placeholder="例：悬疑" autocomplete="off" />
+      </label>
+      <label>行數
+        <select id="dLimit">
+          <option value="3">3</option>
+          <option value="5" selected>5</option>
+          <option value="10">10</option>
+        </select>
+      </label>
+      <button class="b2" id="dGo" type="button">試打 API</button>
+    </div>
+    <pre class="democode" id="dOut" aria-live="polite">撳「試打 API」就會喺度出 JSON…</pre>
+    <p style="font-size:10.5px;color:rgba(255,255,255,.35);margin-top:8px">
+      試用版只讀每個類型頭 500 部；標準 plan 先回全庫。可以直接喺瀏覽器開 <a href="/api/demo?kind=tv&amp;limit=5" style="color:var(--acc)">/api/demo?kind=tv&amp;limit=5</a> 睇原始 JSON。
+    </p>
+  </div>
+
+  <div class="gbox" style="margin-top:14px">
+    <h3>Schema（節錄）</h3>
+    <pre class="democode" set:html={`{
+  "ok": true, "source": "juhui", "kind": "tv", "total": 500, "limit": 5,
+  "sample": [{
+    "slug": "豆腐妈妈-2025",
+    "name": "豆腐妈妈",
+    "year": 2025,
+    "region": "华语",
+    "genres": ["剧情"],
+    "rating": 7.2,
+    "status": "更新至第256集",
+    "poster": "https://…",
+    "lang": "国语", "quality": "1080P", "episodes": 256,
+    "titleUrl": "https://juhuitv.app/title/…",
+    "watchUrl": "https://juhuitv.app/watch/…"
+  }]
+}`}></pre>
+  </div>
+
+  <div class="gbox" id="lead" style="margin-top:14px">
+    <h3>查詢／開通（會寫入 leads，24 小時內回覆）</h3>
+    <form id="leadForm" class="lform" novalidate>
+      <div class="lrow">
+        <label>稱呼 <b>*</b>
+          <input name="name" id="lName" maxlength="60" required autocomplete="name" placeholder="陳生／你的名" />
+        </label>
+        <label>Email <b>*</b>
+          <input name="email" id="lEmail" type="email" maxlength="120" required autocomplete="email" placeholder="you@example.com" />
+        </label>
+      </div>
+      <div class="lrow">
+        <label>你嘅站／產品（可空）
+          <input name="site" id="lSite" maxlength="200" placeholder="https://…" />
+        </label>
+        <label>想傾
+          <select name="slot" id="lSlot">
+            <option value="api">片庫 API（標準 $35/月）</option>
+            <option value="build">代建站（$600 起）</option>
+            <option value="homeTop">版位：首頁 hero 下（$60/月）</option>
+            <option value="watchSide">版位：播放頁側欄 1（$90/月）</option>
+            <option value="watchSide2">版位：播放頁側欄 2（$50/月）</option>
+            <option value="watchBelow">版位：播放頁選集下（$70/月）</option>
+            <option value="other">其他</option>
+          </select>
+        </label>
+      </div>
+      <label>查詢內容 <b>*</b>
+        <textarea name="message" id="lMsg" rows="4" maxlength="1200" required placeholder="想點用、預計流量、幾時開始…（至少 5 個字）"></textarea>
+      </label>
+      {/* 蜜罐：正常人見唔到 */}
+      <input name="hp" id="lHp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <div class="lfoot">
+        <button class="b2" id="lGo" type="submit">送出查詢</button>
+        <span id="lMsgOut" role="status" aria-live="polite" style="font-size:11.5px;color:rgba(255,255,255,.55)"></span>
+      </div>
+      <p style="font-size:10.5px;color:rgba(255,255,255,.35);line-height:1.8">
+        送出即同意我哋用你嘅 email 回覆呢次查詢（唔會加入任何 mailing list）。或者直接 email：
+        <b style="color:var(--acc)">ads [at] juhuitv [dot] app</b>。每人每日最多 5 條。
+      </p>
+    </form>
+  </div>
+
+  <div class="pager"><a href="/">回首頁</a> <a href="/advertise">版位報價</a> <a href="/about">關於本站</a></div>
+
+  <script>
+    /* eslint-disable @typescript-eslint/no-explicit-any */
+    const $ = (id: string): any => document.getElementById(id);
+    const dOut = $('dOut');
+    const runDemo = async () => {
+      const kind = $('dKind').value as string;
+      const q = String($('dQ').value).trim();
+      const limit = $('dLimit').value as string;
+      const u = `/api/demo?kind=${encodeURIComponent(kind)}&limit=${encodeURIComponent(limit)}${q ? `&q=${encodeURIComponent(q)}` : ''}`;
+      dOut.textContent = '載入緊…';
+      try {
+        const r = await fetch(u, { cache: 'no-store' });
+        const j = await r.json();
+        dOut.textContent = JSON.stringify(j, null, 2);
+      } catch (e) {
+        dOut.textContent = '請求失敗：' + String(e);
+      }
+    };
+    $('dGo').addEventListener('click', runDemo);
+    $('dQ').addEventListener('keydown', (e: KeyboardEvent) => {
+      if ((e as KeyboardEvent).key === 'Enter') {
+        e.preventDefault();
+        runDemo();
+      }
+    });
+
+    const form = $('leadForm') as HTMLFormElement;
+    const out = $('lMsgOut');
+    const btn = $('lGo') as HTMLButtonElement;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        name: String($('lName').value).trim(),
+        email: String($('lEmail').value).trim(),
+        site: String($('lSite').value).trim(),
+        slot: $('lSlot').value as string,
+        message: String($('lMsg').value).trim(),
+        hp: String($('lHp').value),
+      };
+      if (!payload.name) { out.textContent = '請填稱呼'; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payload.email)) { out.textContent = 'Email 格式唔啱'; return; }
+      if (payload.message.length < 5) { out.textContent = '請寫多少少查詢內容（至少 5 個字）'; return; }
+      btn.disabled = true;
+      out.textContent = '送出緊…';
+      try {
+        const r = await fetch('/api/lead', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const j = (await r.json()) as { ok?: boolean; stored?: boolean; error?: string; note?: string };
+        if (j.ok) {
+          out.textContent = j.stored
+            ? '收到 ✓ 我哋會喺 24 小時內用 email 回覆你。'
+            : `收到 ✓ ${j.note ?? '（未寫入 DB，請直接 email）'}`;
+          if (j.stored) form.reset();
+        } else {
+          out.textContent = j.error ?? '送出失敗，請再試或直接 email';
+        }
+      } catch {
+        out.textContent = '網絡錯誤，請再試或直接 email ads [at] juhuitv [dot] app';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+
+  <style>
+    .tiers { display: grid; gap: 10px; grid-template-columns: 1fr; margin-top: 10px; }
+    @media (min-width: 720px) { .tiers { grid-template-columns: repeat(3, 1fr); } }
+    .tier {
+      border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+      background: rgba(255, 255, 255, .025); display: flex; flex-direction: column; gap: 8px;
+    }
+    .tier.hot { border-color: var(--ring); background: linear-gradient(160deg, var(--soft), rgba(255, 255, 255, .02)); }
+    .tier .tn { font-size: 10px; font-weight: 800; letter-spacing: .12em; color: var(--acc); }
+    .tier .tp { font-size: 26px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .tier .tp i { font-style: normal; font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, .45); margin-left: 3px; }
+    .tier ul { list-style: none; display: grid; gap: 5px; font-size: 11.5px; line-height: 1.7; color: rgba(255, 255, 255, .62); flex: 1; }
+    .tier li::before { content: '· '; color: var(--acc); font-weight: 800; }
+    .tbtn {
+      display: inline-flex; justify-content: center; padding: 8px 12px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; border: 1px solid var(--ring); color: var(--acc); background: var(--soft);
+    }
+    .tbtn:hover { background: var(--acc); color: #0a0a0a; }
+    .democtl { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+    .democtl label { display: grid; gap: 4px; font-size: 10.5px; color: rgba(255, 255, 255, .5); }
+    .democtl select, .democtl input, .lform input, .lform select, .lform textarea {
+      background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 8px; padding: 7px 10px; color: #fff; font-size: 12px; font-family: inherit;
+    }
+    .democtl input { width: 150px; }
+    .democode {
+      margin-top: 10px; padding: 12px; border-radius: 10px; max-height: 320px; overflow: auto;
+      background: rgba(0, 0, 0, .42); border: 1px solid rgba(255, 255, 255, .08);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10.5px; line-height: 1.6;
+      color: rgba(255, 255, 255, .78); white-space: pre-wrap; word-break: break-word;
+    }
+    .lform { display: grid; gap: 10px; }
+    .lform .lrow { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+    @media (max-width: 620px) { .lform .lrow { grid-template-columns: 1fr; } }
+    .lform label { display: grid; gap: 4px; font-size: 10.5px; color: rgba(255, 255, 255, .55); }
+    .lform label b { color: var(--acc); }
+    .lform textarea { resize: vertical; min-height: 84px; }
+    .lform .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+    .lfoot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .lfoot .b2:disabled { opacity: .45; }
+  </style>
+</Base>

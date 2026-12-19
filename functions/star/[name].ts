@@ -110,14 +110,16 @@ const renderMain = (name: string, rows: Row[], site: string) => {
   <div class="grid stargrid">
     ${filmo
       .map(
-        ([slug, tname, year, status, poster, kind]) => `<a class="card" href="/title/${encodeURIComponent(slug)}">
-      <span class="poster-wrap">
-        <span class="ph"><span class="top"><span class="kind">${KIND_LABEL[kind] ?? '剧集'}</span><span class="yr">${year || ''}</span></span><span class="tt">${esc(tname)}</span></span>
-        <img src="${posterUrl(poster)}" alt="${esc(tname)}" loading="lazy" onerror="this.style.display='none'" />
-        <span class="ov"><span class="badge">${esc(status)}</span><span class="t">${esc(tname)}</span></span>
-      </span>
-      <span class="cap"><span class="n">${esc(tname)}</span><span class="y"><span>${year || ''}</span><span style="color:rgba(255,255,255,.42)">${KIND_LABEL[kind] ?? '剧集'}</span></span></span>
-    </a>`
+        ([slug, tname, year, status, poster, kind]) => `<div class="card" data-year="${year || 0}">
+      <a class="cardlink" href="/title/${encodeURIComponent(slug)}" aria-label="${esc(tname)}${year ? `（${year}）` : ''} — 睇詳情">
+        <span class="poster-wrap">
+          <span class="ph"><span class="top"><span class="kind">${KIND_LABEL[kind] ?? '剧集'}</span><span class="yr">${year || ''}</span></span><span class="tt">${esc(tname)}</span></span>
+          <img src="${posterUrl(poster)}" alt="${esc(tname)}" loading="lazy" onerror="this.style.display='none'" />
+          <span class="ov"><span class="badge">${esc(status)}</span><span class="t">${esc(tname)}</span><span class="r"><span>${year || ''}</span></span></span>
+        </span>
+        <span class="cap"><span class="n">${esc(tname)}</span><span class="y"><span>${year || ''}</span><span style="color:rgba(255,255,255,.42)">${KIND_LABEL[kind] ?? '剧集'}</span></span></span>
+      </a>
+    </div>`
       )
       .join('')}
   </div>

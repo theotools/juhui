@@ -8,26 +8,34 @@
 
 ## ⭐ 接手狀態（handoff 時睇呢段先）
 
-**更新日期：2026-12-01。基本盤全部綠燈，唔使由頭排查：**
+**更新日期：2026-12-20（本機已驗，未 commit／未 push／未 deploy；最新部署仍係 c622491）。**
+以下數字取代 12-01 舊料：
 
 ```
-npm run check    → 0 errors / 0 warnings
-npm run build    → 1,922 頁（2,060 部真片，probe 清理死線後）
-npx playwright test → 16 passed + 1 skipped
-npm run test:smoke  → sync + build 全過
-git              → master，「feat: 片庫大升級…」起有演職員＋繼續观看
+npm run check        → 0 errors / 0 warnings / 9 hints（98+ files）
+npm run build        → 4,518 頁（78,904 部真片；static 600 部 watch/title 預渲染）
+npx playwright test  → 51 passed（原有 37 + 新增 spin 6 / phase1 8；astro preview 跑）
+npm run test:smoke   → sync + build（141 頁）全過
+wrangler pages dev   → /api/demo、/api/lead（local D1 0005）實測 OK
 ```
 
-**片庫已經係真・規模**：`MAX_PAGES` 預設 40 頁／源 × 4 源 → **2,060 部**
-（剧集 777 / 短劇 450 / 動漫 333 / 綜藝 300 / 電影 200），probe 三輪清走 250+ 死線路。
-`library.json` 約 8 MB（git 忽略）——**新 clone 唔會有**，要自己 `npm run sync && npm run probe×3`。
+**片庫已經係真・規模**：78,904 部（tv 55,784 / movie 14,117 / anime 4,858 / variety 3,209 / short 936），
+其中「有海報＋有評分＋年份合理＋有 alive line」約 13,565 部（老虎機候選池）。
+`library.json` 約 132 MB（git 忽略，用 actions/cache 傳）——**新 clone 唔會有**，要靠 gzip 種子還原或 `npm run sync`。
+`functions/_static-slugs.json` 係 build 生成物（600 個 slug），由 postbuild 寫入；`npm run test:smoke` 之後
+會變 smoke 版本（60 個），要再 `npm run build` 一次先還原。
 
 ### 性能紅線（改版面時要守）
 
 片庫過千之後，**任何「全量 render」嘅頁面都會令 HTML 爆 MB 級**。現時守則：
 - 首頁每條橫欄最多 `RAIL_N = 15` 張卡（index.astro）
 - 專題頁 `/topic/[slug]` 上限 60 張（其餘跳去分類頁）
-- `/search` 內建索引 JSON island ~560 KB、`/rank` meta island ~600 KB —— 再加欄位前先諗清楚
+- `/search`、`/rank` HTML 已經 < 1 MB：全庫索引搬去 `/lib/idx/<build-hash>/search-N.json`（2000 部一塊，共 40 塊）、
+  `rank.json`、`status.json`；前端讀 `/lib/idx-meta.json`（cache-bust + no-store）逐塊串流。
+  `/rank` 首屏 meta 只帶頭 100 部，其餘由 `rank.json` 補。
+- 分類頁全庫篩選用 `/lib/facet-<kind>-<n>.json`（500 部一塊，12 欄），`facet-index.json` 係塊數。
+- 老虎機候選用 `/lib/spin-<kind>-<n>.json`（500 部一塊，12 欄：slug,name,nameTw,year,region,genres,rating,status,poster,aliveLines,episodes,hook），
+  `spin-index.json` 係 `{ kind: [塊數, 總數] }`；只收有海報、評分 ≥5、年份 1990–今年、有 alive line 嘅片（13,565 部）。
 
 ### 最後完成咗咩
 
@@ -149,7 +157,9 @@ juhui/
 | `/watch/[slug]` | `pages/watch/[slug].astro` | 播放器 + 選集（`?ep=`），`define:vars` script |
 | `/search` | `pages/search.astro` | 前端索引搜尋（含簡繁 + 別名映射） |
 | `/rank` | `pages/rank.astro` | 靜態評分榜 → 有 D1 就換真實播放榜 |
-| `/me` | `pages/me.astro` | 追劇清單（純 localStorage） |
+| `/me` | `pages/me.astro` | 追劇清單＋觀看護照（純 localStorage） |
+| `/spin` | `pages/spin.astro` | 今晚睇乜 老虎機（noindex；每日 3 次、streak、pity、收藏冊） |
+| `/services` | `pages/services.astro` | B2B 片庫 API／代建站：Demo、schema、查詢表單（/api/lead） |
 | `/topic` `/topic/[slug]` | `pages/topic/*` | 編輯精選 |
 | `/admin` | `pages/admin.astro` | 後台（上下架 / 置頂 / 批量匯入 / 審計） |
 | `/sources` | `pages/sources.astro` | 貼 macCMS 接口 → 匯出 `library.json` |
@@ -216,12 +226,38 @@ Astro 會將佢 inline，**原封不動**輸出。寫 `as HTMLElement` 就會 `S
 
 ### 3.4 `_routes.json` 決定「邊啲路徑入 Function」
 
-`public/_routes.json` 目前 include：`/m3u8*`, `/img`, `/img/*`, `/track`, `/api/*`。
+`public/_routes.json` 目前 include：`/m3u8*`, `/img`, `/img/*`, `/track`, `/api/*`, `/watch/*`, `/title/*`, `/star/*`。
 **唔好加 `/*`**，否則成個靜態站都會經 Function，慢 3–10 倍又燒額度。
 
 **規則唔可以重疊**：`/api/*` 同 `/api/admin/*` 一齊寫，wrangler 會直接
 `Invalid _routes.json ... Overlapping rules`，整個本站都起唔到。
 有 `/api/*` 就已經包晒 admin，唔使再寫。`/m3u8` 要寫成 `/m3u8*`（帶 query）。
+
+### 3.4b `_headers` 同 Cache-Control（2026-12-20 改）
+
+- `_headers` 規則係**後蓋前**，而且同一個 header 出現兩次會**逗號合併**；`Cache-Control` 重複 directive 會被瀏覽器／邊緣當 stale。
+- 現時寫法：`/*` 放最前（安全 header ＋ 預設 HTML cache）；所有要唔同 `Cache-Control` 嘅規則放後面，
+  並用 `! Cache-Control` detach 走 `/*` 嗰條，再設自己嗰條 → response 只會得一條 `Cache-Control`。
+- `/lib/idx/*` 係 immutable（build hash 目錄）；**動態指標唔可以放喺 immutable 目錄** →
+  `/lib/idx-meta.json` 放喺外面，`max-age=0, s-maxage=0, must-revalidate`；前端讀佢要 cache-bust ＋ `no-store`，
+  `loadChunk` 見 404 會清 meta cache 再 retry。`/lib/spin-index.json` 同樣 `s-maxage=0`（每次 build 塊數會變）。
+- `public/_headers` 唔會套用到 Pages Functions 回應；Function 自己喺 `Response` 加 `cache-control`。
+
+### 3.4c 廣告追蹤／播放器兩邊對齊（2026-12-20）
+
+- **廣告追蹤全站統一**：`Base.astro` module script 呼叫 `watchAds()` 同 `track('pageview')`；
+  `AdSlot.astro` 唔再自己 import（Function 長尾頁 replace `<main>` 之後都照追蹤）。
+  4 個版位：`homeTop`、`watchSide`、`watchSide2`、`watchBelow`；static 同 `functions/watch/[slug].ts` 兩邊都要同步
+  （現時 watchSide2／watchBelow 係自家 `/advertise` 招租卡，有客就換 link，記得 `utm_campaign`）。
+  watchBelow 喺 static 同 Function 都放喺**選集下面**。
+- **Player 兩邊對齊**：static `Player.astro` 同 `functions/watch/[slug].ts` 都有 `#rateBtn`（播放速度，localStorage `juhui_rate`）、
+  `data-maxep`、記住上次線路（`juhui_lastline`）、自動下一集（`ended` 後 10 秒倒數 `.autonext`，可取消）。
+  `defaultPlaybackRate` 都要設（hls.attachMedia／load 會用預設速度）。
+- **`/track` 同 Beacon 解耦**：`Base.astro` 出 `<meta name="jf-track" content="1">`；`src/lib/track.ts` 用 `jf-track` 做開關、
+  用 `fetch + keepalive` 送出。`PUBLIC_CF_BEACON` 只影響 Cloudflare Web Analytics（PV／裝置）同 beacon script，唔再卡死 Analytics Engine。
+- **老虎機 `/spin`**：純 client，候選由 postbuild 產生 `dist/lib/spin-<kind>-<n>.json`（見上）；額度 localStorage `juhui_spin`、
+  收藏冊 `juhui_spin_saved`；每日 3 次、連續 7 日翌日 +1（上限 5）、pity 20 抽內必出評分 ≥8、同日種子可重現。
+  event：`spin_open / spin_result / spin_play / spin_store / auto_next`（已入 `functions/track.ts` 白名單）。
 
 ### 3.6 Function 檔案路徑 = URL 路徑
 
@@ -275,9 +311,13 @@ Pages Functions **唔會**幫你轉（只有 Remix / React Router 會），結�
 |---|---|---|
 | `functions/m3u8.ts` | `GET /m3u8?u=` | m3u8/TS 代理，改寫相對路徑、CORS、邊緣快取、擋私有 IP |
 | `functions/img/[[path]].ts` | `GET /img/*` | TMDB / `?u=` / R2 圖片代理，可選 WebP/AVIF |
-| `functions/track.ts` | `POST /track` | Analytics Engine 事件（白名單） |
+| `functions/track.ts` | `POST /track` | Analytics Engine 事件（白名單；**同 Beacon 解耦**，`Base.astro` 出 `meta[name="jf-track"]` 就送，冇 Beacon token 都記 pageview／play／spin_*） |
 | `functions/api/play.ts` | `POST /api/play` | 播放量寫 D1（IP+片+小時 去重） |
 | `functions/api/rank.ts` | `GET /api/rank?h=24` | 按日彙總讀播放榜 |
+| `functions/api/ad.ts` | `POST /api/ad` | 廣告曝光／點擊寫 D1 `ad_daily`（白名單 4 版位；imp 去重） |
+| `functions/api/adstats.ts` | `GET /api/adstats?d=30` | 廣告匯總＋CTR（公開，邊緣 5 分鐘） |
+| `functions/api/demo.ts` | `GET /api/demo?kind=&limit=&q=` | B2B 免 key 試用：讀 facet chunk 回 5 行真資料＋schema |
+| `functions/api/lead.ts` | `POST /api/lead` | B2B／版位查詢寫 D1 `leads`（蜜罐、ip_hash 每人每日 5 條） |
 | `functions/api/admin/*` | `/api/admin/…` | `_auth`（Access JWT + `withAuth`）、`_validate`、`overrides`、`import`、`titles`、`deploy`、`audit` |
 
 注意：

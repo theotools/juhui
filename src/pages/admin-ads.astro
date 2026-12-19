@@ -8,10 +8,11 @@ import { ads, liveAds } from '../data/ads';
  * 淨係「預覽 + 產生 JSON」；正式修改要將 JSON 貼落 src/data/ads.ts
  * （admin 係靜態站冇寫 file API，保持零後端簡單）
  */
-const SLOTS = ['homeTop', 'watchSide', 'watchBelow'] as const;
+const SLOTS = ['homeTop', 'watchSide', 'watchSide2', 'watchBelow'] as const;
 const SLOT_DESC: Record<string, string> = {
   homeTop: '首頁 hero 下面 — 最貴版位',
-  watchSide: '播放頁側欄 — 長駐',
+  watchSide: '播放頁側欄第一格 — 長駐',
+  watchSide2: '播放頁側欄第二格 — 同第一格並排 A/B',
   watchBelow: '播放頁選集下面 — 適合 App 推廣',
 };
 const counts = Object.fromEntries(SLOTS.map((s) => [s, liveAds(ads[s]).length]));
@@ -20,7 +21,7 @@ const hasAny = SLOTS.some((s) => counts[s] > 0);
 <Base title="廣告管理 — 后台" noindex>
   <div class="cathead">
     <h1>廣告管理</h1>
-    <p>三個版位 · 現有 {SLOTS.reduce((a, s) => a + counts[s], 0)} 個生效廣告 · 全空 = 真・零廣告</p>
+    <p>四個版位 · 現有 {SLOTS.reduce((a, s) => a + counts[s], 0)} 個生效廣告 · 全空 = 真・零廣告</p>
   </div>
 
   <div class="gbox">

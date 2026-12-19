@@ -71,10 +71,32 @@ export const ads: {
       cta: '攞 75% 折扣',
     },
   ],
-  // 側欄第二張：留位做同類 A/B（暫時空，唔會留白）
-  watchSide2: [],
-  // 播放頁下面：大陸 CPA（匯成／愛尚）— 睇完片先見到，轉化最高
-  watchBelow: [],
+  // 側欄第二張：同 watchSide 並排，做 A/B 比較。
+  // 有第二間 VPN／贊助商 link 就換走下面張自家招租卡（保持 utm_campaign=watchSide2）。
+  watchSide2: [
+    {
+      kind: 'card',
+      link: utm('/advertise', 'watchSide2'),
+      label: '播放頁側欄第二格招租 — 同第一格並排，適合同類比較',
+      title: '呢格招租',
+      desc: '同 NordVPN 並排，適合 VPN／播放器／影視 App 做 A/B。每月 USD 50。',
+      cta: '睇版位報價',
+      till: '2027-03-31',
+    },
+  ],
+  // 播放頁選集下面：睇完片先見到，轉化最高。
+  // 有大陸 CPA link（匯成／愛尚 offer）就換走呢張自家卡，記得帶 utm_campaign=watchBelow。
+  watchBelow: [
+    {
+      kind: 'card',
+      link: utm('/advertise', 'watchBelow'),
+      label: '播放頁選集下版位招租 — 影視 App、播放器、網盤推廣',
+      title: '呢格招租',
+      desc: '睇完片先見到，轉化最高。適合影視 App、播放器、網盤推廣。每月 USD 70。',
+      cta: '睇版位報價',
+      till: '2027-03-31',
+    },
+  ],
 };
 
 /** 過濾到期廣告 + 空位直接 return null（版面唔會留白） */

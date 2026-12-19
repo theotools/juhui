@@ -249,14 +249,26 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     <div class="grid">
       ${rel
         .map(
-          (r) => `<a class="card" href="/title/${encodeURIComponent(r.slug)}">
-        <span class="poster-wrap">
-          <span class="ph"><span class="top"><span class="kind">${KIND_LABEL[r.kind] ?? '剧集'}</span><span class="yr">${esc(r.year ?? '')}</span></span><span class="tt" data-tw="${esc(r.nameTw ?? '')}">${esc(r.name)}</span></span>
-          <img src="${posterUrl(r.poster)}" alt="${esc(r.name)}" loading="lazy" onerror="this.style.display='none'" />
-          <span class="ov"><span class="badge">${esc(r.status ?? '')}</span><span class="t" data-tw="${esc(r.nameTw ?? '')}">${esc(r.name)}</span></span>
-        </span>
-        <span class="cap"><span class="n" data-tw="${esc(r.nameTw ?? '')}">${esc(r.name)}</span><span class="y"><span>${esc(r.year ?? '')}</span>${r.rating ? `<b>★ ${r.rating.toFixed(1)}</b>` : ''}</span></span>
-      </a>`
+          (r) => `<div class="card"
+        data-genres="${esc((r.genres ?? []).join(','))}"
+        data-region="${esc(r.region ?? '')}"
+        data-year="${r.year ?? 0}"
+        data-rating="${r.rating ?? 0}"
+        data-views="0"
+        data-lang="${esc(r.lang ?? '')}"
+        data-quality="${esc(r.quality ?? '')}">
+        <a class="cardlink" href="/title/${encodeURIComponent(r.slug)}" aria-label="${esc(r.name)}${r.year ? `（${r.year}）` : ''} — 睇詳情">
+          <span class="poster-wrap">
+            <span class="ph"><span class="top"><span class="kind">${KIND_LABEL[r.kind] ?? '剧集'}</span><span class="yr">${esc(r.year ?? '')}</span></span><span class="tt" data-tw="${esc(r.nameTw ?? '')}">${esc(r.name)}</span></span>
+            <img src="${posterUrl(r.poster)}" alt="${esc(r.name)}" loading="lazy" onerror="this.style.display='none'" />
+            <span class="ov"><span class="badge">${esc(r.status ?? '')}</span><span class="t" data-tw="${esc(r.nameTw ?? '')}">${esc(r.name)}</span>
+              <span class="r"><span>${esc(r.year ?? '')}</span>${r.rating ? `<b>★ ${r.rating.toFixed(1)}</b>` : ''}</span>
+            </span>
+          </span>
+          <span class="cap"><span class="n" data-tw="${esc(r.nameTw ?? '')}">${esc(r.name)}</span><span class="y"><span>${esc(r.year ?? '')}</span>${r.rating ? `<b>★ ${r.rating.toFixed(1)}</b>` : ''}</span></span>
+        </a>
+        <button class="watchbtn card" data-entry="${esc(JSON.stringify({ slug: r.slug, name: r.name, nameTw: r.nameTw || '', kind: r.kind, year: r.year, poster: r.poster, status: r.status || '', ep: 1 }))}" data-variant="card" aria-pressed="false" aria-label="追剧：${esc(r.name)}" title="加入追剧"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>加入追剧</span></button>
+      </div>`
         )
         .join('')}
       ${rel.length === 0 ? '<div class="empty" style="padding:16px 0">暫時冇相關推薦</div>' : ''}

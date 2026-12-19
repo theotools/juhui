@@ -11,6 +11,9 @@
   --soft: rgb(var(--acc-rgb) / .13);
   --ring: rgb(var(--acc-rgb) / .34);
   --glow: rgb(var(--acc-rgb) / .30);
+  /* 稀有度專屬色：只准老虎機／收藏冊用，唔好同 accent 撞 */
+  --tier-rare: #a78bfa;
+  --tier-epic: #f5c518;
   --ease: cubic-bezier(.22, .61, .36, 1);
   --line: rgba(255, 255, 255, .09);
   --dim: rgba(255, 255, 255, .55);
@@ -240,6 +243,19 @@ button { font-family: inherit; }
 }
 .dots button.on { background: #fff; }
 
+/* ---------------- 今晚睇乜 幼 bar（首頁 hero 下面） ---------------- */
+.spinbar {
+  display: flex; align-items: center; gap: 10px; margin: 12px 16px 0;
+  padding: 9px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: linear-gradient(90deg, var(--soft), rgba(255, 255, 255, .03) 65%);
+  font-size: 11.5px; color: rgba(255, 255, 255, .7); transition: .2s var(--ease);
+}
+.spinbar:hover { border-color: var(--ring); color: #fff; transform: translateY(-1px); }
+.spinbar .ic { font-size: 14px; flex-shrink: 0; }
+.spinbar .tx { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spinbar .tx b { color: var(--acc); }
+.spinbar .go { margin-left: auto; flex-shrink: 0; font-size: 11px; font-weight: 800; color: var(--acc); }
+
 /* ---------------- hub 膠囊 ---------------- */
 .hub { display: flex; justify-content: center; padding: 12px 14px 0; }
 .hub .in {
@@ -306,8 +322,8 @@ button { font-family: inherit; }
   background: linear-gradient(145deg, #23222a, #15151a 55%, #0b0b0e);
   transition: transform .25s var(--ease), box-shadow .25s var(--ease);
 }
-.card > a { display: block; border-radius: 12px; }
-.card > a:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.card > a, .card > .cardlink { display: block; border-radius: 12px; }
+.card > a:focus-visible, .card > .cardlink:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 /* 海報區：2/3 直度，片名移出卡外之後純粹係圖 */
 .card .poster-wrap {
   display: block; position: relative; aspect-ratio: 2/3; border-radius: 12px; overflow: hidden;
@@ -433,12 +449,32 @@ a.card:hover { transform: translateY(-4px); }
   background: rgba(0, 0, 0, .55); border: 1px solid rgba(255, 255, 255, .12);
   border-radius: 999px; padding: 3px 9px; backdrop-filter: blur(8px);
 }
-.stage .top #fsBtn {
+.stage .top #fsBtn,
+.stage .top #rateBtn {
   background: rgba(0, 0, 0, .55); border: 1px solid rgba(255, 255, 255, .12);
   border-radius: 999px; padding: 2px 9px; color: #fff; font-size: 12px; cursor: pointer;
   backdrop-filter: blur(8px); line-height: 1.4;
 }
-.stage .top #fsBtn:hover { background: var(--soft); border-color: var(--ring); }
+.stage .top #fsBtn:hover,
+.stage .top #rateBtn:hover { background: var(--soft); border-color: var(--ring); }
+.stage .top #rateBtn { font-size: 10.5px; font-variant-numeric: tabular-nums; min-width: 34px; }
+/* 自動下一集（怠惰）：播完 10 秒倒數，可立即播或取消 */
+.autonext {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 5;
+  display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+  padding: 8px 10px 8px 14px; border-radius: 999px;
+  background: rgba(10, 10, 14, .9); border: 1px solid var(--ring);
+  backdrop-filter: blur(14px); box-shadow: 0 10px 30px rgba(0, 0, 0, .55);
+  font-size: 11.5px; color: rgba(255, 255, 255, .82); max-width: calc(100% - 20px);
+}
+.autonext .an-tx { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.autonext .an-n { color: var(--acc); font-variant-numeric: tabular-nums; }
+.autonext button {
+  flex-shrink: 0; font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .08); color: #fff;
+}
+.autonext .an-now { background: var(--acc); border-color: var(--acc); color: #0a0a0a; }
+.autonext .an-cancel { background: transparent; color: rgba(255, 255, 255, .6); }
 .lines { margin: 10px 16px 0; }
 .stage #st { background: rgba(0, 0, 0, .55); border-radius: 999px; padding: 3px 9px; }
 .stage #st.ok { color: #34d399; }
@@ -684,8 +720,10 @@ a.card:hover { transform: translateY(-4px); }
 .adbox.msponsor { display: none; }
 @media (max-width: 1023px) {
   .adbox.msponsor { display: block; margin: 12px 16px 0; }
-  /* 手機：側欄張卡收埋（msponsor 已喺播放器下方代表晒，唔好連出兩張） */
-  .wside .adbox.in-side { display: none; }
+  /* 手機：側欄第一張（watchSide）收埋（msponsor 已喺播放器下方代表晒，唔好連出兩張）；
+     watchSide2 照留喺 wside，流到 wmain 後面先出，唔會同 msponsor 撞位。 */
+  .wside .adbox.in-side[data-adbox="watchSide"] { display: none; }
+  .wside .adbox.in-side[data-adbox="watchSide2"] { display: block; margin: 12px 16px 0; }
 }
 
 /* ── title 型詳情頁（/title/[slug]）────────────────────────────────
@@ -737,6 +775,8 @@ a.card:hover { transform: translateY(-4px); }
 /* 相關推薦區 */
 .tgrel { padding: 26px 16px 8px; }
 .tgrel h2 { font-size: 17px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 12px; }
+/* title 頁嘅相關推薦而家同 PosterCard 一樣用 div.card > a + button（grid 本身已有 padding，唔好再加） */
+.tgrel .grid { padding: 0; }
 
 /* ── 更新進度卡（iKanPP「更新进度」同款，title 詳情頁）──── */
 .updbox {
@@ -870,6 +910,30 @@ footer .cp {
 }
 .dock [aria-current] { color: #fff; background: var(--soft); }
 .dock svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------------- 觀看護照（/me） ---------------- */
+.passport {
+  margin: 4px 16px 16px; padding: 14px; border-radius: 16px;
+  border: 1px solid var(--ring);
+  background: linear-gradient(150deg, var(--soft), rgba(255, 255, 255, .02) 60%, transparent), rgba(255, 255, 255, .025);
+}
+.passport .pphd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.passport .ppkick { font-size: 10px; font-weight: 800; letter-spacing: .14em; color: var(--acc); }
+.passport .ppsub { font-size: 10.5px; color: rgba(255, 255, 255, .4); }
+.passport .ppgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+@media (min-width: 640px) { .passport .ppgrid { grid-template-columns: repeat(6, 1fr); } }
+.passport .ppgrid div {
+  border: 1px solid var(--line); border-radius: 11px; padding: 9px 8px; text-align: center;
+  background: rgba(0, 0, 0, .22);
+}
+.passport .ppgrid b { display: block; font-size: 19px; font-weight: 800; color: var(--acc); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.passport .ppgrid span { display: block; font-size: 9.5px; color: rgba(255, 255, 255, .45); margin-top: 3px; }
+.passport .ppfoot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.passport .ppfoot a {
+  font-size: 11.5px; font-weight: 700; padding: 7px 13px; border-radius: 999px;
+  border: 1px solid var(--ring); background: var(--soft); color: var(--acc);
+}
+.passport .ppfoot a:hover { background: var(--acc); color: #0a0a0a; }
 
 /* ---------------- search ---------------- */
 .shead { padding: 22px 16px 12px; }

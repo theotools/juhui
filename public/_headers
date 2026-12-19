@@ -1,85 +1,8 @@
-# 靜態資源：永久快取
-/_astro/*
-  Cache-Control: public, max-age=31536000, immutable
+# ⚠️ _headers 係「後蓋前」，而且同一 header 出現兩次會被逗號合併（RFC 9111 會用第一條）。
+# 所以：/* 先出安全 header ＋ 預設 HTML cache；所有要唔同 Cache-Control 嘅規則放喺後面，
+# 並用「! Cache-Control」detach 走 /* 嗰條，再設自己嗰條 → response 只會得一條 Cache-Control。
 
-# 客戶端索引分塊（路徑含 build hash，內容不可變）
-/lib/idx/*
-  Cache-Control: public, max-age=31536000, immutable
-
-# 其他 lib 資料（chunk／facet／star，檔名固定、內容每次 build 會變）
-# 註：索引指標刻意用 /lib/idx-meta.json（唔喺 /lib/idx/ 之下），
-#     咁就唔會食到上面嘅 immutable；佢自己嗰條放喺檔尾（_headers 係後蓋前）。
-/lib/chunk-*
-  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
-/lib/facet-*
-  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
-/lib/star-*
-  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
-/lib/index.json
-  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
-/lib/facet-index.json
-  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
-/lib/star-index.json
-  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
-
-/img/*
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
-
-/img/tmdb/*
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
-
-/img/ext*
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
-
-/*.svg
-  Cache-Control: public, max-age=604800
-
-/*.ico
-  Cache-Control: public, max-age=604800
-
-# PWA
-/manifest.webmanifest
-  Cache-Control: public, max-age=86400
-  Content-Type: application/manifest+json; charset=utf-8
-/icon-192.png
-  Cache-Control: public, max-age=31536000, immutable
-/icon-512.png
-  Cache-Control: public, max-age=31536000, immutable
-/icon-maskable-512.png
-  Cache-Control: public, max-age=31536000, immutable
-/apple-touch-icon.png
-  Cache-Control: public, max-age=31536000, immutable
-
-# m3u8 / 分包：短 TTL（playlist）+ 長 TTL（ts）
-/m3u8*
-  Cache-Control: public, max-age=20
-
-# RSS
-/feed.xml
-  Cache-Control: public, max-age=1800
-  Content-Type: application/rss+xml; charset=utf-8
-
-# 搜尋 / 追劇：一定回源
-/search*
-  Cache-Control: public, max-age=0, must-revalidate
-
-# 榜單：HTML 只有頭 100 部（2026-12-18 瘦身），可以邊緣短快取
-/rank*
-  Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=3600
-
-/me*
-  Cache-Control: public, max-age=0, must-revalidate
-  X-Robots-Tag: noindex
-
-# 後台：絕不快取
-/admin*
-  Cache-Control: private, no-store
-  X-Robots-Tag: noindex, nofollow
-
-/api/admin/*
-  Cache-Control: private, no-store
-
-# HTML：邊緣短快取 + 回源驗證
+# 預設：HTML 邊緣短快取 + 回源驗證；安全 header 全套
 /*
   Cache-Control: public, max-age=0, s-maxage=600, stale-while-revalidate=3600
   X-Content-Type-Options: nosniff
@@ -90,7 +13,117 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; manifest-src 'self'
 
-# ⚠️ _headers 係「後蓋前」：索引指標必須放喺 /* 之後先蓋得走 s-maxage=600。
-# 路徑冇 hash，每次 build 都變；食咗邊緣快取就會指住已清走嘅舊 dir → chunk 全 404。
-/lib/idx-meta.json
+# 靜態資源：永久快取
+/_astro/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# 客戶端索引分塊（路徑含 build hash，內容不可變）
+/lib/idx/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# 其他 lib 資料（chunk／facet／star／spin，檔名固定、內容每次 build 會變）
+/lib/chunk-*
+  ! Cache-Control
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+/lib/facet-*
+  ! Cache-Control
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+/lib/star-*
+  ! Cache-Control
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+/lib/spin-*
+  ! Cache-Control
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+/lib/index.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+/lib/facet-index.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+/lib/star-index.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+/lib/spin-index.json
+  ! Cache-Control
   Cache-Control: public, max-age=0, s-maxage=0, must-revalidate
+
+# 索引指標：路徑冇 hash，每次 build 都變；食咗邊緣快取就會指住已清走嘅舊 dir → chunk 全 404。
+/lib/idx-meta.json
+  ! Cache-Control
+  Cache-Control: public, max-age=0, s-maxage=0, must-revalidate
+
+/img/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/img/tmdb/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/img/ext*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/*.svg
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+/*.ico
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+# PWA
+/manifest.webmanifest
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+  Content-Type: application/manifest+json; charset=utf-8
+/icon-192.png
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/icon-512.png
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/icon-maskable-512.png
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/apple-touch-icon.png
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# m3u8 / 分包：短 TTL（playlist）+ 長 TTL（ts）
+/m3u8*
+  ! Cache-Control
+  Cache-Control: public, max-age=20
+
+# RSS
+/feed.xml
+  ! Cache-Control
+  Cache-Control: public, max-age=1800
+  Content-Type: application/rss+xml; charset=utf-8
+
+# 搜尋 / 追劇：一定回源
+/search*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+# 榜單：HTML 只有頭 100 部（2026-12-18 瘦身），可以邊緣短快取
+/rank*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=3600
+
+/me*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Robots-Tag: noindex
+
+# 後台：絕不快取
+/admin*
+  ! Cache-Control
+  Cache-Control: private, no-store
+  X-Robots-Tag: noindex, nofollow
+
+/api/admin/*
+  ! Cache-Control
+  Cache-Control: private, no-store

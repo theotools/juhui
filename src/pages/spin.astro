@@ -1,0 +1,588 @@
+---
+import Base from '../layouts/Base.astro';
+
+/**
+ * 今晚睇乜 — 老虎機（Phase 1，2026-12-20）
+ *
+ * 定位：唔係抽獎遊戲，係用 78,000 部真可播片做嘅「決定機器」——
+ * 解決「太多，揀唔到」。獨立頁（noindex、唔入 sitemap），
+ * 入口只有首頁 hero 下面條幼 bar + 手機 dock 第 6 格。
+ *
+ * 引擎／額度／候選池全部喺 src/lib/spin.ts；候選由 postbuild 產生
+ * dist/lib/spin-<kind>-<n>.json（只收有海報、有評分、有 alive line、年份合理嘅片）。
+ */
+---
+<Base
+  title="今晚睇乜 — 老虎機 · 剧汇 JUHUI"
+  desc="三軸一轉，由 78,000 部真可播片入面幫你揀一部。每日 3 次，連續 7 日加次數，唔使登入。"
+  noindex
+>
+  <div class="spinpage">
+    <header class="sphead">
+      <span class="kick">JUHUI · 今晚睇乜</span>
+      <h1>唔知睇咩？<em>轉一轉。</em></h1>
+      <p>三軸一停，由全站真可播片入面揀一部。唔啱可以再抽，啱就即刻播。每日 3 次，連續 7 日翌日 +1。</p>
+    </header>
+
+    <div class="kinds" id="kinds" role="tablist" aria-label="揀類型">
+      <button data-kind="tv" class="on" role="tab" aria-selected="true">劇集</button>
+      <button data-kind="movie" role="tab" aria-selected="false">電影</button>
+      <button data-kind="anime" role="tab" aria-selected="false">動漫</button>
+      <button data-kind="variety" role="tab" aria-selected="false">綜藝</button>
+      <button data-kind="short" role="tab" aria-selected="false">短劇</button>
+    </div>
+
+    <section class="machine" id="machine" data-tier="common" aria-label="老虎機">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="reels" id="reels" aria-hidden="true">
+        <div class="reel">
+          <span class="rl">類型</span>
+          <div class="rwin"><span data-reel="0">—</span></div>
+        </div>
+        <div class="reel">
+          <span class="rl">題材</span>
+          <div class="rwin"><span data-reel="1">—</span></div>
+        </div>
+        <div class="reel wide">
+          <span class="rl">片名</span>
+          <div class="rwin"><span data-reel="2">準備緊…</span></div>
+        </div>
+      </div>
+      <div class="machmeta">
+        <span>今日仲有 <b id="quota">—</b> 次</span>
+        <i>·</i>
+        <span>連續 <b id="streak">0</b> 日</span>
+        <i>·</i>
+        <span id="resetTxt">本機額度</span>
+      </div>
+      <button class="spinbtn" id="spinBtn" type="button">
+        <span class="sbt">轉一轉</span>
+        <small>Space</small>
+      </button>
+    </section>
+
+    <section class="result" id="result" hidden aria-live="polite" aria-atomic="true">
+      <div class="rcard" id="rcard" data-tier="common">
+        <div class="rposter">
+          <img id="rImg" src="/favicon.svg" alt="" loading="lazy" />
+          <span class="rtier" id="rTier">普通</span>
+        </div>
+        <div class="rinfo">
+          <span class="rkick" id="rKick">為你抽到</span>
+          <h2 id="rName" data-tw="">—</h2>
+          <div class="rmeta" id="rMeta"></div>
+          <p class="rhook" id="rHook"></p>
+          <div class="racts">
+            <a class="rplay" id="rPlay" href="#">
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+              立即播
+            </a>
+            <button type="button" id="rAgain">再抽</button>
+            <button type="button" id="rSave" aria-pressed="false">存今晚睇</button>
+            <button type="button" id="rKind">換類型</button>
+          </div>
+          <span class="rkbd">Space 再抽 · Enter 立即播</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="savedbox" id="savedBox" hidden>
+      <div class="shead2">
+        <h3>收藏冊 · 今晚睇</h3>
+        <span id="savedCount">0 部</span>
+      </div>
+      <div class="savedlist" id="savedList"></div>
+    </section>
+
+    <div class="spinnote">
+      <b>點解要老虎機？</b> 78,000 部唔係優勢，係負擔。呢部機器只抽「有海報、有評分、有活線路」嘅片；
+      額度存喺你部機（localStorage），唔使登入、唔使交 email。連續 7 日每日嚟抽一次，翌日額度 +1（上限 5 次）。
+    </div>
+  </div>
+
+  <script>
+    import {
+      SPIN_KINDS,
+      KIND_LABEL,
+      TIER_LABEL,
+      loadIndex,
+      loadPool,
+      loadState,
+      remainingOf,
+      spin,
+      savedList,
+      toggleSaved,
+      formatCountdown,
+      msToReset,
+      quotaOf,
+      dayKey,
+      type SpinKind,
+      type SpinItem,
+    } from '../lib/spin';
+    import { clientPoster } from '../lib/poster';
+    import { track } from '../lib/track';
+
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const machine = $('machine')!;
+    const spinBtn = $<HTMLButtonElement>('spinBtn')!;
+    const sbt = spinBtn.querySelector<HTMLElement>('.sbt')!;
+    const quotaEl = $('quota')!;
+    const streakEl = $('streak')!;
+    const resetTxt = $('resetTxt')!;
+    const resultEl = $('result')!;
+    const rcard = $('rcard')!;
+    const rImg = $<HTMLImageElement>('rImg')!;
+    const rTier = $('rTier')!;
+    const rKick = $('rKick')!;
+    const rName = $('rName')!;
+    const rMeta = $('rMeta')!;
+    const rHook = $('rHook')!;
+    const rPlay = $<HTMLAnchorElement>('rPlay')!;
+    const rAgain = $<HTMLButtonElement>('rAgain')!;
+    const rSave = $<HTMLButtonElement>('rSave')!;
+    const rKind = $<HTMLButtonElement>('rKind')!;
+    const kindsBox = $('kinds')!;
+    const savedBox = $('savedBox')!;
+    const savedListEl = $('savedList')!;
+    const savedCount = $('savedCount')!;
+    const reelEls = [...document.querySelectorAll<HTMLElement>('#reels [data-reel]')];
+
+    let kind: SpinKind = 'tv';
+    let index: Record<string, [number, number]> | null = null;
+    let pool: SpinItem[] = [];
+    let poolLoading: Promise<SpinItem[]> | null = null;
+    let spinning = false;
+    let current: SpinItem | null = null;
+    let ticker: ReturnType<typeof setInterval> | undefined;
+    let resetTimer: ReturnType<typeof setInterval> | undefined;
+
+    const esc = (s: string) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+
+    /* ---------------- 額度顯示 ---------------- */
+    const paintQuota = () => {
+      const s = loadState();
+      const rem = remainingOf(s);
+      const today = dayKey();
+      // 連續日數：截至今日（若昨日有抽，今日再抽就延續）；未抽過今日就照實顯示上一個 streak
+      const streakToday = s.lastDay === today ? Math.max(1, s.streak || 1) : s.streak || 0;
+      const quota = quotaOf(s.lastDay === today ? Math.max(1, s.streak || 1) : s.lastDay ? (s.streak || 0) + 1 : 1);
+      quotaEl.textContent = String(rem);
+      streakEl.textContent = String(streakToday);
+      const out = rem <= 0;
+      spinBtn.disabled = out || spinning;
+      rAgain.disabled = out || spinning;
+      sbt.textContent = out ? '今日額度用完' : spinning ? '轉緊…' : '轉一轉';
+      if (out) {
+        resetTxt.textContent = '下次額度 ' + formatCountdown(msToReset());
+      } else {
+        resetTxt.textContent = `每日上限 ${quota} 次 · 本機額度`;
+      }
+    };
+
+    resetTimer = setInterval(() => {
+      if (remainingOf(loadState()) <= 0) paintQuota();
+    }, 1000);
+
+    /* ---------------- 候選池 ---------------- */
+    const ensurePool = async (k: SpinKind) => {
+      if (pool.length && kind === k) return pool;
+      kind = k;
+      poolLoading = (async () => {
+        if (!index) index = await loadIndex();
+        return loadPool(k, index);
+      })();
+      pool = await poolLoading;
+      return pool;
+    };
+
+    const setKind = async (k: SpinKind) => {
+      if (spinning) return;
+      kind = k;
+      kindsBox.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
+        const on = b.dataset.kind === k;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      pool = [];
+      try {
+        const p = await ensurePool(k);
+        if (!p.length) reelEls[2].textContent = '呢類暫時冇貨';
+        else if (!current) reelEls[2].textContent = '準備好';
+      } catch {
+        reelEls[2].textContent = '候選載入失敗';
+      }
+    };
+
+    /* ---------------- 顯示結果 ---------------- */
+    const paintSaved = () => {
+      const list = savedList();
+      savedBox.hidden = !list.length;
+      savedCount.textContent = `${list.length} 部`;
+      savedListEl.innerHTML = list
+        .map(
+          (x) => `<div class="svitem" data-slug="${esc(x.slug)}">
+            <a href="/watch/${encodeURIComponent(x.slug)}?ep=1">
+              <img src="${clientPoster(x.poster, 'w185')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
+              <span class="m"><b data-tw="${esc(x.nameTw)}">${esc(x.name)}</b><i>${KIND_LABEL[x.kind] ?? x.kind} · ${x.year || ''} · ★ ${x.rating.toFixed(1)}</i></span>
+            </a>
+            <button type="button" class="svrm" data-rm="${esc(x.slug)}" aria-label="由收藏冊移除 ${esc(x.name)}">✕</button>
+          </div>`
+        )
+        .join('');
+      savedListEl.querySelectorAll<HTMLButtonElement>('[data-rm]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const hit = savedList().find((x) => x.slug === b.dataset.rm);
+          if (hit) toggleSaved(hit);
+          paintSaved();
+          if (current?.slug === b.dataset.rm) paintSaveBtn();
+        })
+      );
+    };
+
+    const paintSaveBtn = () => {
+      const on = !!current && savedList().some((x) => x.slug === current!.slug);
+      rSave.setAttribute('aria-pressed', String(on));
+      rSave.textContent = on ? '已存今晚睇 ✓' : '存今晚睇';
+      rSave.classList.toggle('on', on);
+    };
+
+    const showResult = (item: SpinItem) => {
+      current = item;
+      resultEl.hidden = false;
+      rcard.dataset.tier = item.tier;
+      machine.dataset.tier = item.tier;
+      rImg.src = clientPoster(item.poster, 'w500');
+      rImg.alt = item.name;
+      rTier.textContent = TIER_LABEL[item.tier];
+      rKick.textContent = `為你抽到 · ${TIER_LABEL[item.tier]}`;
+      rName.textContent = item.nameTw || item.name;
+      rName.setAttribute('data-tw', item.nameTw || '');
+      rMeta.innerHTML = [
+        item.rating ? `<span class="star">★ ${item.rating.toFixed(1)}</span>` : '',
+        item.year ? `<span>${item.year}</span>` : '',
+        `<span>${KIND_LABEL[item.kind] ?? item.kind}</span>`,
+        item.region ? `<span class="pill">${esc(item.region)}</span>` : '',
+        item.genres.length ? `<span class="pill">${esc(item.genres.join(' · '))}</span>` : '',
+        `<span class="pill">${item.lines} 條線路</span>`,
+      ]
+        .filter(Boolean)
+        .join('');
+      rHook.textContent = item.hook || '';
+      rHook.hidden = !item.hook;
+      rPlay.href = `/watch/${encodeURIComponent(item.slug)}?ep=1`;
+      rPlay.setAttribute('aria-label', `立即播《${item.name}》`);
+      paintSaveBtn();
+      // 重新觸發翻牌動畫
+      rcard.classList.remove('flip');
+      void rcard.offsetWidth;
+      if (!reduced) rcard.classList.add('flip');
+      requestAnimationFrame(() => resultEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' }));
+    };
+
+    /* ---------------- 抽 ---------------- */
+    const randomReelText = (i: number) => {
+      if (!pool.length) return ['—', '—', '—'][i];
+      const x = pool[Math.floor(Math.random() * pool.length)];
+      if (i === 0) return `${KIND_LABEL[x.kind] ?? x.kind} · ${x.region || '華語'}`;
+      if (i === 1) return x.genres[0] || '劇情';
+      return x.nameTw || x.name;
+    };
+
+    const doSpin = async () => {
+      if (spinning) return;
+      const st = loadState();
+      if (remainingOf(st) <= 0) {
+        paintQuota();
+        return;
+      }
+      spinning = true;
+      resultEl.hidden = true;
+      rcard.dataset.tier = 'common';
+      machine.dataset.tier = 'common';
+      document.querySelectorAll('#reels .rwin.stop').forEach((w) => w.classList.remove('stop'));
+      reelEls.forEach((el, i) => (el.textContent = ['—', '—', '…'][i]));
+      machine.classList.add('rolling');
+      paintQuota();
+      sbt.textContent = '轉緊…';
+
+      let p: SpinItem[] = [];
+      try {
+        p = await ensurePool(kind);
+      } catch {
+        spinning = false;
+        machine.classList.remove('rolling');
+        reelEls[2].textContent = '載入失敗，再試一次';
+        paintQuota();
+        return;
+      }
+      if (!p.length) {
+        spinning = false;
+        machine.classList.remove('rolling');
+        reelEls[2].textContent = '呢類暫時冇貨';
+        paintQuota();
+        return;
+      }
+
+      // 先抽定（決定機器），再播 reel 動畫；結果可重現（同日同次序同類型）
+      const res = spin(p, kind);
+      if (!res) {
+        spinning = false;
+        machine.classList.remove('rolling');
+        paintQuota();
+        return;
+      }
+      const item = res.item;
+
+      const finalTexts = [
+        `${KIND_LABEL[item.kind] ?? item.kind} · ${item.region || '華語'}`,
+        item.genres[0] || '劇情',
+        item.nameTw || item.name,
+      ];
+
+      const finish = () => {
+        clearInterval(ticker);
+        reelEls.forEach((el, i) => {
+          el.textContent = finalTexts[i];
+          el.parentElement?.classList.add('stop');
+        });
+        machine.classList.remove('rolling');
+        machine.dataset.tier = item.tier;
+        spinning = false;
+        showResult(item);
+        paintQuota();
+        track('spin_result', { slug: item.slug, kind: item.kind, line: item.tier, q: String(item.rating) });
+      };
+
+      if (reduced) {
+        // 減少動態：保留 600ms 懸念，然後直接出結果
+        setTimeout(finish, 600);
+        return;
+      }
+
+      // 3 個 reel 逐格停：每 70ms 換字，700 / 950 / 1200ms 分別定格，總時間 ≤ 2.2s
+      ticker = setInterval(() => {
+        reelEls.forEach((el, i) => {
+          if (!el.parentElement?.classList.contains('stop')) el.textContent = randomReelText(i);
+        });
+      }, 70);
+      const stops = [700, 950, 1200];
+      stops.forEach((ms, i) => {
+        setTimeout(() => {
+          reelEls[i].textContent = finalTexts[i];
+          reelEls[i].parentElement?.classList.add('stop');
+        }, ms);
+      });
+      setTimeout(finish, 1320);
+    };
+
+    /* ---------------- 事件 ---------------- */
+    spinBtn.addEventListener('click', doSpin);
+    rAgain.addEventListener('click', doSpin);
+    kindsBox.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]');
+      if (!b || b.dataset.kind === kind) return;
+      setKind(b.dataset.kind as SpinKind);
+    });
+    rKind.addEventListener('click', () => {
+      const i = SPIN_KINDS.indexOf(kind);
+      setKind(SPIN_KINDS[(i + 1) % SPIN_KINDS.length]);
+    });
+    rSave.addEventListener('click', () => {
+      if (!current) return;
+      const on = toggleSaved(current);
+      if (on) track('spin_store', { slug: current.slug, kind: current.kind });
+      paintSaveBtn();
+      paintSaved();
+    });
+    rPlay.addEventListener('click', () => {
+      if (current) track('spin_play', { slug: current.slug, kind: current.kind, line: current.tier });
+    });
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === ' ' || e.code === 'Space') {
+        if ((e.target as HTMLElement)?.closest('button, a')) return;
+        e.preventDefault();
+        doSpin();
+      } else if (e.key === 'Enter' && !resultEl.hidden) {
+        if ((e.target as HTMLElement)?.closest('button, a')) return;
+        e.preventDefault();
+        rPlay.click();
+      }
+    });
+
+    /* ---------------- 開機 ---------------- */
+    track('spin_open', { kind });
+    paintQuota();
+    paintSaved();
+    (async () => {
+      try {
+        index = await loadIndex();
+      } catch {}
+      await setKind('tv');
+      if (!pool.length) reelEls[2].textContent = '撳「轉一轉」開始';
+    })();
+
+    addEventListener('pagehide', () => {
+      clearInterval(ticker);
+      clearInterval(resetTimer);
+    });
+  </script>
+
+  <style>
+    .spinpage { max-width: 880px; margin: 0 auto; padding: 26px 16px 40px; }
+    .sphead { text-align: center; padding: 8px 0 18px; }
+    .sphead .kick {
+      display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .18em;
+      color: var(--acc); border: 1px solid var(--ring); background: var(--soft);
+      padding: 4px 12px; border-radius: 999px;
+    }
+    .sphead h1 { font-size: clamp(26px, 5.4vw, 42px); font-weight: 800; letter-spacing: -.03em; margin-top: 14px; line-height: 1.1; }
+    .sphead h1 em { font-style: normal; color: var(--acc); }
+    .sphead p { font-size: 12.5px; line-height: 1.8; color: rgba(255, 255, 255, .58); max-width: 560px; margin: 10px auto 0; }
+
+    .kinds { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
+    .kinds button {
+      font-size: 12px; padding: 7px 16px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--line); background: rgba(255, 255, 255, .04); color: rgba(255, 255, 255, .68);
+      transition: .18s var(--ease);
+    }
+    .kinds button:hover { border-color: var(--ring); color: #fff; }
+    .kinds button.on { background: var(--acc); border-color: var(--acc); color: #0a0a0a; font-weight: 800; }
+
+    /* 機器：低密度、劇場感、一格一結果 */
+    .machine {
+      position: relative; border-radius: 22px; padding: 22px 18px 20px;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(120% 90% at 50% 0%, rgb(var(--acc-rgb) / .10), transparent 60%),
+        linear-gradient(160deg, #19181d, #0c0c0f 62%);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .05);
+      overflow: hidden;
+    }
+    .machine .glow {
+      position: absolute; inset: -40% -10%; pointer-events: none; opacity: 0;
+      background: radial-gradient(closest-side, rgb(var(--acc-rgb) / .28), transparent 70%);
+      transition: opacity .5s var(--ease);
+    }
+    .machine[data-tier="rare"] .glow { opacity: .55; }
+    .machine[data-tier="epic"] .glow { opacity: 1; }
+    .machine[data-tier="rare"] { border-color: rgb(var(--acc-rgb) / .4); }
+    .machine[data-tier="epic"] { border-color: var(--acc); box-shadow: 0 30px 90px rgba(0, 0, 0, .6), 0 0 0 1px var(--acc), 0 0 46px var(--glow); }
+
+    .reels { position: relative; display: grid; grid-template-columns: 1fr 1fr 1.7fr; gap: 8px; }
+    .reel {
+      border-radius: 14px; padding: 10px 10px 12px; min-width: 0;
+      border: 1px solid rgba(255, 255, 255, .08);
+      background: linear-gradient(180deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .015));
+    }
+    .reel .rl { display: block; font-size: 9px; letter-spacing: .14em; color: rgba(255, 255, 255, .38); font-weight: 700; margin-bottom: 6px; }
+    .reel .rwin {
+      height: 44px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+      border-radius: 9px; background: rgba(0, 0, 0, .38); border: 1px solid rgba(255, 255, 255, .06);
+    }
+    .reel .rwin span {
+      font-size: 13px; font-weight: 800; color: #fff; text-align: center; line-height: 1.25;
+      padding: 0 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .reel.wide .rwin span { color: var(--acc); }
+    .machine.rolling .reel:not(:has(.stop)) .rwin span { animation: reelflick .14s linear infinite; }
+    @keyframes reelflick { 0%, 100% { transform: translateY(0); opacity: 1; } 50% { transform: translateY(-2px); opacity: .65; } }
+    .reel:has(.stop) .rwin { border-color: var(--ring); box-shadow: inset 0 0 0 1px var(--ring); }
+
+    .machmeta {
+      display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-top: 16px; font-size: 11px; color: rgba(255, 255, 255, .5);
+    }
+    .machmeta b { color: var(--acc); font-size: 13px; font-variant-numeric: tabular-nums; }
+    .machmeta i { font-style: normal; color: rgba(255, 255, 255, .22); }
+    .spinbtn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; max-width: 340px; margin: 16px auto 0; padding: 15px 22px;
+      border-radius: 999px; border: 0; cursor: pointer;
+      background: var(--acc); color: #0a0a0a;
+      font-size: 15px; font-weight: 800; letter-spacing: .02em;
+      box-shadow: 0 12px 34px var(--glow);
+      transition: transform .18s var(--ease), box-shadow .18s var(--ease), opacity .18s;
+    }
+    .spinbtn small { font-size: 9px; font-weight: 700; opacity: .55; border: 1px solid rgba(0, 0, 0, .28); border-radius: 6px; padding: 1px 6px; }
+    .spinbtn:hover:not(:disabled) { transform: translateY(-2px); }
+    .spinbtn:active:not(:disabled) { transform: translateY(0) scale(.985); }
+    .spinbtn:disabled { opacity: .42; cursor: not-allowed; box-shadow: none; }
+    .spinbtn:focus-visible, .racts button:focus-visible, .racts a:focus-visible, .kinds button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+    .result { margin-top: 20px; }
+    .rcard {
+      display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; align-items: start;
+      padding: 16px; border-radius: 20px; border: 1px solid var(--line);
+      background: linear-gradient(150deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .015));
+    }
+    .rcard[data-tier="rare"] { border-color: rgb(var(--acc-rgb) / .45); box-shadow: 0 0 0 1px rgb(var(--acc-rgb) / .18), 0 20px 50px rgba(0, 0, 0, .45); }
+    .rcard[data-tier="epic"] { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 0 44px var(--glow), 0 24px 60px rgba(0, 0, 0, .5); }
+    .rcard.flip { animation: cardflip .5s var(--ease) both; }
+    @keyframes cardflip {
+      0% { opacity: 0; transform: translateY(14px) rotateX(-14deg) scale(.97); }
+      100% { opacity: 1; transform: none; }
+    }
+    .rposter { position: relative; border-radius: 13px; overflow: hidden; aspect-ratio: 2/3; background: #18181b; }
+    .rposter img { width: 100%; height: 100%; object-fit: cover; }
+    .rtier {
+      position: absolute; left: 8px; top: 8px; font-size: 10px; font-weight: 800; letter-spacing: .06em;
+      padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, .68); color: #fff;
+      border: 1px solid rgba(255, 255, 255, .2); backdrop-filter: blur(6px);
+    }
+    .rcard[data-tier="rare"] .rtier { color: #d8c7ff; border-color: rgba(167, 139, 250, .55); }
+    .rcard[data-tier="epic"] .rtier { color: var(--acc); border-color: var(--acc); }
+    .rinfo { min-width: 0; }
+    .rkick { font-size: 10px; font-weight: 800; letter-spacing: .12em; color: var(--acc); }
+    .rinfo h2 { font-size: clamp(20px, 3.6vw, 28px); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; margin-top: 6px; }
+    .rmeta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11.5px; color: rgba(255, 255, 255, .62); margin-top: 9px; }
+    .rmeta .star { color: var(--acc); font-weight: 800; }
+    .rmeta .pill { border: 1px solid var(--line); background: rgba(255, 255, 255, .05); border-radius: 999px; padding: 2px 9px; font-size: 10px; }
+    .rhook { font-size: 12.5px; line-height: 1.8; color: rgba(255, 255, 255, .68); margin-top: 11px; }
+    .racts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+    .racts a, .racts button {
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+      font-size: 12px; font-weight: 700; padding: 9px 15px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); color: rgba(255, 255, 255, .9);
+      transition: .18s var(--ease);
+    }
+    .racts a:hover, .racts button:hover:not(:disabled) { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .24); }
+    .racts a svg { width: 13px; height: 13px; }
+    .racts .rplay { background: #fff; border-color: #fff; color: #09090b; }
+    .racts .rplay:hover { background: #fff; color: #09090b; transform: translateY(-1px); }
+    .racts button.on { background: var(--soft); border-color: var(--ring); color: var(--acc); }
+    .racts button:disabled { opacity: .4; cursor: not-allowed; }
+    .rkbd { display: block; font-size: 10px; color: rgba(255, 255, 255, .3); margin-top: 10px; }
+
+    .savedbox { margin-top: 22px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255, 255, 255, .025); }
+    .shead2 { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+    .shead2 h3 { font-size: 13px; font-weight: 800; }
+    .shead2 span { font-size: 10.5px; color: rgba(255, 255, 255, .4); }
+    .savedlist { display: grid; gap: 6px; }
+    .svitem { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, .07); background: rgba(255, 255, 255, .025); }
+    .svitem > a { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .svitem img { width: 36px; height: 50px; object-fit: cover; border-radius: 7px; flex-shrink: 0; background: #18181b; }
+    .svitem .m { min-width: 0; display: grid; gap: 2px; }
+    .svitem .m b { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .svitem .m i { font-style: normal; font-size: 10px; color: rgba(255, 255, 255, .42); }
+    .svrm { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255, 255, 255, .05); color: rgba(255, 255, 255, .6); cursor: pointer; flex-shrink: 0; }
+    .svrm:hover { background: rgba(255, 80, 80, .2); border-color: rgba(255, 80, 80, .4); color: #fff; }
+
+    .spinnote { margin-top: 22px; padding: 14px 15px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .07); background: rgba(255, 255, 255, .02); font-size: 11.5px; line-height: 1.95; color: rgba(255, 255, 255, .5); }
+    .spinnote b { color: rgba(255, 255, 255, .78); }
+
+    @media (max-width: 560px) {
+      .reels { grid-template-columns: 1fr 1fr; }
+      .reel.wide { grid-column: 1 / -1; }
+      .rcard { grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 12px; }
+      .racts a, .racts button { padding: 8px 12px; font-size: 11.5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rcard.flip { animation: none; }
+      .machine.rolling .reel .rwin span { animation: none; }
+    }
+  </style>
+</Base>

@@ -6,6 +6,17 @@ import Base from '../layouts/Base.astro';
     <h1>我的追剧</h1>
     <p>清單只存在你部機，唔會上傳 · <button id="clear" class="linkbtn">清空</button></p>
   </div>
+
+  {/* 觀看護照（傲慢）：只用真數據，唔造假成就 */}
+  <section class="passport" id="passport" aria-label="觀看護照">
+    <div class="pphd">
+      <span class="ppkick">我的觀看護照</span>
+      <span class="ppsub" id="ppSub">只用你部機入面嘅真數據</span>
+    </div>
+    <div class="ppgrid" id="ppGrid"></div>
+    <div class="ppfoot" id="ppFoot"></div>
+  </section>
+
   <div id="out"></div>
 
   <div class="cathead" style="padding-top:26px">
@@ -124,9 +135,50 @@ import Base from '../layouts/Base.astro';
       );
     }
 
-    renderHist();
+    // ---- 觀看護照（真數據：歷史／追劇／line_health）----
+    const ppGrid = document.getElementById('ppGrid');
+    const ppFoot = document.getElementById('ppFoot');
+    const ppSub = document.getElementById('ppSub');
 
+    function renderPassport() {
+      if (!ppGrid || !ppFoot) return;
+      const favs = read();
+      const hist = history();
+      const mins = Math.round(hist.reduce((s, e) => s + (e.t ?? 0), 0) / 60);
+      const days = new Set(hist.map((e) => new Date(e.at).toISOString().slice(0, 10)));
+      const kindCount: Record<string, number> = {};
+      for (const e of hist) kindCount[e.kind] = (kindCount[e.kind] || 0) + 1;
+      const topKind = Object.entries(kindCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '';
+      let killed = 0;
+      try {
+        const lh = JSON.parse(localStorage.getItem('line_health') || '{}') as Record<string, number>;
+        killed = Object.values(lh).filter((v) => v < 0).length;
+      } catch {}
+      const stats: [string, string][] = [
+        [String(hist.length), '睇過嘅片'],
+        [String(mins), '累計分鐘'],
+        [String(favs.length), '追緊'],
+        [String(days.size), '有睇片嘅日數'],
+        [topKind ? (KIND[topKind] ?? topKind) : '—', '最常睇類型'],
+        [String(killed), '審判咗嘅死線'],
+      ];
+      ppGrid.innerHTML = stats.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+      if (ppSub) {
+        ppSub.textContent = hist.length
+          ? `全部存喺呢部機 · 換機／清 cache 會冇`
+          : `睇片超過 30 秒就會自動記低，唔使登入`;
+      }
+      ppFoot.innerHTML =
+        `<a href="/spin">🎰 今晚睇乜 · 去抽一部</a>` +
+        (hist.length ? `<a href="/">繼續上次嗰部 →</a>` : `<a href="/tv">去搵第一部 →</a>`);
+    }
+
+    renderHist();
+    renderPassport();
     render();
-    addEventListener('fav:change', render);
+    addEventListener('fav:change', () => {
+      render();
+      renderPassport();
+    });
   </script>
 </Base>

@@ -76,6 +76,8 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
     {image && <meta property="og:image" content={image} />}
     {image && <meta name="twitter:image" content={image} />}
 
+    <!-- 自家 /track → Analytics Engine 嘅開關（同 Beacon 解耦；冇 Beacon token 都照送） -->
+    <meta name="jf-track" content="1" />
     {beacon && (
       <>
         <meta name="cf-beacon" content={beacon} />
@@ -162,6 +164,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
         <a href="/topic">精選專題</a>
         <a href="/feed.xml">RSS</a>
         <a href="/advertise">合作與廣告</a>
+        <a href="/services">片庫 API</a>
         <a href="/dmca">版權合規與 DMCA</a>
       </div>
       <div class="links legal">
@@ -197,6 +200,10 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
           <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
           <span>追劇</span>
         </a>
+        <a href="/spin" aria-current={isCurrent('/spin') ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"></rect><circle cx="9" cy="9" r="1" fill="currentColor" stroke="none"></circle><circle cx="15" cy="15" r="1" fill="currentColor" stroke="none"></circle><circle cx="15" cy="9" r="1" fill="currentColor" stroke="none"></circle><circle cx="9" cy="15" r="1" fill="currentColor" stroke="none"></circle></svg>
+          <span>今晚睇乜</span>
+        </a>
       </div>
     </nav>
 
@@ -204,6 +211,13 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
 
     <script>
       import { applyLang, setLang, storedLang, type Lang } from '../lib/zh';
+      import { watchAds } from '../lib/ads';
+      import { track } from '../lib/track';
+
+      // 全站統一：廣告曝光／點擊追蹤（原本只喺 AdSlot script，長尾 Function 頁 replace main 後會消失）
+      watchAds();
+      // 匿名 pageview → /track（Analytics Engine）；同 Beacon 解耦，冇 Beacon token 都照記
+      track('pageview');
 
       const THEMES: [string, string][] = [
         ['gold', '香檳黑金'],

@@ -38,8 +38,4 @@ const aria = (label: string, link: string) => (isExt(link) ? `${label}（贊助�
     <span class="adtag">贊助</span>
   </div>
 )}
-
-<script>
-  import { watchAds } from '../lib/ads';
-  watchAds();
-</script>
+{/* watchAds() 已由 Base.astro 全站統一呼叫（咁 Function 長尾頁 replace <main> 之後都照追蹤） */}

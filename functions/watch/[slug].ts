@@ -202,10 +202,27 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
   // 側欄贊助卡（同 components/AdSlot.astro watchSide 版位同款 — Function 冇 ad config，內嵌）
   // UTM 一定要同 ads.ts 一致，否則 /api/adstats 同聯盟報表對唔上。
   const sideAd = `<div class="adbox in-side sticky-ad" data-adbox="watchSide">
-      <a class="ad adcard" href="https://go.nordvpn.net/aff_c?offer_id=15&aff_id=162924&url_id=22500&amp;utm_source=juhui&amp;utm_medium=card&amp;utm_campaign=watchSide" target="_blank" rel="noopener nofollow sponsored" aria-label="NordVPN — 加密上網，跨境睇劇唔卡頓（贊助連結，另開新視窗）">
+      <a class="ad adcard" href="https://go.nordvpn.net/aff_c?offer_id=15&amp;aff_id=162924&amp;url_id=22500&amp;utm_source=juhui&amp;utm_medium=card&amp;utm_campaign=watchSide" target="_blank" rel="noopener nofollow sponsored" aria-label="NordVPN — 加密上網，跨境睇劇唔卡頓（贊助連結，另開新視窗）">
         <span class="t">睇劇唔卡頓，上網要加密</span>
         <span class="d">NordVPN 6 機同用，跨境劇源直連，限時 75% 折扣。30 日退款保證。</span>
         <span class="cta">攞 75% 折扣 ›</span>
+      </a>
+      <span class="adtag">贊助</span>
+    </div>`;
+  // watchSide2／watchBelow：同 src/data/ads.ts 同步（Function 唔可以 import src，所以內嵌）
+  const sideAd2 = `<div class="adbox in-side" data-adbox="watchSide2">
+      <a class="ad adcard" href="/advertise?utm_source=juhui&amp;utm_medium=card&amp;utm_campaign=watchSide2" aria-label="播放頁側欄第二格招租 — 同第一格並排，適合同類比較">
+        <span class="t">呢格招租</span>
+        <span class="d">同 NordVPN 並排，適合 VPN／播放器／影視 App 做 A/B。每月 USD 50。</span>
+        <span class="cta">睇版位報價 ›</span>
+      </a>
+      <span class="adtag">贊助</span>
+    </div>`;
+  const belowAd = `<div class="adbox" data-adbox="watchBelow">
+      <a class="ad adcard" href="/advertise?utm_source=juhui&amp;utm_medium=card&amp;utm_campaign=watchBelow" aria-label="播放頁選集下版位招租 — 影視 App、播放器、網盤推廣">
+        <span class="t">呢格招租</span>
+        <span class="d">睇完片先見到，轉化最高。適合影視 App、播放器、網盤推廣。每月 USD 70。</span>
+        <span class="cta">睇版位報價 ›</span>
       </a>
       <span class="adtag">贊助</span>
     </div>`;
@@ -253,12 +270,13 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
   <div class="stage" data-slug="${esc(t.slug)}" data-ep="1"
     data-name="${esc(t.name)}" data-nametw="${esc(t.nameTw ?? '')}"
     data-kind="${esc(t.kind)}" data-year="${esc(t.year ?? '')}"
-    data-posterpath="${esc(t.poster)}" data-status="${esc(t.status ?? '')}">
+    data-posterpath="${esc(t.poster)}" data-status="${esc(t.status ?? '')}" data-maxep="${maxEp}">
     <video id="v" poster="${poster}" playsinline controls preload="metadata"></video>
     <div class="top">
       <span id="epNow">正片 · 第 1 集</span>
       <span class="tools">
         <span id="st">待機</span>
+        <button id="rateBtn" aria-label="播放速度" title="播放速度">1×</button>
         <button id="fsBtn" aria-label="放大至全螢幕" title="放大（全螢幕）">⛶</button>
       </span>
     </div>
@@ -347,10 +365,12 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
       </div>
 
       <div>${sideAd.replace('in-side sticky-ad', 'msponsor')}</div>
+      <div>${belowAd}</div>
     </div>
 
     <aside class="wside">
       <div>${sideAd}</div>
+      <div>${sideAd2}</div>
       <div class="sidebox">
         <h3>相关推荐</h3>
         ${rel.length ? rel.map((r) => `<a class="sitem" href="/title/${esc(r.slug)}">
@@ -457,6 +477,54 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
           renderEps();
         });
       }
+
+      // ---- 播放速度＋記住上次線路（同 static Player.astro 同步；怠惰）----
+      (function () {
+        var video = document.getElementById('v');
+        var rateBtn = document.getElementById('rateBtn');
+        var RATES = [0.75, 1, 1.25, 1.5, 2];
+        var rate = 1;
+        try {
+          var r = Number(localStorage.getItem('juhui_rate'));
+          if (RATES.indexOf(r) > -1) rate = r;
+        } catch (e) {}
+        function paintRate() {
+          if (rateBtn) rateBtn.textContent = rate + '×';
+          if (video) {
+            video.defaultPlaybackRate = rate;
+            video.playbackRate = rate;
+          }
+        }
+        paintRate();
+        if (rateBtn) {
+          rateBtn.addEventListener('click', function () {
+            rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
+            try {
+              localStorage.setItem('juhui_rate', String(rate));
+            } catch (e) {}
+            paintRate();
+          });
+        }
+        // 播放器 mount 完（Player module 會叫 video.play）→ 套返速度；換線路都保持
+        if (video) {
+          video.addEventListener('play', paintRate);
+          video.addEventListener('loadedmetadata', paintRate);
+        }
+        var curLine = document.getElementById('curName');
+        if (curLine) {
+          new MutationObserver(function () {
+            var nm = curLine.textContent || '';
+            if (!nm || nm === '—' || !slug) return;
+            try {
+              var m = JSON.parse(localStorage.getItem('juhui_lastline') || '{}');
+              m[slug] = nm;
+              var keys = Object.keys(m);
+              for (var k = 0; k < keys.length - 120; k++) delete m[keys[k]];
+              localStorage.setItem('juhui_lastline', JSON.stringify(m));
+            } catch (e) {}
+          }).observe(curLine, { childList: true, characterData: true, subtree: true });
+        }
+      })();
 
       // 當前線路卡同步（同 static Player 一致：badge 跟組別、名同 ms 由播放邏輯寫）
       (function () {

@@ -96,10 +96,13 @@ const PLACEMENTS = [
       JSON 直出（片名、年份、題材、地區、線路）。
     </p>
     <ul style="font-size:12.5px;color:rgba(255,255,255,.66);padding-left:18px;display:grid;gap:6px;margin-top:8px">
-      <li><b>試用</b>：免費，500 次／月</li>
+      <li><b>試用</b>：免費，免登記即打 <code>/api/demo</code> 睇真資料</li>
       <li><b>標準</b>：$35／月，20,000 次，60 req/min</li>
       <li><b>自建站</b>：$600 起一次性，同款站台 + 你嘅域名／品牌</li>
     </ul>
+    <p style="font-size:12px;margin-top:10px">
+      <a href="/services" style="color:var(--acc);font-weight:700">即睇 Demo、Schema 同查詢表單 →</a>
+    </p>
   </div>
 
   <div class="gbox" style="margin-top:14px">
@@ -116,20 +119,20 @@ const PLACEMENTS = [
 
   {/* 真實數據（有 D1 數據先出）— 貼自己嘅數，好過寫「高流量」 */}
   <div class="gbox" id="live" style="margin-top:14px;display:none">
-    <h3>近 7 日實測（本站自己數，每日更新）</h3>
+    <h3>近 30 日實測（本站自己數，每日更新）</h3>
     <div class="livegrid" id="liveRows"></div>
     <p style="font-size:10.5px;color:rgba(255,255,255,.35);margin-top:8px">
       曝光以「同一位訪客同一版位每日一次」計，唔會重複充數。
     </p>
   </div>
 
-  <div class="pager"><a href="/">回首頁</a> <a href="/about">關於本站</a></div>
+  <div class="pager"><a href="/">回首頁</a> <a href="/services">片庫 API／代建站</a> <a href="/about">關於本站</a></div>
 
   <script>
     // 有數據先出：唔想新站開天窗畀客睇
     (async () => {
       try {
-        const r = await fetch('/api/adstats?d=7');
+        const r = await fetch('/api/adstats?d=30');
         if (!r.ok) return;
         const { rows } = (await r.json()) as { rows: { slot: string; imp: number; click: number; ctr: number }[] };
         if (!rows?.length) return;

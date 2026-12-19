@@ -13,7 +13,7 @@ export default defineConfig({
       // 分類分頁（/tv/2 起）係薄分頁 — 有外部連結就爬到，唔好浪費 crawl budget
       // 2026-12-16 iKanPP 模式：/watch/ 播放頁 noindex（收錄主力係 /title/ 詳情頁）— sitemap 收 title、唔收 watch
       filter: (p) =>
-        !/\/(search|me|live|admin(-\w+)?)(\/|$)/.test(p) &&
+        !/\/(search|me|live|spin|admin(-\w+)?)(\/|$)/.test(p) &&
         !p.includes('feed.xml') &&
         !/^https?:\/\/[^/]+\/(?:tv|movie|short|anime|variety)\/\d+\/?$/.test(p) &&
         !/\/watch\//.test(p),

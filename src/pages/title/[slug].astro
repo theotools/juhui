@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import WatchButton from '../../components/WatchButton.astro';
+import PosterCard from '../../components/PosterCard.astro';
 import { catalog, bySlug, related, posterUrl, KINDS, linesOf } from '../../data/library';
 import { ld, titleLd, breadcrumb } from '../../lib/jsonld';
 
@@ -143,16 +144,7 @@ const quickEps = Array.from({ length: Math.min(maxEp, 24) }, (_, i) => i + 1);
   <div class="tgrel">
     <h2>相关推荐</h2>
     <div class="grid">
-      {sub.map((r) => (
-        <a class="card" href={`/title/${r.slug}`}>
-          <span class="poster-wrap">
-            <span class="ph"><span class="top"><span class="kind">{KINDS[r.kind]?.label ?? '剧集'}</span><span class="yr">{r.year || ''}</span></span><span class="tt" data-tw={r.nameTw || undefined}>{r.name}</span></span>
-            <img src={posterUrl(r.poster)} alt={r.name} loading="lazy" onerror="this.style.display='none'" />
-            <span class="ov"><span class="badge">{r.status}</span><span class="t" data-tw={r.nameTw || undefined}>{r.name}</span></span>
-          </span>
-          <span class="cap"><span class="n" data-tw={r.nameTw || undefined}>{r.name}</span><span class="y"><span>{r.year || ''}</span>{r.rating ? <b>★ {r.rating.toFixed(1)}</b> : null}</span></span>
-        </a>
-      ))}
+      {sub.map((r) => <PosterCard item={r} />)}
       {sub.length === 0 && <div class="empty" style="padding:16px 0">暫時冇相關推薦</div>}
     </div>
   </div>

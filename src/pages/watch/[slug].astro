@@ -80,6 +80,7 @@ const sub = related(item, 6);
     poster={posterUrl(item.poster, 'w780')}
     lines={lines}
     ep={ep}
+    maxEp={maxEp}
     slug={item.slug}
     meta={{
       name: item.name,
@@ -152,8 +153,6 @@ const sub = related(item, 6);
   {/* 手機原生贊助位：單欄模式下 sticky 側欄會跌到底，所以播放器正下方補一個精簡卡（桌面隱藏） */}
   <div><AdSlot slot="watchSide" class="msponsor" /></div>
 
-  <div><AdSlot slot="watchBelow" /></div>
-
   <div class="epbox">
     <div class="ephd">
       <h2>选集</h2>
@@ -173,6 +172,9 @@ const sub = related(item, 6);
       ))}
     </div>
   </div>
+
+  {/* 選集下面：睇完片先見到（同 Function 長尾頁同一個位） */}
+  <div><AdSlot slot="watchBelow" /></div>
 
   {!real && (
     <div class="gbox" style="margin-top:12px">
