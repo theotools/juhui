@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
+import { Converter } from 'opencc-js';
 
 /**
  * macCMS 採集：多源抓取 → 以「片名+年份」去重 → 同片多源合併線路
@@ -57,31 +58,53 @@ const kindByName = (t) => {
 };
 
 /**
+ * 備援 API 域：src.api 係主域，src.apis 係已實測嘅備份域。
+ * 任何一個 network error／timeout／HTTP 非 2xx／唔係合法 JSON(XML) 就試下一個，
+ * 今輪成功嘅域記入 workingApi，之後嘅頁數優先打返佢（唔會拖慢正常情況）。
+ */
+const workingApi = new Map();
+function apiBases(src) {
+  const all = [src.api, ...(Array.isArray(src.apis) ? src.apis : [])].filter(Boolean);
+  const w = workingApi.get(src.id);
+  return w && all.includes(w) ? [w, ...all.filter((x) => x !== w)] : all;
+}
+function parseJsonLoose(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    const m = text.match(/\{[\s\S]*\}/);
+    if (m) return JSON.parse(m[0]);
+    throw new Error('not json');
+  }
+}
+
+/**
  * 由 macCMS `?ac=list` 嘅 class 表建 type_id → kind（連子分類）。
  * 咁就唔使逐個子分類開 cat job（每次 sync 可省幾百個 request），
  * 亦可以準確過濾 體育／倫理／寫真／福利 等雜類；mangguo 呢類冇 type_pid 嘅就用名 regex。
  */
 async function fetchTypeKinds(src) {
-  try {
-    const u = new URL(src.api);
-    u.searchParams.set('ac', 'list');
-    u.searchParams.set('pg', '1');
-    if (src.key) u.searchParams.set('key', src.key);
-    const r = await fetch(u.href, {
-      headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!r.ok) return new Map();
-    const text = await r.text();
-    let j = null;
+  for (const base of apiBases(src)) {
     try {
-      j = JSON.parse(text);
-    } catch {
-      const m = text.match(/\{[\s\S]*\}/);
-      if (m) try { j = JSON.parse(m[0]); } catch {}
-    }
-    const classes = j?.class;
-    if (!Array.isArray(classes) || !classes.length) return new Map();
+      const u = new URL(base);
+      u.searchParams.set('ac', 'list');
+      u.searchParams.set('pg', '1');
+      if (src.key) u.searchParams.set('key', src.key);
+      const r = await fetch(u.href, {
+        headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!r.ok) continue;
+      const text = await r.text();
+      let j = null;
+      try {
+        j = parseJsonLoose(text);
+      } catch {
+        continue;
+      }
+      workingApi.set(src.id, base);
+      const classes = j?.class;
+      if (!Array.isArray(classes) || !classes.length) return new Map();
 
     const byId = new Map(classes.map((c) => [Number(c.type_id), c]));
     const rootOf = (id) => {
@@ -106,8 +129,10 @@ async function fetchTypeKinds(src) {
     }
     return out;
   } catch {
-    return new Map();
+    continue;
   }
+  }
+  return new Map();
 }
 
 const strip = (h = '') =>
@@ -133,6 +158,43 @@ const normTitle = (s) =>
     .replace(/\s+/g, '')
     .replace(/[\s·・:：,，.。·\-—_()（）\[\]【】]/g, '')
     .toLowerCase();
+
+/**
+ * 跨源合併 key（2026-12-22）：
+ *  - 源有提供 vod_douban_id → 用豆瓣 ID 做 key（最準）
+ *  - 否則用「簡繁統一 + NFKC + 去標點/空格 + lowercase」片名 + 年份；保留季數，避免 S1/S2 誤合
+ *  - 只做 exact normalized match，唔做 fuzzy
+ */
+const t2s = Converter({ from: 't', to: 'cn' });
+const mergeName = (s) =>
+  t2s(String(s ?? ''))
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\s\p{P}\p{S}]+/gu, '');
+const mergeKeyOf = (name, year, douban) => {
+  const d = String(douban ?? '').trim();
+  if (/^\d{4,}$/.test(d)) return `db:${d}`;
+  const nm = mergeName(name);
+  if (!nm) return '';
+  return `t:${nm}|${Number(year) || 0}`;
+};
+
+/** 同片多源／重複舊資料：按 URL 去重併入線路，撞線名加 source 後綴 */
+function addLines(target, lines, sourceId) {
+  if (!Array.isArray(target.lines)) target.lines = [];
+  const seenNames = new Set(target.lines.map((l) => l.name));
+  const seenUrls = new Set(target.lines.flatMap((l) => (l.episodes ?? []).map((e) => e.url)).filter(Boolean));
+  for (const raw of lines ?? []) {
+    const urls = (raw.episodes ?? []).map((e) => e.url).filter(Boolean);
+    if (!urls.length || urls.every((u) => seenUrls.has(u))) continue;
+    let nm = raw.name;
+    if (seenNames.has(nm)) nm = `${nm} (${sourceId})`;
+    while (seenNames.has(nm)) nm += '²';
+    target.lines.push({ ...raw, name: nm });
+    seenNames.add(nm);
+    for (const u of urls) seenUrls.add(u);
+  }
+}
 
 const posterOf = (url) => (IMAGE_PROXY && url ? `${IMAGE_PROXY}${encodeURIComponent(url)}` : url);
 
@@ -240,40 +302,49 @@ function xmlToJson(text) {
 }
 
 async function fetchPage(src, page, catId) {
-  const u = new URL(src.api);
-  // yzzy XML 源用 ac=videolist（一頁已包齊 actor/director/dl 播放欄位，唔使逐條 ac=detail）
-  u.searchParams.set('ac', src.xml ? 'videolist' : 'detail');
-  u.searchParams.set('pg', String(page));
-  if (catId) u.searchParams.set('t', String(catId));
-  if (src.key) u.searchParams.set('key', src.key);
-  // INCREMENTAL_HOURS：只抓最近 N 小時更新（增量模式 — 快速 sync 用，幾分鐘跑完）
-  const hours = Number(process.env.INCREMENTAL_HOURS ?? 0);
-  if (hours > 0) u.searchParams.set('h', String(hours));
+  let lastErr = null;
+  for (const base of apiBases(src)) {
+    try {
+      const u = new URL(base);
+      // yzzy XML 源用 ac=videolist（一頁已包齊 actor/director/dl 播放欄位，唔使逐條 ac=detail）
+      u.searchParams.set('ac', src.xml ? 'videolist' : 'detail');
+      u.searchParams.set('pg', String(page));
+      if (catId) u.searchParams.set('t', String(catId));
+      if (src.key) u.searchParams.set('key', src.key);
+      // INCREMENTAL_HOURS：只抓最近 N 小時更新（增量模式 — 快速 sync 用，幾分鐘跑完）
+      const hours = Number(process.env.INCREMENTAL_HOURS ?? 0);
+      if (hours > 0) u.searchParams.set('h', String(hours));
 
-  const r = await fetch(u, {
-    headers: { 'User-Agent': 'Mozilla/5.0', Accept: src.xml ? 'application/xml, text/xml' : 'application/json' },
-    signal: AbortSignal.timeout(20000),
-  });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const text = await r.text();
-  if (src.xml) {
-    const json = xmlToJson(text);
-    if (!json.list.length && !/recordcount="(\d+)"/.test(text)) throw new Error('not xml');
-    return json;
+      const r = await fetch(u, {
+        headers: { 'User-Agent': 'Mozilla/5.0', Accept: src.xml ? 'application/xml, text/xml' : 'application/json' },
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const text = await r.text();
+      if (src.xml) {
+        const json = xmlToJson(text);
+        if (!json.list.length && !/recordcount="(\d+)"/.test(text)) throw new Error('not xml');
+        workingApi.set(src.id, base);
+        return json;
+      }
+      // 有些站會包 JSONP 或前面有 BOM
+      const json = parseJsonLoose(text);
+      workingApi.set(src.id, base);
+      return json;
+    } catch (e) {
+      lastErr = e;
+      if (workingApi.get(src.id) === base) workingApi.delete(src.id);
+    }
   }
-  try {
-    return JSON.parse(text);
-  } catch {
-    // 有些站會包 JSONP 或前面有 BOM
-    const m = text.match(/\{[\s\S]*\}/);
-    if (!m) throw new Error('not json');
-    return JSON.parse(m[0]);
-  }
+  throw lastErr ?? new Error('no api');
 }
 
 const now = Date.now();
 const lib = new Map();
 const deadSources = [];
+/** mergeKey → canonical slug（跨源合併：片名有標點／簡繁差異但係同一部片） */
+const mergeIndex = new Map();
+let mergedDupes = 0;
 
 // DEEP_IDS=wujin 之類（逗號分隔）→ 指定源深度抓（經典片，配合 MAX_PAGES 抓幾千頁）
 const deepIds = new Set(
@@ -337,24 +408,21 @@ for (const src of sources) {
         const year = Number(String(v.vod_year ?? '').slice(0, 4)) || 0;
         const key = slugify(v.vod_name, year);
         const eps = Math.max(...lines.map((l) => l.episodes.length));
+        const dbId = String(v.vod_douban_id ?? '').trim();
+        const mkey = mergeKeyOf(v.vod_name, year, dbId);
 
-        const prev = lib.get(key);
-        if (prev) {
-          // 同片多源：按 URL 去重（聚合源／重複抓同一條線唔好再 push），撞名才加後綴
-          if (!Array.isArray(prev.lines)) prev.lines = [];
-          const seenNames = new Set(prev.lines.map((l) => l.name));
-          const seenUrls = new Set(prev.lines.flatMap((l) => (l.episodes ?? []).map((e) => e.url)).filter(Boolean));
-          for (const l of lines) {
-            const urls = (l.episodes ?? []).map((e) => e.url).filter(Boolean);
-            if (!urls.length || urls.every((u) => seenUrls.has(u))) continue;
-            let nm = l.name;
-            if (seenNames.has(nm)) nm = `${nm} (${src.id})`;
-            while (seenNames.has(nm)) nm += '²';
-            l.name = nm;
-            prev.lines.push(l);
-            seenNames.add(nm);
-            for (const u of urls) seenUrls.add(u);
+        let prev = lib.get(key);
+        if (!prev && mkey) {
+          const targetSlug = mergeIndex.get(mkey);
+          if (targetSlug && targetSlug !== key) {
+            prev = lib.get(targetSlug);
+            if (prev) mergedDupes++;
           }
+        }
+        if (prev) {
+          if (mkey) mergeIndex.set(mkey, prev.slug);
+          // 同片多源：按 URL 去重（聚合源／重複抓同一條線唔好再 push），撞名才加後綴
+          addLines(prev, lines, src.id);
           prev.episodes = Math.max(prev.episodes, eps);
           if (Number(v.vod_hits) || 0) prev.views = Math.max(prev.views ?? 0, Number(v.vod_hits));
           // ── 更新進度日誌（iKanPP 式「更新进度」卡）：status 變化先記，最多 10 條 ──
@@ -386,6 +454,7 @@ for (const src of sources) {
             slug: key,
             kind,
             name: String(v.vod_name).slice(0, 120),
+            ...(dbId ? { douban: dbId } : {}),
             year,
             rating: Math.min(10, Number(v.vod_score) || 0) || undefined,
             status: String(v.vod_remarks ?? '').slice(0, 40),
@@ -419,6 +488,7 @@ for (const src of sources) {
             updatedAt: now,
             lastSeen: now,
           });
+          if (mkey) mergeIndex.set(mkey, key);
           ok++;
         }
       }
@@ -456,13 +526,28 @@ for (const t of old) {
     if (b) t.region = b;
   }
   const hit = lib.get(t.slug);
+  const mkey = mergeKeyOf(t.name, t.year, t.douban);
   if (hit) {
     hit.lastSeen = now;
     if (!hit.lines?.length && t.lines?.length) hit.lines = t.lines;
     // 舊資料打過 keep 旗（深度抓經典片）要保留
     if (t.keep) hit.keep = true;
+    if (mkey) mergeIndex.set(mkey, hit.slug);
   } else {
-    lib.set(t.slug, t);
+    const targetSlug = mkey ? mergeIndex.get(mkey) : '';
+    const target = targetSlug ? lib.get(targetSlug) : null;
+    if (target) {
+      // 同片但片名標點／簡繁有差異 → 併入 canonical，避免重複條目
+      addLines(target, t.lines ?? [], t.source ?? 'old');
+      if (t.keep) target.keep = true;
+      if (!target.poster && t.poster) target.poster = t.poster;
+      target.episodes = Math.max(target.episodes ?? 0, t.episodes ?? 0);
+      if ((t.lastSeen ?? 0) > (target.lastSeen ?? 0)) target.lastSeen = t.lastSeen;
+      mergedDupes++;
+    } else {
+      lib.set(t.slug, t);
+      if (mkey) mergeIndex.set(mkey, t.slug);
+    }
   }
 }
 
@@ -478,4 +563,5 @@ await rename(OUT + '.tmp', OUT);
 
 const withLines = rows.filter((t) => t.lines?.length).length;
 console.log(`\n✓ 寫入 ${rows.length} 部（${withLines} 部有播放線路）→ ${OUT}`);
+if (mergedDupes) console.log(`ℹ️ 跨源合併：${mergedDupes} 個重複條目已併入 canonical（片名標點／簡繁差異）`);
 if (deadSources.length) console.log(`⚠️ 失敗源：${deadSources.join(' / ')}`);

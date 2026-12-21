@@ -276,6 +276,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
       <span id="epNow">正片 · 第 1 集</span>
       <span class="tools">
         <span id="st">待機</span>
+        <select id="qualitySel" aria-label="畫質" title="畫質" hidden></select>
         <button id="rateBtn" aria-label="播放速度" title="播放速度">1×</button>
         <button id="fsBtn" aria-label="放大至全螢幕" title="放大（全螢幕）">⛶</button>
       </span>

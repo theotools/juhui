@@ -52,7 +52,7 @@ await rm(LIB, { force: true });
 
 await writeFile(
   SRC,
-  `export const sources = [{ id: 'mock', name: 'Mock', api: 'http://127.0.0.1:${port}/api.php/provide/vod/', weight: 9 }];
+  `export const sources = [{ id: 'mock', name: 'Mock', api: 'http://127.0.0.1:${port}/broken/api.php/provide/vod/', apis: ['http://127.0.0.1:${port}/api.php/provide/vod/'], weight: 9 }];
 export const KEEP_KINDS = ['电视剧', '电影'];
 export const DEFAULT_MAX_PAGES = ${PAGES};
 export const IMAGE_PROXY = '';

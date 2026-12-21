@@ -450,14 +450,19 @@ a.card:hover { transform: translateY(-4px); }
   border-radius: 999px; padding: 3px 9px; backdrop-filter: blur(8px);
 }
 .stage .top #fsBtn,
-.stage .top #rateBtn {
+.stage .top #rateBtn,
+.stage .top #qualitySel {
   background: rgba(0, 0, 0, .55); border: 1px solid rgba(255, 255, 255, .12);
   border-radius: 999px; padding: 2px 9px; color: #fff; font-size: 12px; cursor: pointer;
   backdrop-filter: blur(8px); line-height: 1.4;
 }
 .stage .top #fsBtn:hover,
-.stage .top #rateBtn:hover { background: var(--soft); border-color: var(--ring); }
+.stage .top #rateBtn:hover,
+.stage .top #qualitySel:hover { background: var(--soft); border-color: var(--ring); }
 .stage .top #rateBtn { font-size: 10.5px; font-variant-numeric: tabular-nums; min-width: 34px; }
+.stage .top #qualitySel { font-size: 10.5px; padding: 2px 6px; max-width: 82px; }
+.stage .top #qualitySel option { color: #111; background: #fff; }
+.stage .top #qualitySel[hidden] { display: none; }
 /* 自動下一集（怠惰）：播完 10 秒倒數，可立即播或取消 */
 .autonext {
   position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 5;

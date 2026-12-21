@@ -47,6 +47,7 @@ const payload = JSON.stringify(
     <span id="epNow">正片 · 第 {ep} 集</span>
     <span class="tools">
       <span id="st">待機</span>
+      <select id="qualitySel" aria-label="畫質" title="畫質" hidden></select>
       <button id="rateBtn" aria-label="播放速度" title="播放速度">1×</button>
       <button id="fsBtn" aria-label="放大至全螢幕" title="放大（全螢幕）">⛶</button>
     </span>
@@ -288,6 +289,56 @@ const payload = JSON.stringify(
       setStatus(`播放速度 ${rate}×`, true);
     });
 
+    /* ---- 手動畫質（hls.js 預設 ABR 自動；多檔 master playlist 先顯示選單） ---- */
+    const qualitySel = document.getElementById('qualitySel') as HTMLSelectElement | null;
+    const QKEY = 'juhui_quality';
+    let qualityPref = (() => {
+      try { return localStorage.getItem(QKEY) || 'auto'; } catch { return 'auto'; }
+    })();
+    const qualityLabel = (lv: { height?: number; bitrate?: number }) =>
+      lv.height ? `${lv.height}P` : `${Math.round((lv.bitrate ?? 0) / 1000)}k`;
+    const setupQuality = (inst: Hls) => {
+      if (!qualitySel) return;
+      const levels = inst.levels ?? [];
+      if (levels.length <= 1) {
+        qualitySel.hidden = true;
+        qualitySel.innerHTML = '';
+        return;
+      }
+      qualitySel.hidden = false;
+      qualitySel.innerHTML =
+        '<option value="-1">自動</option>' +
+        levels.map((lv, i) => `<option value="${i}">${qualityLabel(lv)}</option>`).join('');
+      if (qualityPref !== 'auto') {
+        const i = levels.findIndex((lv) => String(lv.height ?? '') === qualityPref);
+        if (i >= 0) {
+          qualitySel.value = String(i);
+          inst.currentLevel = i;
+        } else {
+          qualitySel.value = '-1';
+        }
+      } else {
+        qualitySel.value = '-1';
+      }
+    };
+    qualitySel?.addEventListener('change', () => {
+      const inst = hls;
+      if (!inst) return;
+      const v = qualitySel.value;
+      if (v === '-1') {
+        inst.currentLevel = -1;
+        qualityPref = 'auto';
+        setStatus('畫質：自動', true);
+      } else {
+        const li = Number(v);
+        const lv = inst.levels?.[li];
+        inst.currentLevel = li;
+        qualityPref = String(lv?.height ?? '');
+        setStatus(`畫質：${lv ? qualityLabel(lv) : '手動'}`, true);
+      }
+      try { localStorage.setItem(QKEY, qualityPref || 'auto'); } catch {}
+    });
+
     const setStatus = (text: string, ok = false) => {
       if (!st) return;
       st.textContent = text;
@@ -315,6 +366,7 @@ const payload = JSON.stringify(
         hls.attachMedia(video!);
 
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (hls) setupQuality(hls);
           setStatus('線路正常', true);
           hideMsg();
           closeScan();
