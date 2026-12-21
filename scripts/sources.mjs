@@ -165,6 +165,58 @@ export const sources = [
     api: 'https://bfzyapi.com/api.php/provide/vod',
     weight: 7,
   },
+  /**
+   * 2026-12-21 新增 6 个主流源（实测 API OK，直 m3u8；成人分类已由 sync 分类过滤）
+   * pages: 100 — 首次抓约 2000 部/源，之后靠 keep 旗累积；sync-fast 增量有 h=24 会自然早停。
+   */
+  {
+    id: 'changzhang',
+    name: '厂长资源',
+    api: 'https://api.changzhang.tv/api.php/provide/vod/',
+    weight: 8,
+    pages: 100,
+    keep: true,
+  },
+  {
+    id: 'mangguo',
+    name: '芒果资源',
+    api: 'https://caiji.mgzyapi.com/api.php/provide/vod/',
+    weight: 7,
+    pages: 100,
+    keep: true,
+  },
+  {
+    id: 'juliang',
+    name: '巨量资源',
+    api: 'https://api.juliang.live/api/provide/vod/',
+    weight: 8,
+    pages: 100,
+    keep: true,
+  },
+  {
+    id: 'jisu',
+    name: '极速资源',
+    api: 'https://jszyapi.com/api.php/provide/vod/from/jsm3u8/',
+    weight: 7,
+    pages: 100,
+    keep: true,
+  },
+  {
+    id: 'dytt',
+    name: '天堂资源',
+    api: 'http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/',
+    weight: 7,
+    pages: 100,
+    keep: true,
+  },
+  {
+    id: 'muji',
+    name: '母鸡资源',
+    api: 'https://mujiziyuan00.com/api.php/provide/vod/',
+    weight: 6,
+    pages: 100,
+    keep: true,
+  },
 ];
 
 /** 只保留呢幾類，其餘丟棄（對應 macCMS 的 type_name） */

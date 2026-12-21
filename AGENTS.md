@@ -21,6 +21,15 @@ wrangler pages dev   → /api/demo、/api/lead（local D1 0005）實測 OK
 
 **片庫已經係真・規模**：78,904 部（tv 55,784 / movie 14,117 / anime 4,858 / variety 3,209 / short 936），
 其中「有海報＋有評分＋年份合理＋有 alive line」約 13,565 部（老虎機候選池）。
+
+**2026-12-21 新增 6 個主流源**：廠長 `changzhang`、芒果 `mangguo`、巨量 `juliang`、極速 `jisu`（動漫強）、
+天堂 `dytt`（動漫＋電影）、母雞 `muji` — 全部有直 m3u8／API 實測 OK。設定放 `scripts/sources.mjs`，每個新源
+`pages: 100, keep: true`（首次約 2000 部/源，之後累積；`MAX_PAGES_OVERRIDE=2 npm run sync` 可本機快速試）。
+`sync.mjs` 亦已升級：
+- 每個源先讀 `?ac=list` 嘅 `class` 表，建立 `type_id → kind`（連子分類；mangguo 呢類冇 `type_pid` 就用名 regex），
+  自動排除 `體育／倫理／寫真／福利／兩性／預告／解說／擦邊` 等雜類；未知 type 唔再默認當 `tv`。
+- 合併同片線路時按 URL 去重，撞線名才加 `(source)` 後綴；聚合源唔會再塞幾百條重複線。
+- 新源有 `keep` 旗，唔受 `STALE_DAYS=7` 清理。
 `library.json` 約 132 MB（git 忽略，用 actions/cache 傳）——**新 clone 唔會有**，要靠 gzip 種子還原或 `npm run sync`。
 `functions/_static-slugs.json` 係 build 生成物（600 個 slug），由 postbuild 寫入；`npm run test:smoke` 之後
 會變 smoke 版本（60 個），要再 `npm run build` 一次先還原。

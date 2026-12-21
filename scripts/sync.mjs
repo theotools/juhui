@@ -28,14 +28,87 @@ if (!sources.length) {
   process.exit(0);
 }
 
-const KIND_MAP = [
+/** 主分類 regex（順序有意義；tv 用「剧$」避免把「剧情」誤判成劇集） */
+const KIND_RULES = [
   [/短剧|竖屏|微短/, 'short'],
   [/动漫|动画|番/, 'anime'],
-  [/综艺|真人秀|记录片?|纪录片/, 'variety'],
+  [/综艺|真人秀|记录片?|纪录片|演唱会/, 'variety'],
   [/电影|片$|剧场版/, 'movie'],
-  [/剧|连续|電視|电视/, 'tv'],
+  [/剧$|连续|電視|电视/, 'tv'],
 ];
-const kindOf = (t = '') => KIND_MAP.find(([re]) => re.test(t))?.[1] ?? 'tv';
+/** 短劇子分類（mangguo 等源冇 type_pid，只可以靠名認；唔加就會跌返 tv） */
+const SHORT_EXTRA =
+  /都市脑洞|女恋总裁|闪婚离婚|现代言情|反转爽文|古装仙侠|重生民国|穿越年代|女频恋爱|漫剧|爽文短剧|反转爽剧|年代穿越|脑洞悬疑|现代都市|言情总裁|重生|闪婚|穿越/;
+/** 唔要嘅類型：體育／倫理／寫真／福利／預告／解說／擦邊 等 */
+const EXCLUDE_TYPE = /伦理|理论|写真|福利|两性|体育|足球|篮球|台球|斯诺克|网球|赛事|预告|解说|新闻|资讯|擦边|片花|花絮/;
+
+/** 回傳 kind | 'exclude' | null */
+const classifyName = (t = '') => {
+  const s = String(t ?? '').trim();
+  if (!s) return null;
+  if (EXCLUDE_TYPE.test(s)) return 'exclude';
+  if (SHORT_EXTRA.test(s)) return 'short';
+  for (const [re, k] of KIND_RULES) if (re.test(s)) return k;
+  return null;
+};
+const kindByName = (t) => {
+  const k = classifyName(t);
+  return k && k !== 'exclude' ? k : null;
+};
+
+/**
+ * 由 macCMS `?ac=list` 嘅 class 表建 type_id → kind（連子分類）。
+ * 咁就唔使逐個子分類開 cat job（每次 sync 可省幾百個 request），
+ * 亦可以準確過濾 體育／倫理／寫真／福利 等雜類；mangguo 呢類冇 type_pid 嘅就用名 regex。
+ */
+async function fetchTypeKinds(src) {
+  try {
+    const u = new URL(src.api);
+    u.searchParams.set('ac', 'list');
+    u.searchParams.set('pg', '1');
+    if (src.key) u.searchParams.set('key', src.key);
+    const r = await fetch(u.href, {
+      headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!r.ok) return new Map();
+    const text = await r.text();
+    let j = null;
+    try {
+      j = JSON.parse(text);
+    } catch {
+      const m = text.match(/\{[\s\S]*\}/);
+      if (m) try { j = JSON.parse(m[0]); } catch {}
+    }
+    const classes = j?.class;
+    if (!Array.isArray(classes) || !classes.length) return new Map();
+
+    const byId = new Map(classes.map((c) => [Number(c.type_id), c]));
+    const rootOf = (id) => {
+      let c = byId.get(Number(id));
+      let guard = 0;
+      while (c && Number(c.type_pid) > 0 && byId.has(Number(c.type_pid)) && guard++ < 6) {
+        c = byId.get(Number(c.type_pid));
+      }
+      return c;
+    };
+    const out = new Map();
+    for (const c of classes) {
+      const own = classifyName(c.type_name);
+      let k = null;
+      if (own === 'exclude') k = null;
+      else if (own) k = own;
+      else {
+        const rk = classifyName(rootOf(c.type_id)?.type_name);
+        k = rk && rk !== 'exclude' ? rk : null;
+      }
+      out.set(Number(c.type_id), k);
+    }
+    return out;
+  } catch {
+    return new Map();
+  }
+}
 
 const strip = (h = '') =>
   String(h)
@@ -214,13 +287,15 @@ for (const src of sources) {
   let ok = 0;
   // deep 源：嗰條 job 打 keep 旗，佢啲片唔受 STALE_DAYS 誤殺（舊片採集首頁見唔到）
   if (deepIds.has(src.id)) src.deep = true;
+  const typeKinds = await fetchTypeKinds(src);
   // 源可以指定 cats（只抓某啲分類，例如索尼 4K 專區），冇就全站
   const catJobs = src.cats?.length ? src.cats.map((c) => ({ ...src, catId: c.t, label: `${c.name}(t=${c.t})` })) : [{ ...src, catId: undefined, label: '全部' }];
 
   for (const job of catJobs) {
     // 多頁並行抓（CONCURRENCY 控制同時開幾個 request），但逐頁順序併入 lib 保持穩定
-    // deep 源用 DEEP_PAGES（可以幾千頁），其他源照 MAX_PAGES
-    const pages = Array.from({ length: job.deep ? DEEP_PAGES : MAX_PAGES }, (_, i) => i + 1);
+    // 深源用 DEEP_PAGES；新源可以用 job.pages 自訂；MAX_PAGES_OVERRIDE 方便本機快速試
+    const pageCap = Number(process.env.MAX_PAGES_OVERRIDE ?? 0) || job.pages || (job.deep ? DEEP_PAGES : MAX_PAGES);
+    const pages = Array.from({ length: Math.min(500, Math.max(1, pageCap)) }, (_, i) => i + 1);
     const fetched = new Map();
 
     for (let i = 0; i < pages.length; i += CONCURRENCY) {
@@ -251,7 +326,11 @@ for (const src of sources) {
 
       for (const v of json?.list ?? []) {
         if (!v?.vod_name || !v?.vod_play_url) continue;
-        const kind = kindOf(v.type_name);
+        const tid = Number(v.type_id);
+        const kind = typeKinds.size
+          ? (typeKinds.has(tid) ? typeKinds.get(tid) : kindByName(v.type_name))
+          : kindByName(v.type_name);
+        if (!kind) continue;
         const lines = parseLines(v.vod_play_from, v.vod_play_url, job.weight ?? 5);
         if (!lines.length) continue;
 
@@ -261,11 +340,20 @@ for (const src of sources) {
 
         const prev = lib.get(key);
         if (prev) {
-          // 同片多源：只補未出現過嘅線路名，避免重複
-          const seen = new Set(prev.lines.map((l) => l.name));
+          // 同片多源：按 URL 去重（聚合源／重複抓同一條線唔好再 push），撞名才加後綴
+          if (!Array.isArray(prev.lines)) prev.lines = [];
+          const seenNames = new Set(prev.lines.map((l) => l.name));
+          const seenUrls = new Set(prev.lines.flatMap((l) => (l.episodes ?? []).map((e) => e.url)).filter(Boolean));
           for (const l of lines) {
-            if (seen.has(l.name)) l.name = `${l.name} (${src.id})`;
+            const urls = (l.episodes ?? []).map((e) => e.url).filter(Boolean);
+            if (!urls.length || urls.every((u) => seenUrls.has(u))) continue;
+            let nm = l.name;
+            if (seenNames.has(nm)) nm = `${nm} (${src.id})`;
+            while (seenNames.has(nm)) nm += '²';
+            l.name = nm;
             prev.lines.push(l);
+            seenNames.add(nm);
+            for (const u of urls) seenUrls.add(u);
           }
           prev.episodes = Math.max(prev.episodes, eps);
           if (Number(v.vod_hits) || 0) prev.views = Math.max(prev.views ?? 0, Number(v.vod_hits));
@@ -283,7 +371,7 @@ for (const src of sources) {
           }
           prev.status = String(v.vod_remarks ?? '').slice(0, 40) || prev.status;
           prev.lastSeen = now;
-          if (job.deep) prev.keep = true;
+          if (job.deep || job.keep) prev.keep = true;
           if (!prev.poster && v.vod_pic) prev.poster = posterOf(v.vod_pic);
           // 演職員：邊個源有就補邊個（唔覆蓋已有）
           if (!prev.director?.length && v.vod_director) prev.director = splitCast(v.vod_director, 3);
@@ -326,8 +414,8 @@ for (const src of sources) {
             views: Number(v.vod_hits) || 0,
             lines,
             source: job.id,
-            // deep 抓（經典片）入庫都 keep，免受 STALE_DAYS 誤殺
-            ...(job.deep ? { keep: true } : {}),
+            // deep 抓（經典片）／新源（首次 100 頁）入庫都 keep，免受 STALE_DAYS 誤殺
+            ...(job.deep || job.keep ? { keep: true } : {}),
             updatedAt: now,
             lastSeen: now,
           });
