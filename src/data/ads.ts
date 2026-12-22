@@ -43,6 +43,17 @@ interface Ad {
 const utm = (link: string, slot: string) =>
   `${link}${link.includes('?') ? '&' : '?'}utm_source=juhui&utm_medium=${slot === 'homeTop' ? 'banner' : 'card'}&utm_campaign=${slot}`;
 
+const NORDVPN_URL = 'https://go.nordvpn.net/aff_c?offer_id=15&aff_id=162924&url_id=22500';
+
+/** 播放頁卡頓／全部線路失敗時顯示嘅 VPN 情境提示（Player.astro 動態插入） */
+export const vpnHintOffer = {
+  link: utm(NORDVPN_URL, 'vpnHint'),
+  label: 'NordVPN — 睇劇卡頓時嘅贊助建議',
+  title: '片源卡？試下 VPN',
+  desc: '跨境睇劇網絡唔穩？NordVPN 限時 75% 折扣，30 日退款保證。',
+  cta: '睇 NordVPN',
+};
+
 export const ads: {
   homeTop: Ad[];
   watchSide: Ad[];
@@ -64,7 +75,7 @@ export const ads: {
   watchSide: [
     {
       kind: 'card',
-      link: utm('https://go.nordvpn.net/aff_c?offer_id=15&aff_id=162924&url_id=22500', 'watchSide'),
+      link: utm(NORDVPN_URL, 'watchSide'),
       label: 'NordVPN — 加密上網，跨境睇劇唔卡頓',
       title: '睇劇唔卡頓，上網要加密',
       desc: 'NordVPN 6 機同用，跨境劇源直連，限時 75% 折扣。30 日退款保證。',

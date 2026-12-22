@@ -15,7 +15,7 @@ interface Env {
   DB: D1Database;
 }
 
-const SLOTS = new Set(['homeTop', 'watchSide', 'watchSide2', 'watchBelow']);
+const SLOTS = new Set(['homeTop', 'watchSide', 'watchSide2', 'watchBelow', 'vpnHint']);
 const EVENTS = new Set(['imp', 'click']);
 
 const CORS: Record<string, string> = {

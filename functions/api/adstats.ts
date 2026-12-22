@@ -9,7 +9,7 @@ interface Env {
   DB: D1Database;
 }
 
-const SLOTS = ['homeTop', 'watchSide', 'watchSide2', 'watchBelow'];
+const SLOTS = ['homeTop', 'watchSide', 'watchSide2', 'watchBelow', 'vpnHint'];
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const url = new URL(request.url);

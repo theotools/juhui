@@ -84,6 +84,34 @@ test('support 頁講清楚只擺靜態卡', async ({ page }) => {
   const body = await page.locator('body').innerText();
   expect(body).toContain('靜態');
   expect(body).toMatch(/冇彈窗|零彈窗/);
+  await expect(page.locator('a[href*="t.me/juhuitvapp"]').first()).toBeVisible();
+});
+
+test('播放卡頓 5 秒顯示 VPN 提示（可關閉、有 UTM）', async ({ page }) => {
+  // 唔好俾播放器自動 play（唔係一陣 playing 事件會清咗 stall timer）
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = function () {
+      return Promise.resolve();
+    };
+  });
+  await page.goto('/watch/liangjing15');
+  // 等播放器 script 初始化完（#st 唔再係「待機」）
+  await page.waitForFunction(() => {
+    const el = document.getElementById('st');
+    return el && el.textContent && el.textContent !== '待機';
+  }, null, { timeout: 15000 });
+  await page.evaluate(() => {
+    const v = document.querySelector('video');
+    if (v) {
+      v.pause();
+      v.dispatchEvent(new Event('waiting'));
+    }
+  });
+  const hint = page.locator('#vpnHint');
+  await expect(hint).toBeVisible({ timeout: 9000 });
+  await expect(hint.locator('a.vh-cta')).toHaveAttribute('href', /utm_campaign=vpnHint/);
+  await hint.locator('.vh-x').click();
+  await expect(hint).toHaveCount(0);
 });
 
 test('隱私頁有講第三方同 localStorage', async ({ page }) => {

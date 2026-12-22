@@ -78,6 +78,16 @@ const PLACEMENTS = [
   </div>
 
   <div class="gbox" style="margin-top:14px;line-height:1.95">
+    <h3>直客套餐（省事又平）</h3>
+    <ul style="font-size:12.5px;color:rgba(255,255,255,.7);padding-left:18px;display:grid;gap:6px">
+      <li><b>全站 4 格套餐</b>：USD 220／月（單買原價 270）</li>
+      <li><b>連續 3 個月</b>：9 折，即約 USD 198／月</li>
+      <li><b>試位</b>：最多 2 格，7 日免費試（要先有素材）</li>
+      <li>公開實測數據：<a href="/api/adstats?d=30" style="color:var(--acc)">/api/adstats?d=30</a>（曝光／點擊／CTR，每日更新）</li>
+    </ul>
+  </div>
+
+  <div class="gbox" style="margin-top:14px;line-height:1.95">
     <h3>規則（對雙方都有保障）</h3>
     <ul style="font-size:12.5px;color:rgba(255,255,255,.66);padding-left:18px;display:grid;gap:6px">
       <li>標示「贊助」+ <code>rel="sponsored nofollow"</code>，唔會扮站內內容。</li>
@@ -92,7 +102,7 @@ const PLACEMENTS = [
   <div class="gbox" style="margin-top:14px;line-height:1.95">
     <h3>片庫 API（B2B）</h3>
     <p style="font-size:12.5px;color:rgba(255,255,255,.7)">
-      同一份片庫，唔使你自己採集：78,000+ 部、已去重、已清死線，繁簡兼備，
+      同一份片庫，唔使你自己採集：83,000+ 部、已去重、已清死線，繁簡兼備，
       JSON 直出（片名、年份、題材、地區、線路）。
     </p>
     <ul style="font-size:12.5px;color:rgba(255,255,255,.66);padding-left:18px;display:grid;gap:6px;margin-top:8px">
@@ -109,6 +119,7 @@ const PLACEMENTS = [
     <h3>點聯絡</h3>
     <p style="font-size:12.5px;color:rgba(255,255,255,.7);line-height:1.95">
       Email：<b style="color:var(--acc)">ads [at] juhuitv [dot] app</b><br />
+      Telegram 頻道：<a href="https://t.me/juhuitvapp" target="_blank" rel="noopener" style="color:var(--acc);font-weight:700">@juhuitvapp</a><br />
       標題寫「版位」或「API」，附上你嘅站／產品同想租邊格。<b>24 小時內回覆</b>，
       可以先攞七日試位數據再決定。
     </p>
@@ -141,6 +152,7 @@ const PLACEMENTS = [
           watchSide: '播放頁側欄 1',
           watchSide2: '播放頁側欄 2',
           watchBelow: '播放頁選集下',
+          vpnHint: '卡頓時 VPN 提示',
         };
         document.getElementById('liveRows')!.innerHTML = rows
           .map(

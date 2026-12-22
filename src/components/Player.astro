@@ -131,6 +131,7 @@ const payload = JSON.stringify(
   import Hls from 'hls.js';
   import { setProgress, recordHistory, getProgress } from '../lib/watchlist';
   import { track } from '../lib/track';
+  import { vpnHintOffer } from '../data/ads';
 
   type LineInfo = { name: string; url: string; eps?: Record<string, string>; weight?: number; speed?: number };
 
@@ -355,6 +356,48 @@ const payload = JSON.stringify(
       if (msg) msg.style.display = 'none';
     };
 
+    /* ---- 卡頓／全部線路失敗 → VPN 情境提示（每頁一次；static 同長尾共用） ---- */
+    const adBeacon = (slot: string, ev: 'imp' | 'click') => {
+      fetch('/api/ad', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ slot, ev }),
+        keepalive: true,
+      }).catch(() => {});
+    };
+    let vpnHintShown = false;
+    let stallTimer: ReturnType<typeof setTimeout> | undefined;
+    const showVpnHint = () => {
+      if (vpnHintShown || document.getElementById('vpnHint')) return;
+      vpnHintShown = true;
+      const d = document.createElement('div');
+      d.id = 'vpnHint';
+      d.className = 'vpnhint';
+      d.setAttribute('role', 'complementary');
+      d.setAttribute('aria-label', vpnHintOffer.label);
+      d.innerHTML =
+        `<button type="button" class="vh-x" aria-label="關閉提示">×</button>` +
+        `<span class="vh-t">${vpnHintOffer.title}</span>` +
+        `<span class="vh-d">${vpnHintOffer.desc}</span>` +
+        `<a class="vh-cta" href="${vpnHintOffer.link}" target="_blank" rel="noopener sponsored">${vpnHintOffer.cta} ›</a>`;
+      stage.appendChild(d);
+      adBeacon('vpnHint', 'imp');
+      d.querySelector('.vh-cta')?.addEventListener('click', () => adBeacon('vpnHint', 'click'));
+      d.querySelector('.vh-x')?.addEventListener('click', () => d.remove());
+    };
+    video.addEventListener('waiting', () => {
+      if (vpnHintShown) return;
+      clearTimeout(stallTimer);
+      stallTimer = setTimeout(showVpnHint, 5000);
+    });
+    const clearStall = () => {
+      if (stallTimer) {
+        clearTimeout(stallTimer);
+        stallTimer = undefined;
+      }
+    };
+    video.addEventListener('playing', clearStall);
+
     function mount(i: number, url: string, resume: number) {
       hls?.destroy();
       hls = null;
@@ -420,6 +463,7 @@ const payload = JSON.stringify(
             closeScan();
             setStatus('全部線路失敗');
             showMsg('全部線路失敗，請稍後再試');
+            showVpnHint();
           }
         });
       } else if (video!.canPlayType('application/vnd.apple.mpegurl')) {

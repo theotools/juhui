@@ -113,6 +113,9 @@ button { font-family: inherit; }
 .tools button:hover, .tools a:hover { background: rgba(255, 255, 255, .12); color: #fff; }
 .tools a.sup-link { color: var(--acc); font-size: 15px; font-weight: 700; }
 .tools a.sup-link:hover { background: var(--soft); }
+.tools a.tg-link { color: #2aabee; }
+.tools a.tg-link svg { fill: currentColor; stroke: none; }
+.tools a.tg-link:hover { color: #fff; }
 
 /* 「永久免費」膠囊（logo 隔離）— 用 color-mix 由 --acc 自己mono 出高光，
    唔好硬寫金色，否則 violet/emerald 主題會變污糟金。 */
@@ -526,6 +529,29 @@ a.card:hover { transform: translateY(-4px); }
 }
 .autonext .an-now { background: var(--acc); border-color: var(--acc); color: #0a0a0a; }
 .autonext .an-cancel { background: transparent; color: rgba(255, 255, 255, .6); }
+/* 卡頓／全部線路失敗時嘅 VPN 情境提示 */
+.vpnhint {
+  position: absolute; right: 10px; bottom: 54px; z-index: 4;
+  display: flex; flex-direction: column; gap: 4px; max-width: 232px;
+  padding: 10px 12px; border-radius: 12px;
+  background: rgba(10, 10, 14, .92); border: 1px solid var(--ring);
+  backdrop-filter: blur(14px); box-shadow: 0 10px 30px rgba(0, 0, 0, .55);
+  font-size: 11px; color: rgba(255, 255, 255, .82); line-height: 1.5;
+}
+.vpnhint .vh-x {
+  position: absolute; top: 5px; right: 8px; background: none; border: 0;
+  color: rgba(255, 255, 255, .5); font-size: 15px; line-height: 1; cursor: pointer; padding: 0 2px;
+}
+.vpnhint .vh-x:hover { color: #fff; }
+.vpnhint .vh-t { font-size: 12px; font-weight: 800; color: var(--acc); padding-right: 16px; }
+.vpnhint .vh-cta {
+  align-self: flex-start; margin-top: 4px; padding: 5px 12px; border-radius: 999px;
+  background: var(--acc); color: #0a0a0a; font-size: 11px; font-weight: 800; text-decoration: none;
+}
+.vpnhint .vh-cta:hover { filter: brightness(1.08); }
+@media (max-width: 520px) {
+  .vpnhint { right: 8px; left: 8px; bottom: 48px; max-width: none; }
+}
 .lines { margin: 10px 16px 0; }
 .stage #st { background: rgba(0, 0, 0, .55); border-radius: 999px; padding: 3px 9px; }
 .stage #st.ok { color: #34d399; }
