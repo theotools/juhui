@@ -92,20 +92,30 @@ const RAIL_N = 15;
 <Base title="剧汇 JUHUI — 热播剧集、电影、短剧与动漫高清线上看">
   <section class="hero" id="hero">
     {heroes.map((h, i) => (
-      <div class={`slide${i === 0 ? ' on' : ''}`} data-no={i + 1}>
+      <div
+        class={`slide${i === 0 ? ' on' : ''}`}
+        data-no={i + 1}
+        data-name={h.name}
+        data-nametw={h.nameTw || ''}
+        data-year={h.year || ''}
+        data-rating={h.rating ? h.rating.toFixed(1) : ''}
+        data-thumb={posterUrl(h.poster, 'w185')}
+      >
         {/* 採集源好多海報只得 200–400px 闊 — 直接 stretch 到 1280 會好蒙。
             所以分兩層：模糊放大版做底（填滿、唔見接縫），上面一張 contain 正中顯示，
             寧願兩邊留空都由得個底層頂住，好過硬拉變形。 */}
         <img class="bgimg" src={posterUrl(h.poster, 'w342')} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'} />
         <img class="fgimg" src={posterUrl(h.poster, 'w1280')} alt={h.name} loading={i === 0 ? 'eager' : 'lazy'} />
         <div class="inner">
-          <div class="hotag"><i>—</i> 今日精选 · NO.{String(i + 1).padStart(2, '0')}</div>
+          <div class="hotag">
+            <i>—</i> 今日精选 · NO.{String(i + 1).padStart(2, '0')}
+            {h.status ? <span class="hstatus">{h.status}</span> : null}
+          </div>
           <div class="meta">
             {h.rating ? <span class="star">★ {h.rating.toFixed(1)}</span> : null}
             <span>{h.year}</span>
             <span>·</span>
-            <span>{h.genres.join(' · ')}</span>
-            <span class="pill">{h.status}</span>
+            <span>{h.genres.slice(0, 3).join(' / ')}</span>
           </div>
           <h1 data-tw={h.nameTw || undefined}>{h.name}</h1>
           <p>{h.synopsis}</p>
@@ -119,7 +129,7 @@ const RAIL_N = 15;
                 <circle cx="12" cy="12" r="10"></circle>
                 <path d="M12 16v-4M12 8h.01"></path>
               </svg>
-              详情
+              查看详情
             </a>
           </div>
         </div>
@@ -274,17 +284,47 @@ const RAIL_N = 15;
     let timer: ReturnType<typeof setInterval> | undefined;
     let paused = false;
 
+    const upCards = [...document.querySelectorAll<HTMLButtonElement>('.upnext .uncard')];
+    const upCount = document.querySelector<HTMLElement>('.upnext .unhd b');
+    /** UP NEXT 跟住輪播即時換成「下一批三張」（NO. 編號／年份／評分／縮圖／片名） */
+    const updateUpNext = (i: number) => {
+      const total = slides.length;
+      if (!total) return;
+      if (upCount) {
+        upCount.textContent = `${String(i + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      }
+      upCards.forEach((c, k) => {
+        const idx = (i + k + 1) % total;
+        const t = slides[idx];
+        if (!t) return;
+        c.dataset.go = String(idx);
+        const img = c.querySelector('img');
+        if (img && t.dataset.thumb) img.src = t.dataset.thumb;
+        const l = c.querySelector('.l');
+        if (l) {
+          const yr = t.dataset.year || '';
+          const rating = t.dataset.rating || '';
+          l.innerHTML = `NO.${String(idx + 1).padStart(2, '0')} · ${yr}${rating ? ` · <em>★ ${rating}</em>` : ''}`;
+        }
+        const n = c.querySelector('.n');
+        if (n) {
+          const tw = t.dataset.nametw || '';
+          if (tw) n.setAttribute('data-tw', tw);
+          else n.removeAttribute('data-tw');
+          n.textContent = document.documentElement.dataset.lang === 'tw' && tw
+            ? tw
+            : t.dataset.name || t.querySelector('h1')?.textContent || '';
+        }
+        c.setAttribute('aria-label', `跳去 ${t.dataset.name || ''}`);
+        c.classList.remove('dim');
+      });
+    };
     const go = (i: number) => {
       if (!slides.length) return;
-      cur = i;
-      slides.forEach((s, k) => s.classList.toggle('on', k === i));
-      bars.forEach((d, k) => d.classList.toggle('on', k === i));
-      // UP NEXT 縮圖卡跟住輪播前進（iKanPP：下一批三張）
-      document.querySelectorAll<HTMLElement>('.uncard').forEach((c, k) => {
-        const target = Number(c.dataset.go);
-        // 顯示嘅 NO = (cur+target) % total — 標籤內容 build 已寫死，只 toggle dim 狀態
-        c.classList.toggle('dim', ((cur + target) % slides.length + slides.length - 1) === k);
-      });
+      cur = ((i % slides.length) + slides.length) % slides.length;
+      slides.forEach((s, k) => s.classList.toggle('on', k === cur));
+      bars.forEach((d, k) => d.classList.toggle('on', k === cur));
+      updateUpNext(cur);
       restart();
     };
     const restart = () => {
@@ -302,6 +342,7 @@ const RAIL_N = 15;
       pauseBtn.textContent = paused ? '▶' : '❚❚';
       paused ? clearInterval(timer) : restart();
     });
+    updateUpNext(0);
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) go(0);
     else { paused = true; }
 

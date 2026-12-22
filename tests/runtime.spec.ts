@@ -163,6 +163,18 @@ test('搜尋有結果', async ({ page }) => {
   await expect(page.locator('.grid .card').first()).toBeVisible({ timeout: 10_000 });
 });
 
+test('搜尋支援繁體字（權力的遊戲）', async ({ page }) => {
+  await page.goto('/search?q=' + encodeURIComponent('權力的遊戲'));
+  await expect(page.locator('.grid .card').first()).toBeVisible({ timeout: 20_000 });
+});
+
+test('搜尋支援英文片名同英文題材關鍵字', async ({ page }) => {
+  await page.goto('/search?q=' + encodeURIComponent('Running Man'));
+  await expect(page.locator('.grid .card').first()).toBeVisible({ timeout: 20_000 });
+  await page.goto('/search?q=' + encodeURIComponent('korean drama'));
+  await expect(page.locator('.grid .card').first()).toBeVisible({ timeout: 20_000 });
+});
+
 test('首頁地區分頁會過濾海報軌', async ({ page }) => {
   await page.goto('/');
   const cards = page.locator('[data-hero-rail] .rail .cell');

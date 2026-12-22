@@ -7,11 +7,12 @@
  *  - 搬做 `/lib/idx/<build>/` 之下嘅 immutable chunk：HTML 得幾十 KB，索引靠 browser 快取
  *
  * 編碼（每行一個 array，慳位為先）：
- *  [slug, name, nameTw, kind, year, posterEnc, status, rating, actors, region, genres]
+ *  [slug, name, nameTw, kind, year, posterEnc, status, rating, actors, region, genres, alias]
  *  posterEnc = `${hostIdx}/${path}` | `c:${cfImageId}` | ``
+ *  alias = 簡繁／英文別名（macCMS vod_sub + vod_en）
  */
 
-export type Row = [string, string, string, string, number, string, string, number, string, string, string];
+export type Row = [string, string, string, string, number, string, string, number, string, string, string, string];
 
 type Meta = { dir: string; n: number; total: number; hosts: string[]; rank: string };
 

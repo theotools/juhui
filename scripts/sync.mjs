@@ -143,6 +143,24 @@ const strip = (h = '') =>
     .replace(/\s+/g, ' ')
     .trim();
 
+/** macCMS vod_sub（又名／英文原名）＋ vod_en（拼音／英文）→ 搜尋別名（俾搜尋頁食） */
+const cleanAlias = (s = '') =>
+  String(s ?? '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;#0*39;|&#0*39;|&#x27;|&apos;/gi, "'")
+    .replace(/&amp;quot;/gi, '"')
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/\s+/g, ' ')
+    .trim();
+const aliasOf = (v) => {
+  const sub = cleanAlias(v?.vod_sub);
+  const en = cleanAlias(v?.vod_en);
+  return [sub, en].filter(Boolean).join(' / ').slice(0, 120);
+};
+
 const slugify = (name, year) =>
   `${String(name)
     .replace(/[^\p{Script=Han}\w]+/gu, '-')
@@ -409,6 +427,7 @@ for (const src of sources) {
         const key = slugify(v.vod_name, year);
         const eps = Math.max(...lines.map((l) => l.episodes.length));
         const dbId = String(v.vod_douban_id ?? '').trim();
+        const alias = aliasOf(v);
         const mkey = mergeKeyOf(v.vod_name, year, dbId);
 
         let prev = lib.get(key);
@@ -445,6 +464,10 @@ for (const src of sources) {
           if (!prev.director?.length && v.vod_director) prev.director = splitCast(v.vod_director, 3);
           if (!prev.actors?.length && v.vod_actor) prev.actors = splitCast(v.vod_actor, 8);
           if (!prev.lang && v.vod_lang) prev.lang = String(v.vod_lang).slice(0, 12);
+          if (!prev.alias) {
+            const al = aliasOf(v);
+            if (al) prev.alias = al;
+          }
           if (!prev.quality) {
             const s = String((v.vod_version ? v.vod_version : '') + (v.vod_remarks ?? ''));
             prev.quality = /4K|2160/i.test(s) ? '4K' : /蓝光|BD\b/i.test(s) ? '蓝光' : /1080/i.test(s) ? '1080P' : '';
@@ -479,6 +502,7 @@ for (const src of sources) {
             synopsis: strip(v.vod_content).slice(0, 300),
             director: splitCast(v.vod_director, 3),
             actors: splitCast(v.vod_actor, 8),
+            ...(alias ? { alias } : {}),
             // macCMS 自帶播放數（採集站人氣訊號 — hero「熱門」排序用）
             views: Number(v.vod_hits) || 0,
             lines,
@@ -530,6 +554,7 @@ for (const t of old) {
   if (hit) {
     hit.lastSeen = now;
     if (!hit.lines?.length && t.lines?.length) hit.lines = t.lines;
+    if (!hit.alias && t.alias) hit.alias = t.alias;
     // 舊資料打過 keep 旗（深度抓經典片）要保留
     if (t.keep) hit.keep = true;
     if (mkey) mergeIndex.set(mkey, hit.slug);
@@ -540,6 +565,7 @@ for (const t of old) {
       // 同片但片名標點／簡繁有差異 → 併入 canonical，避免重複條目
       addLines(target, t.lines ?? [], t.source ?? 'old');
       if (t.keep) target.keep = true;
+      if (!target.alias && t.alias) target.alias = t.alias;
       if (!target.poster && t.poster) target.poster = t.poster;
       target.episodes = Math.max(target.episodes ?? 0, t.episodes ?? 0);
       if ((t.lastSeen ?? 0) > (target.lastSeen ?? 0)) target.lastSeen = t.lastSeen;

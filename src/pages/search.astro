@@ -12,16 +12,16 @@ const kindChips: [string, string][] = [
   ...(Object.entries(KINDS).map(([k, m]) => [k, m.label]) as [string, string][]),
 ];
 ---
-<Base title="搜索 — 剧汇 JUHUI" desc="支援片名、地区、题材搜索，简体 / 繁體 均可">
+<Base title="搜索 — 剧汇 JUHUI" desc="支援片名、演员、地区、题材、英文名搜索，简体 / 繁體 均可">
   <div class="shead">
     <h1>搜索</h1>
-    <p>支援片名、演员、地区、题材 · 简体 / 繁體 均可</p>
+    <p>支援片名、演员、英文名、地区、题材 · 简体 / 繁體 / English 均可</p>
   </div>
 
   <div class="sbox">
     <div class="f">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.34-4.34"></path></svg>
-      <input id="q" placeholder="輸入片名…" autocomplete="off" />
+      <input id="q" placeholder="輸入片名 / 英文名 / 題材…" autocomplete="off" />
     </div>
     <button class="go" id="go">搜索</button>
   </div>
@@ -47,6 +47,7 @@ const kindChips: [string, string][] = [
      * 逐塊串流掃描 — 第一塊到就有結果，其餘背景補上，掃完即刻停。
      */
     import { streamAll, onRows, loadedFrom, posterOf, type Row } from '../lib/client-index';
+    import { convert } from '../lib/zh';
 
     const out = document.getElementById('out') as HTMLElement;
     const input = document.getElementById('q') as HTMLInputElement;
@@ -61,19 +62,34 @@ const kindChips: [string, string][] = [
     let run = 0;
     let term = '';
 
-    const MAP: Record<string, string> = {
-      劇: '剧', 電: '电', 視: '视', 動: '动', 殺: '杀', 戰: '战', 靈: '灵',
-      愛: '爱', 會: '会', 後: '后', 臺: '台', 灣: '湾', 國: '国', 語: '语',
-      綜: '综', 藝: '艺', 網: '网', 際: '际', 線: '线', 華: '华', 韓: '韩',
+    /** 繁體 → 簡體（OpenCC 詞庫級，cache 住避免每塊 chunk 重複轉） */
+    const convCache = new Map<string, string>();
+    const toSimp = (s: string) => {
+      const raw = String(s || '');
+      if (!raw) return '';
+      const hit = convCache.get(raw);
+      if (hit !== undefined) return hit;
+      const out = convert(raw, 'cn');
+      if (convCache.size < 120000) convCache.set(raw, out);
+      return out;
     };
-    const norm = (s: string) =>
-      String(s || '').replace(/[劇電視動殺戰靈愛會後臺灣國語綜藝網際線華韓]/g, (c) => MAP[c] ?? c).toLowerCase();
+    /** NFKC + lowercase + 去標點/空格（memoize：全庫 8 萬行 × 每次重繪都唔使再算） */
+    const normCache = new Map<string, string>();
+    const norm = (s: string) => {
+      const raw = String(s || '');
+      if (!raw) return '';
+      const hit = normCache.get(raw);
+      if (hit !== undefined) return hit;
+      const out = raw.normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
+      if (normCache.size < 200000) normCache.set(raw, out);
+      return out;
+    };
 
     /** 口語查詢 → 片庫實際用詞（「韓劇」其實係 region=韩国，「美劇」係 欧美…） */
     const ALIAS: Record<string, string> = {
-      韩剧: '韩国', 韓劇: '韩国', 韩国剧: '韩国',
-      日剧: '日本', 日劇: '日本',
-      美剧: '欧美', 美劇: '欧美', 欧美剧: '欧美',
+      韩剧: '韩国', 韩国剧: '韩国',
+      日剧: '日本',
+      美剧: '欧美', 欧美剧: '欧美',
       港剧: '华语', 台剧: '华语', 陆剧: '华语', 国产剧: '华语', 国产: '华语',
       电视剧: '华语',
       动漫: '动漫', 动画: '动漫', 新番: '动漫',
@@ -82,11 +98,36 @@ const kindChips: [string, string][] = [
       电影: '电影', 片: '电影',
     };
 
-    /** 一個查詢可能同時試幾個字（原字 + 別名） */
+    /** 英文關鍵字 → 中文搜尋詞（類型／地區／題材） */
+    const EN2ZH: Record<string, string[]> = {
+      movie: ['电影'], movies: ['电影'], film: ['电影'], films: ['电影'],
+      tv: ['剧集'], series: ['剧集'], drama: ['剧集'], dramas: ['剧集'],
+      anime: ['动漫'], animation: ['动漫'], cartoon: ['动漫'],
+      variety: ['综艺'], show: ['综艺'], shows: ['综艺'], reality: ['综艺'],
+      short: ['短剧'], shorts: ['短剧'],
+      action: ['动作'], comedy: ['喜剧'], romance: ['爱情'], romantic: ['爱情'], love: ['爱情'],
+      thriller: ['悬疑'], mystery: ['悬疑'], suspense: ['悬疑'], horror: ['恐怖'], scary: ['恐怖'],
+      scifi: ['科幻'], 'sci fi': ['科幻'], 'science fiction': ['科幻'], fantasy: ['奇幻'],
+      war: ['战争'], crime: ['犯罪'], documentary: ['纪录'], adventure: ['冒险'], family: ['家庭'],
+      history: ['历史'], historical: ['历史'], music: ['音乐'], sport: ['运动'], sports: ['运动'],
+      chinese: ['华语'], china: ['华语'], mandarin: ['华语'], 'hong kong': ['华语'], taiwan: ['华语'],
+      korean: ['韩国'], korea: ['韩国'], japanese: ['日本'], japan: ['日本'],
+      american: ['欧美'], usa: ['欧美'], hollywood: ['欧美'], western: ['欧美'],
+      thai: ['泰国'], thailand: ['泰国'],
+    };
+
+    /** 一個查詢可能同時試幾個字（原字 + 簡繁 + 中英文別名） */
     const terms = (q: string) => {
-      const t = norm(q);
+      const raw = String(q || '').trim();
+      const t = norm(toSimp(raw));
       const set = new Set<string>([t]);
       for (const [k, v] of Object.entries(ALIAS)) if (t === norm(k)) set.add(norm(v));
+      const words = raw.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+      for (const [k, vals] of Object.entries(EN2ZH)) {
+        const nk = norm(k);
+        const hit = k.includes(' ') || k.includes('-') ? !!nk && t.includes(nk) : words.includes(k);
+        if (hit) vals.forEach((v) => set.add(norm(v)));
+      }
       return [...set].filter(Boolean);
     };
 
@@ -104,18 +145,27 @@ const kindChips: [string, string][] = [
     const score = (x: Row, ts: string[]) => {
       if (kind !== '全部' && x[3] !== kind) return -1;
       const n = norm(x[1]);
-      const n2 = norm(x[2]);
+      const n2 = x[2] ? norm(toSimp(x[2])) : '';
+      const aliasRaw = String(x[11] ?? '');
+      const aliases = aliasRaw ? aliasRaw.split('/').map((a) => norm(toSimp(a))).filter(Boolean) : [];
+      const actors = norm(x[8]);
+      const genres = norm(x[10]);
+      const region = norm(x[9]);
+      const kindL = norm(KIND[x[3]] ?? x[3]);
       let s = 0;
       for (const t of ts) {
         if (!t) continue;
         if (n === t) s = Math.max(s, 100);
         else if (n.startsWith(t)) s = Math.max(s, 80);
         else if (n.includes(t)) s = Math.max(s, 60);
+        else if (aliases.some((a) => a === t)) s = Math.max(s, 72);
+        else if (aliases.some((a) => a.startsWith(t))) s = Math.max(s, 64);
+        else if (aliases.some((a) => a.includes(t))) s = Math.max(s, 58);
         else if (n2 && n2.includes(t)) s = Math.max(s, 55);
-        else if (norm(x[8]).includes(t)) s = Math.max(s, 45);
-        else if (norm(x[10]).includes(t)) s = Math.max(s, 32);
-        else if (norm(x[9]).includes(t)) s = Math.max(s, 30);
-        else if (norm(KIND[x[3]] ?? x[3]).includes(t)) s = Math.max(s, 20);
+        else if (actors.includes(t)) s = Math.max(s, 45);
+        else if (genres.includes(t)) s = Math.max(s, 32);
+        else if (region.includes(t)) s = Math.max(s, 30);
+        else if (kindL.includes(t)) s = Math.max(s, 20);
       }
       return s;
     };
@@ -170,7 +220,7 @@ const kindChips: [string, string][] = [
       });
       if (!r.ok) throw new Error(String(r.status));
       const j = (await r.json()) as { hits: any[] };
-      return j.hits.map((h) => [h.slug, h.name, h.nameTw ?? '', h.kind, h.year, h.poster ?? '', h.status ?? '', h.rating ?? 0, '', h.region ?? '', ''] as Row);
+      return j.hits.map((h) => [h.slug, h.name, h.nameTw ?? '', h.kind, h.year, h.poster ?? '', h.status ?? '', h.rating ?? 0, '', h.region ?? '', '', h.alias ?? ''] as Row);
     }
 
     let streaming: (() => void) | null = null;
@@ -192,7 +242,7 @@ const kindChips: [string, string][] = [
 
       if (cfg.host && cfg.key) {
         try {
-          const hitsR = await remoteHits(q);
+          const hitsR = await remoteHits(convert(q, 'cn'));
           if (my !== run) return;
           total = hitsR.length;
           const head = `<div class="sres">「<b>${q}</b>」共 <b>${total}</b> 個結果</div>`;

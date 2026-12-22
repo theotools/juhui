@@ -144,8 +144,9 @@ const run = async () => {
   //   /search 21.5 MB、/rank 16.7 MB（HTML 本身），手機一撳就轉圈。
   //   改為：HTML 只留幾十 KB 殼，索引做獨立 immutable asset（browser 快取、gzip/br 壓縮好）。
   //   dist/lib/idx/<hash>/meta.json + search-N.json + rank.json
-  //   row = [slug,name,nameTw,kind,year,posterEnc,status,rating,actors,region,genres]
+  //   row = [slug,name,nameTw,kind,year,posterEnc,status,rating,actors,region,genres,alias]
   //   posterEnc = `${hostIdx}/${path}` | `c:${cfImageId}` | ``（URL 拆開，比原文短 40%）
+  //   alias = 簡繁/英文別名（macCMS vod_sub + vod_en，俾搜尋英文名／拼音用）
   {
     const hash = createHash('sha1')
       .update(`${rows.length}:${rows[0]?.slug ?? ''}:${rows[rows.length - 1]?.slug ?? ''}:${Date.now()}`)
@@ -203,6 +204,7 @@ const run = async () => {
       (t.actors ?? []).slice(0, 2).join('|').slice(0, 24),
       String(t.region ?? '').slice(0, 8),
       (t.genres ?? []).slice(0, 2).join('|').slice(0, 20),
+      String(t.alias ?? '').slice(0, 120),
     ]);
     let nSearch = 0;
     for (let i = 0; i < encRows.length; i += SEARCH_CHUNK) {

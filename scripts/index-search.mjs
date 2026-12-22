@@ -48,6 +48,7 @@ const docs = [...merged.values()]
     director: Array.isArray(t.director) ? t.director : [],
     actors: Array.isArray(t.actors) ? t.actors : [],
     synopsis: t.synopsis ?? '',
+    alias: t.alias ?? '',
     updatedAt: t.updatedAt ?? Date.now(),
   }));
 
@@ -60,16 +61,16 @@ const client = new MeiliSearch({ host: MEILI_HOST, apiKey: MEILI_ADMIN_KEY });
 const index = client.index('titles');
 
 await index.updateSettings({
-  searchableAttributes: ['name', 'nameTw', 'synopsis', 'genres', 'region', 'status'],
+  searchableAttributes: ['name', 'nameTw', 'alias', 'synopsis', 'genres', 'region', 'status'],
   filterableAttributes: ['kind', 'region', 'year', 'genres', 'status'],
   sortableAttributes: ['rating', 'views', 'updatedAt'],
   rankingRules: ['words', 'typo', 'proximity', 'attribute', 'sort', 'exactness'],
   synonyms: {
-    剧集: ['电视剧', '剧', '影集'],
-    电影: ['影片', '大片'],
-    短剧: ['竖屏', '爽剧'],
-    动漫: ['动画', '番', '新番'],
-    综艺: ['真人秀', '节目'],
+    剧集: ['电视剧', '剧', '影集', 'tv', 'series', 'drama'],
+    电影: ['影片', '大片', 'movie', 'film'],
+    短剧: ['竖屏', '爽剧', 'short'],
+    动漫: ['动画', '番', '新番', 'anime', 'animation'],
+    综艺: ['真人秀', '节目', 'variety', 'show'],
   },
   typoTolerance: { minWordSizeForTypos: { oneTypo: 3, twoTypos: 7 } },
   pagination: { maxTotalHits: 5000 },
