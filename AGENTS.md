@@ -8,31 +8,29 @@
 
 ## ⭐ 接手狀態（handoff 時睇呢段先）
 
-**更新日期：2026-12-20（本機已驗，未 commit／未 push／未 deploy；最新部署仍係 c622491）。**
-以下數字取代 12-01 舊料：
+**更新日期：2026-12-23（已 push 到 master；最新 deploy 由 CI 跑）。**
+以下數字取代 12-20 舊料：
 
 ```
-npm run check        → 0 errors / 0 warnings / 9 hints（98+ files）
-npm run build        → 4,518 頁（78,904 部真片；static 600 部 watch/title 預渲染）
-npx playwright test  → 51 passed（原有 37 + 新增 spin 6 / phase1 8；astro preview 跑）
-npm run test:smoke   → sync + build（141 頁）全過
-wrangler pages dev   → /api/demo、/api/lead（local D1 0005）實測 OK
+npm run check        → 0 errors / 0 warnings / 9 hints（103 files）
+npm run build        → 4,718 頁（83,947 部真片；static 600 部 watch/title 預渲染；Node 22 跑）
+npx playwright test  → 57 passed（astro preview 跑）
+npm run test:smoke   → sync + build 全過
 ```
 
-**片庫已經係真・規模**：78,904 部（tv 55,784 / movie 14,117 / anime 4,858 / variety 3,209 / short 936），
-其中「有海報＋有評分＋年份合理＋有 alive line」約 13,565 部（老虎機候選池）。
+**主要功能（2026-12-22/23 新增）**
+- Hero：`scripts/hero-banners.mjs` 自動整 16:9 橫向 banner（Douban 劇照優先，冇就 ffmpeg 抽幀）→ `public/hero/*.webp` + `src/data/hero-banners.json`；`.github/workflows/banners.yml` 每週更新。
+- 搜尋：OpenCC 繁轉簡（lazy dynamic import）＋英文關鍵字 `EN2ZH`；sync 儲 `alias`（macCMS `vod_sub` + `vod_en`）；搜尋索引第 12 欄 alias。
+- 首頁：「本週追劇」`src/components/WeeklySchedule.astro`（7 日 tile + 4 類：電視劇/動漫/綜藝/電影）；區塊次序 Top10 → 本週追劇 → 精選電影 → 熱門劇集 → 沉浸短劇 → 下飯綜藝 → 熱血動漫 → 精選主題片單。
+- 導航：940px+ 置中膠囊；active 淡白底＋主題色邊框/光暈。
+- Telegram：`@juhuitvapp` header/footer/support/advertise 入口。
+- 播放器：手動畫質（`#qualitySel`）；卡頓 >5s／全部線路失敗顯示 VPN 提示（`#vpnHint`，slot `vpnHint`，UTM）。
+- 片源：`sources.mjs` 支援 `apis` 備援域（12 個源已加）；`sync.mjs` 用 OpenCC+去標點正規化合併跨源同名（1,400+ dupes）；只有 status/集數真變才更新 `updatedAt`（保留舊 updatedAt）。
+- 追蹤：Cloudflare Web Analytics 由 CF 自動注入（唔使 `PUBLIC_CF_BEACON`）；`/track` 加 UTM/referrer 歸因寫 D1 `traffic_daily`（migration 0006），`GET /api/traffic?d=30`、`/admin-ads` 有流量來源表。
+- SEO/性能：`scripts/indexnow.mjs` 改讀 `sitemap-index.xml`（之前讀 `/sitemap.xml` 404）；預設港式繁體（`storedLang` 預設 tw）；`/hero/*` immutable cache；OpenCC 改 dynamic import（base 唔再首屏載 1.19MB zh chunk）。
+- `/advertise`：直客套餐（4 格 USD 220/月、3 個月 9 折、7 日試位）＋公開 `/api/adstats`。
 
-**2026-12-21 新增 6 個主流源**：廠長 `changzhang`、芒果 `mangguo`、巨量 `juliang`、極速 `jisu`（動漫強）、
-天堂 `dytt`（動漫＋電影）、母雞 `muji` — 全部有直 m3u8／API 實測 OK。設定放 `scripts/sources.mjs`，每個新源
-`pages: 100, keep: true`（首次約 2000 部/源，之後累積；`MAX_PAGES_OVERRIDE=2 npm run sync` 可本機快速試）。
-`sync.mjs` 亦已升級：
-- 每個源先讀 `?ac=list` 嘅 `class` 表，建立 `type_id → kind`（連子分類；mangguo 呢類冇 `type_pid` 就用名 regex），
-  自動排除 `體育／倫理／寫真／福利／兩性／預告／解說／擦邊` 等雜類；未知 type 唔再默認當 `tv`。
-- 合併同片線路時按 URL 去重，撞線名才加 `(source)` 後綴；聚合源唔會再塞幾百條重複線。
-- 新源有 `keep` 旗，唔受 `STALE_DAYS=7` 清理。
-`library.json` 約 132 MB（git 忽略，用 actions/cache 傳）——**新 clone 唔會有**，要靠 gzip 種子還原或 `npm run sync`。
-`functions/_static-slugs.json` 係 build 生成物（600 個 slug），由 postbuild 寫入；`npm run test:smoke` 之後
-會變 smoke 版本（60 個），要再 `npm run build` 一次先還原。
+**片庫**：約 83,947 部（tv/movie/anime/variety/short）；`library-seed.json.gz` 已更新（約 34MB）。本機 `library.json` 係 ignored，靠 actions/cache 傳；`npm run test:smoke` 後 `functions/_static-slugs.json` 會變 smoke 版，要再 `npm run build` 還原。Node 26 本地 build 會 OOM，用 `npx node@22.18.0 node_modules/astro/astro.js build`。
 
 ### 性能紅線（改版面時要守）
 

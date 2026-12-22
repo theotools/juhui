@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import { ld, website } from '../lib/jsonld';
 import A2hs from '../components/A2hs.astro';
+import { Converter } from 'opencc-js';
+import { fixMian } from '../lib/zh';
 
 interface Props {
   title: string;
@@ -15,7 +17,7 @@ interface Props {
 
 const {
   title,
-  desc = '剧汇 JUHUI — 热播剧集、电影、短剧与动漫高清线上看',
+  desc = '劇匯 JUHUI — 熱播劇集、電影、短劇與動漫高清線上睇',
   noindex = false,
   image,
   canonical,
@@ -23,6 +25,15 @@ const {
 
 const site = Astro.site?.origin ?? 'https://juhuitv.app';
 const path = Astro.url.pathname;
+/** Meta / title / og 統一用港式繁體（server build 轉一次，唔使每頁手改）
+ *  Cache 喺 globalThis：Astro build 逐頁 evaluate module，唔 cache 會每頁重新建 converter（慢 3 倍）。 */
+const g = globalThis as unknown as { __juhuiCn2Tw?: (s: string) => string };
+const cn2twServer =
+  g.__juhuiCn2Tw ??
+  (g.__juhuiCn2Tw = Converter({ from: 'cn', to: 'tw' }) as unknown as (s: string) => string);
+const trMeta = (s: string) => fixMian(cn2twServer(s));
+const pageTitle = trMeta(title);
+const pageDesc = trMeta(desc);
 /** 詳情/播放頁 canonical 統一面：同 sitemap loc 對齊（無尾 slash、URL encode）。
  *  其他 listing 頁（/tv/ 等）保持 Astro 原樣（sitemap 都帶 slash）。 */
 const canonHref = (() => {
@@ -36,14 +47,14 @@ const canonHref = (() => {
 const beacon = import.meta.env.PUBLIC_CF_BEACON;
 
 const navs: [string, string][] = [
-  ['/', '首页'],
-  ['/tv', '剧集'],
-  ['/movie', '电影'],
-  ['/short', '短剧'],
-  ['/anime', '动漫'],
-  ['/variety', '综艺'],
-  ['/schedule', '日历'],
-  ['/rank', '榜单'],
+  ['/', '首頁'],
+  ['/tv', '劇集'],
+  ['/movie', '電影'],
+  ['/short', '短劇'],
+  ['/anime', '動漫'],
+  ['/variety', '綜藝'],
+  ['/schedule', '日曆'],
+  ['/rank', '榜單'],
   // 直播頁暫時收起（只係示範流，未接真源；頁面保留，直接入 /live 仲睇到）
   // ['/live', '直播'],
 ];
@@ -54,8 +65,8 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{title}</title>
-    <meta name="description" content={desc} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
     <meta name="theme-color" content="#000000" />
     {noindex && <meta name="robots" content="noindex,nofollow" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -63,15 +74,15 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="剧汇" />
+    <meta name="apple-mobile-web-app-title" content="劇匯" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <link rel="alternate" type="application/rss+xml" title="剧汇最新上架" href="/feed.xml" />
+    <link rel="alternate" type="application/rss+xml" title="劇匯最新上架" href="/feed.xml" />
     <link rel="canonical" href={canonHref} />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={desc} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDesc} />
     <meta property="og:url" content={new URL(path, site).href} />
-    <meta property="og:site_name" content="剧汇 JUHUI" />
+    <meta property="og:site_name" content="劇匯 JUHUI" />
     <meta name="twitter:card" content="summary_large_image" />
     {image && <meta property="og:image" content={image} />}
     {image && <meta name="twitter:image" content={image} />}
@@ -92,7 +103,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
     <script is:inline>
       try {
         document.documentElement.dataset.theme = localStorage.getItem('juhui_theme') || 'gold';
-        if (localStorage.getItem('juhui_lang') === 'tw') document.documentElement.dataset.lang = 'tw';
+        document.documentElement.dataset.lang = localStorage.getItem('juhui_lang') === 'cn' ? 'cn' : 'tw';
       } catch (e) {}
     </script>
 
@@ -102,7 +113,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
 
   <body>
     <header class="hdr">
-      <a class="brand" href="/" aria-label="剧汇首页">
+      <a class="brand" href="/" aria-label="劇匯首頁">
         <svg viewBox="0 0 64 64" aria-hidden="true">
           <defs>
             <clipPath id="sq">
@@ -117,7 +128,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
             <path d="M37 18.6C37 17.6 38.1 17 39 17.6L47.7 23.6C48.4 24.1 48.4 25.3 47.7 25.8L39 31.8C38.1 32.4 37 31.8 37 30.8Z" fill="#FFFDF5"></path>
           </g>
         </svg>
-        <b>剧汇</b>
+        <b>劇匯</b>
       </a>
       <span class="free-pill" title="永久免費 · 零彈窗 · 零插播廣告">永久免費</span>
 
@@ -128,7 +139,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
       </nav>
 
       <div class="tools">
-        <a href="/search" title="搜索" aria-label="搜索">
+        <a href="/search" title="搜尋" aria-label="搜尋">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.34-4.34"></path></svg>
         </a>
         <button id="langBtn" title="简体 / 繁體" aria-label="简体 / 繁體" aria-pressed="false">
@@ -186,19 +197,19 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
       <div class="in">
         <a href="/" aria-current={path === '/' ? 'page' : undefined}>
           <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"></path></svg>
-          <span>首页</span>
+          <span>首頁</span>
         </a>
         <a href="/tv" aria-current={isCurrent('/tv') ? 'page' : undefined}>
           <svg viewBox="0 0 24 24"><path d="M4 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm13-5-5 5-5-5"></path></svg>
-          <span>剧集</span>
+          <span>劇集</span>
         </a>
         <a href="/search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.34-4.34"></path></svg>
-          <span>搜索</span>
+          <span>搜尋</span>
         </a>
         <a href="/rank" aria-current={isCurrent('/rank') ? 'page' : undefined}>
           <svg viewBox="0 0 24 24"><path d="M4 20V10m8 10V4m8 16v-6"></path></svg>
-          <span>榜单</span>
+          <span>榜單</span>
         </a>
         <a href="/me" aria-current={isCurrent('/me') ? 'page' : undefined}>
           <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
@@ -254,11 +265,11 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
       // 記住用戶選擇：第一次入站跟返 localStorage，之後每次換頁都重新套用
       const boot = storedLang();
       paint(boot);
-      if (boot === 'tw') applyLang('tw');
+      if (boot === 'tw') void applyLang('tw');
 
       langBtn?.addEventListener('click', () => {
         const next: Lang = current() === 'tw' ? 'cn' : 'tw';
-        setLang(next);
+        void setLang(next);
         paint(next);
       });
 

@@ -15,7 +15,7 @@ test('首頁渲染無 console error', async ({ page }) => {
 
 test('分類頁有海報格', async ({ page }) => {
   await page.goto('/tv');
-  await expect(page.locator('h1').first()).toContainText('剧集');
+  await expect(page.locator('h1').first()).toContainText('劇集');
   expect(await page.locator('.grid > .card').count()).toBeGreaterThan(0);
 });
 
@@ -182,7 +182,7 @@ test('首頁地區分頁會過濾海報軌', async ({ page }) => {
   expect(total).toBeGreaterThan(0);
 
   const second = page.locator('#railTabs button').nth(1);
-  const region = (await second.textContent())?.trim() ?? '';
+  const region = (await second.getAttribute('data-region')) ?? '';
   await second.click();
 
   const visible = page.locator('[data-hero-rail] .rail .cell:visible');
@@ -206,27 +206,27 @@ test('主題切換會寫入 localStorage', async ({ page }) => {
   expect(stored).toBe(after);
 });
 
-test('簡繁切換會轉換介面同片名', async ({ page }) => {
+test('簡繁切換會轉換介面同片名（預設港式繁體）', async ({ page }) => {
   await page.goto('/tv');
-  // 預設簡體
-  await expect(page.locator('.cathead h1')).toContainText('剧集频道');
-
-  await page.locator('#langBtn').click();
-  await page.waitForFunction(() => document.documentElement.dataset.lang === 'tw');
+  // 預設港式繁體（OpenCC lazy load 轉換）
   await expect(page.locator('.cathead h1')).toContainText('劇集頻道');
-  expect(await page.getAttribute('html', 'lang')).toBe('zh-Hant');
-  // 導航文案已轉繁體
-  await expect(page.locator('.hdr .nav a').first()).toHaveText('首頁');
 
-  // 換頁後仍然保持繁體
-  await page.goto('/watch/nimen');
-  await page.waitForFunction(() => document.documentElement.dataset.lang === 'tw');
-  await expect(page.locator('.ephd h2')).toHaveText('選集');
-
-  // 切返簡體會還原
+  // 撳一下切簡體
   await page.locator('#langBtn').click();
-  await page.waitForFunction(() => document.documentElement.dataset.lang !== 'tw');
-  expect(await page.evaluate(() => localStorage.getItem('juhui_lang'))).not.toBe('tw');
+  await page.waitForFunction(() => document.documentElement.dataset.lang === 'cn');
+  await expect(page.locator('.cathead h1')).toContainText('剧集频道');
+  expect(await page.getAttribute('html', 'lang')).toBe('zh-Hans');
+  await expect(page.locator('.hdr .nav a').first()).toHaveText('首页');
+
+  // 換頁後仍然保持簡體
+  await page.goto('/watch/nimen');
+  await page.waitForFunction(() => document.documentElement.dataset.lang === 'cn');
+  await expect(page.locator('.ephd h2')).toHaveText('选集');
+
+  // 再切返繁體
+  await page.locator('#langBtn').click();
+  await page.waitForFunction(() => document.documentElement.dataset.lang === 'tw');
+  expect(await page.evaluate(() => localStorage.getItem('juhui_lang'))).toBe('tw');
 });
 
 test('RSS 有合法 XML', async ({ request }) => {
@@ -260,6 +260,16 @@ test('分類頁追更速報 ticker（Phase 3）', async ({ page }) => {
   if ((await ticker.count()) === 0) return; // 冇更新紀錄嘅日子唔會有 ticker — 合法
   await expect(ticker.first()).toBeVisible();
   await expect(ticker.locator('.tscroll a').first()).toBeVisible();
+});
+
+test('UTM 入站會帶去 /track（first-party 歸因）', async ({ page }) => {
+  const hits: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/track')) hits.push(r.postData() ?? '');
+  });
+  await page.goto('/?utm_source=telegram&utm_medium=social&utm_campaign=launch_test');
+  await page.waitForTimeout(900);
+  expect(hits.some((b) => b.includes('"src":"telegram"') && b.includes('"camp":"launch_test"'))).toBeTruthy();
 });
 
 test('首頁區塊次序（Top10 → 本週追劇 → 精選電影 → 熱門劇集 → …）', async ({ page }) => {

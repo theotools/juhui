@@ -5,12 +5,29 @@
  * 而且「方向」唔可以靠反轉表 ——「線路」唔可以變「線街」。
  * OpenCC 係詞庫級轉換，`cn2t` / `t2cn` 兩邊都有正式表。
  *
- * 體積：cn2t + t2cn 大約 1.2 MB（gzip 後 ~350 KB），只在需要語言切換嘅頁面載入。
+ * 體積：cn2t + t2cn 大約 1.2 MB（gzip 後 ~350 KB）→ 改成 dynamic import，
+ * 唔會拖慢首屏；只有真正需要轉換（預設繁體 boot／撳簡繁掣／搜尋）才下載。
  */
-import { Converter } from 'opencc-js';
+type Conv = (text: string) => string;
+let cn2tw: Conv | null = null;
+let tw2cn: Conv | null = null;
+let initPromise: Promise<void> | null = null;
 
-const cn2tw = Converter({ from: 'cn', to: 'tw' });
-const tw2cn = Converter({ from: 'tw', to: 'cn' });
+/** 第一次用到才動態載入 OpenCC（全部 caller 共用同一個 promise） */
+export function initZh(): Promise<void> {
+  if (cn2tw && tw2cn) return Promise.resolve();
+  if (!initPromise) {
+    initPromise = import('opencc-js')
+      .then(({ Converter }) => {
+        cn2tw = Converter({ from: 'cn', to: 'tw' }) as unknown as Conv;
+        tw2cn = Converter({ from: 'tw', to: 'cn' }) as unknown as Conv;
+      })
+      .catch(() => {
+        initPromise = null;
+      });
+  }
+  return initPromise;
+}
 
 export type Lang = 'cn' | 'tw';
 
@@ -25,23 +42,26 @@ const NOODLE = [
   '刀削麵', '牛肉麵', '義大利麵', '陽春麵', '麵條兒',
 ];
 
-const fixMian = (s: string) => {
+export const fixMian = (s: string) => {
   if (!s.includes('麵')) return s;
   let out = s.replace(/麵/g, '面');
   for (const w of NOODLE) out = out.split(w.replace('麵', '面')).join(w);
   return out;
 };
 
-/** 詞庫級簡繁轉換（已修正「面／麵」） */
-export const convert = (text: string, lang: Lang): string =>
-  lang === 'tw' ? fixMian(cn2tw(text)) : tw2cn(text);
+/** 詞庫級簡繁轉換（已修正「面／麵」）；未 init 前會原樣返回，caller 可先 await initZh() */
+export const convert = (text: string, lang: Lang): string => {
+  if (lang === 'tw') return cn2tw ? fixMian(cn2tw(text)) : text;
+  return tw2cn ? tw2cn(text) : text;
+};
 
 const original = new WeakMap<Text, string>();
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'CODE', 'PRE']);
 
 /** 走一次 DOM 所有 text node：首次記住原文，之後切幾多次都還原到 */
-export function applyLang(lang: Lang) {
+export async function applyLang(lang: Lang) {
   if (typeof document === 'undefined') return;
+  await initZh();
 
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes: Text[] = [];
@@ -76,17 +96,18 @@ export function applyLang(lang: Lang) {
   document.documentElement.lang = lang === 'tw' ? 'zh-Hant' : 'zh-Hans';
 }
 
+/** 預設港式繁體（HK/TW/MY 定位）；只有用戶明確揀咗簡體才用 cn */
 export const storedLang = (): Lang => {
   try {
-    return localStorage.getItem('juhui_lang') === 'tw' ? 'tw' : 'cn';
+    return localStorage.getItem('juhui_lang') === 'cn' ? 'cn' : 'tw';
   } catch {
-    return 'cn';
+    return 'tw';
   }
 };
 
-export const setLang = (lang: Lang) => {
+export const setLang = async (lang: Lang): Promise<void> => {
   try {
     localStorage.setItem('juhui_lang', lang);
   } catch {}
-  applyLang(lang);
+  await applyLang(lang);
 };

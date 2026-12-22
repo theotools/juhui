@@ -23,12 +23,35 @@ if (!key) {
 
 const host = new URL(site).host;
 
-// sitemap 裡面最近加嘅 URL（sitemap.xml 由 @astrojs/sitemap 生成，已跟 SITE）
+// sitemap 裡面最近加嘅 URL（我哋用 @astrojs/sitemap 生成 sitemap-index.xml → sitemap-0.xml / tail / star）
+const locsOf = async (url) => {
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    if (!r.ok) return [];
+    const xml = await r.text();
+    return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+  } catch (e) {
+    console.warn(`indexnow: 讀唔到 ${url} (${e.message})`);
+    return [];
+  }
+};
+
 let urls = [];
 try {
-  const r = await fetch(`${site}/sitemap.xml`, { signal: AbortSignal.timeout(15000) });
-  const xml = await r.text();
-  urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter((u) => u.startsWith(site));
+  // 1) 讀 sitemap-index.xml → 攞 child sitemap
+  const indexLocs = await locsOf(`${site}/sitemap-index.xml`);
+  const children = indexLocs.filter((u) => u.startsWith(site) && /\.xml(\?|$)/i.test(u));
+  for (const child of children) {
+    if (urls.length >= 100) break;
+    const locs = await locsOf(child);
+    for (const u of locs) {
+      if (u.startsWith(site)) urls.push(u);
+      if (urls.length >= 100) break;
+    }
+  }
+  // 2) fallback：舊格式單一 sitemap
+  if (!urls.length) urls = await locsOf(`${site}/sitemap.xml`);
+  if (!urls.length) urls = await locsOf(`${site}/sitemap-0.xml`);
 } catch (e) {
   console.warn(`indexnow: sitemap 讀唔到 (${e.message})，ping 首頁就算`);
 }
@@ -36,7 +59,8 @@ try {
 
 // IndexNow 一次最多 100 條；sitemap 2,300+ 條唔好成批 ping（會俾人當 spam）
 // 策略：只 ping 首頁＋sitemap 上頭（最新片優先）100 條
-urls = [site, ...urls.slice(0, 100)];
+urls = [site, ...urls.filter((u) => u !== site).slice(0, 100)];
+console.log(`indexnow: 從 sitemap 攞到 ${urls.length} 條 URL（會 ping 首頁 + 最新條目）`);
 
 try {
   const r = await fetch('https://api.indexnow.org/indexnow', {

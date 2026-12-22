@@ -86,6 +86,15 @@ const hasAny = SLOTS.some((s) => counts[s] > 0);
     <textarea id="genOut" class="ta" rows="6" readonly style="margin-top:10px" placeholder='撳「產生 JSON」之後呢度會出 code，直接 copy 貼落 ads.ts'></textarea>
   </div>
 
+  <div class="gbox">
+    <h3>流量來源（UTM / Referrer · 近 30 日）</h3>
+    <p style="font-size:11.5px;color:rgba(255,255,255,.55);line-height:1.8">
+      推廣 link 加 <code style="color:var(--acc)">?utm_source=telegram&amp;utm_medium=social&amp;utm_campaign=xxx</code>；
+      入站後 30 日內嘅 pageview／play 會自動歸因到呢個來源。來源包括外部 referrer。
+    </p>
+    <div id="trafficRows" style="font-size:11.5px;color:rgba(255,255,255,.6);margin-top:8px">載入中…</div>
+  </div>
+
   <div class="pager"><a href="/admin">返回片庫後台</a></div>
 
   <script>
@@ -111,6 +120,36 @@ const hasAny = SLOTS.some((s) => counts[s] > 0);
         `],`,
       ].join('\n');
     });
+
+    // 流量來源（/api/traffic → D1 traffic_daily）
+    (async () => {
+      const box = document.getElementById('trafficRows');
+      if (!box) return;
+      const esc = (v: unknown) =>
+        String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+      try {
+        const r = await fetch('/api/traffic?d=30');
+        if (!r.ok) throw new Error(String(r.status));
+        const j = (await r.json()) as { rows?: { event: string; src: string; medium: string; campaign: string; content: string; ref: string; n: number }[]; reason?: string };
+        const rows = j.rows ?? [];
+        if (!rows.length) {
+          box.textContent = j.reason === 'no-db' ? '未有 D1 資料' : '暫未有流量資料（D1 migration 0006 套用後會自動記錄）';
+          return;
+        }
+        box.innerHTML =
+          `<div class="trow th"><span>來源</span><span>Campaign / Medium / Content</span><span>事件</span><span>數量</span></div>` +
+          rows
+            .map(
+              (x) =>
+                `<div class="trow"><span><b>${esc(x.src || '(direct)')}</b>${x.ref ? ` <i>← ${esc(x.ref)}</i>` : ''}</span>` +
+                `<span>${esc([x.campaign, x.medium, x.content].filter(Boolean).join(' / ') || '—')}</span>` +
+                `<span>${esc(x.event)}</span><span>${Number(x.n).toLocaleString()}</span></div>`
+            )
+            .join('');
+      } catch {
+        box.textContent = '讀唔到 /api/traffic';
+      }
+    })();
   </script>
 </Base>
 
@@ -129,5 +168,15 @@ const hasAny = SLOTS.some((s) => counts[s] > 0);
   .agrid input, .agrid select {
     background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12);
     border-radius: 8px; padding: 7px 10px; color: #fff; font-size: 12px;
+  }
+  .trow {
+    display: grid; grid-template-columns: 1.2fr 1.6fr .5fr .5fr; gap: 8px; align-items: center;
+    padding: 7px 8px; border-bottom: 1px solid rgba(255, 255, 255, .06); font-size: 11.5px;
+  }
+  .trow.th { color: rgba(255, 255, 255, .45); font-weight: 600; }
+  .trow b { color: #fff; font-weight: 700; }
+  .trow i { font-style: normal; color: rgba(255, 255, 255, .4); }
+  @media (max-width: 640px) {
+    .trow { grid-template-columns: 1fr .8fr .4fr .4fr; font-size: 10.5px; }
   }
 </style>

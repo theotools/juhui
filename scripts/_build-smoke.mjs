@@ -119,7 +119,7 @@ try {
   check('第二頁有 prev', /rel="prev"/.test(p2));
   check('/tv canonical 無頁碼', /rel="canonical" href="[^"]*\/tv\/"/.test(p1));
   check('/tv/2 canonical 帶頁碼', /rel="canonical" href="[^"]*\/tv\/2\/"/.test(p2));
-  check('/tv/2 標題帶頁碼', /第2页/.test(p2));
+  check('/tv/2 標題帶頁碼', /第2[页頁]/.test(p2));
 } catch (e) {
   console.error('✗ 執行失敗：', e.message);
   failed++;

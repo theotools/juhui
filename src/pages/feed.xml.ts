@@ -1,5 +1,5 @@
 ﻿import type { APIRoute } from 'astro';
-import { catalog } from '../data/library';
+import { catalog, posterUrl } from '../data/library';
 
 const esc = (s = '') =>
   String(s)
@@ -17,10 +17,10 @@ export const GET: APIRoute = ({ site }) => {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>剧汇 JUHUI · 最新上架</title>
+    <title>劇匯 JUHUI · 最新上架</title>
     <link>${base}/</link>
-    <description>热播剧集、电影、短剧与动漫，每日更新</description>
-    <language>zh-Hans</language>
+    <description>熱播劇集、電影、短劇與動漫，每日更新</description>
+    <language>zh-Hant</language>
     <atom:link href="${base}/feed.xml" rel="self" type="application/rss+xml" />
     <link rel="hub" href="https://pubsubhubbub.appspot.com/" />
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
@@ -32,7 +32,7 @@ ${items
       <guid isPermaLink="true">${base}/title/${t.slug}</guid>
       <pubDate>${new Date(t.updatedAt ?? Date.now()).toUTCString()}</pubDate>
       <description>${esc(t.synopsis)}</description>
-      ${t.poster ? `<enclosure url="${esc(t.poster)}" type="image/jpeg" />` : ''}
+      ${t.poster ? `<enclosure url="${esc(new URL(posterUrl(t.poster, 'w342'), base).href)}" type="image/jpeg" />` : ''}
       ${t.genres.map((g) => `<category>${esc(g)}</category>`).join('')}
     </item>`
   )

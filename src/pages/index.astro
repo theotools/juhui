@@ -97,7 +97,7 @@ const RAIL_N = 15;
 /** 追劇更新提醒用：以前將全庫 slug→status 1.85 MB inline 落 HTML，
  *  而家改為「有追劇先 fetch lib/idx ??? status.json」—— 冇追劇嘅新訪客完全唔使下載。 */
 ---
-<Base title="剧汇 JUHUI — 热播剧集、电影、短剧与动漫高清线上看">
+<Base title="劇匯 JUHUI — 熱播劇集、電影、短劇與動漫高清線上睇">
   {bannerOf(heroes[0] ?? { slug: '' }) && (
     <link slot="head" rel="preload" as="image" href={bannerOf(heroes[0])} fetchpriority="high" />
   )}
@@ -302,7 +302,7 @@ const RAIL_N = 15;
   <script>
     import { history, fmtTime, updatedFavs, seenUpdates, markUpdateSeen } from '../lib/watchlist';
     import { clientPoster } from '../lib/poster';
-    import { convert, storedLang } from '../lib/zh';
+    import { convert, initZh, storedLang } from '../lib/zh';
 
     const slides = [...document.querySelectorAll<HTMLElement>('.hero .slide')];
     const bars = [...document.querySelectorAll<HTMLElement>('.hbar i')];
@@ -417,6 +417,7 @@ const RAIL_N = 15;
     };
 
     renderCW();
+    if (storedLang() === 'tw') void initZh().then(() => renderCW());
     addEventListener('fav:change', renderCW);
 
     // 地區分頁：即場過濾海報軌（全部 / 华语 / 韩国 / 欧美 / 日本）

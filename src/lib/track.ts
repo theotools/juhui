@@ -18,13 +18,58 @@ function flush() {
   fetch('/track', { method: 'POST', body, headers: { 'content-type': 'application/json' }, keepalive: true }).catch(() => {});
 }
 
+/** 入站歸因（first-touch / 最後一次 campaign）：URL UTM + 外部 referrer，記 30 日 */
+type Attr = { src: string; med: string; camp: string; cont: string; ref: string; at: number };
+const ATTR_KEY = 'juhui_attr';
+const ATTR_TTL = 30 * 86_400_000;
+let attrCache: Attr | null = null;
+
+function attribution(): Attr {
+  if (attrCache) return attrCache;
+  if (typeof location === 'undefined') {
+    return (attrCache = { src: '', med: '', camp: '', cont: '', ref: '', at: Date.now() });
+  }
+  let saved: Attr | null = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(ATTR_KEY) || 'null') as Attr | null;
+  } catch {}
+  const q = new URLSearchParams(location.search);
+  const incoming = {
+    src: (q.get('utm_source') || '').slice(0, 60),
+    med: (q.get('utm_medium') || '').slice(0, 40),
+    camp: (q.get('utm_campaign') || '').slice(0, 60),
+    cont: (q.get('utm_content') || '').slice(0, 60),
+  };
+  let ref = '';
+  try {
+    if (document.referrer) {
+      const h = new URL(document.referrer).host;
+      if (h && h !== location.host) ref = h.slice(0, 80);
+    }
+  } catch {}
+  if (incoming.src || incoming.med || incoming.camp || incoming.cont) {
+    attrCache = { ...incoming, ref, at: Date.now() };
+    try {
+      localStorage.setItem(ATTR_KEY, JSON.stringify(attrCache));
+    } catch {}
+  } else if (saved && saved.at && Date.now() - saved.at < ATTR_TTL) {
+    attrCache = saved;
+  } else {
+    attrCache = { src: '', med: '', camp: '', cont: '', ref, at: Date.now() };
+    try {
+      localStorage.setItem(ATTR_KEY, JSON.stringify(attrCache));
+    } catch {}
+  }
+  return attrCache;
+}
+
 export function track(e: string, p: Record<string, unknown> = {}) {
   if (!on) return;
   let ref = '';
   try {
     ref = document.referrer ? new URL(document.referrer).host : '';
   } catch {}
-  buf.push({ e, p, u: location.pathname, r: ref });
+  buf.push({ e, p, u: location.pathname, r: ref, a: attribution() });
   clearTimeout(timer);
   timer = setTimeout(flush, 400);
 }

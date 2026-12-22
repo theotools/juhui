@@ -450,7 +450,7 @@ for (const src of sources) {
           // ── 更新進度日誌（iKanPP 式「更新进度」卡）：status 變化先記，最多 10 條 ──
           {
             if (newStatus && newStatus !== prev.status && prev.status) {
-              const day = new Date().toISOString().slice(5, 10).replace('-', '月') + '日';
+              const day = new Date(Date.now() + 8 * 3_600_000).toISOString().slice(5, 10).replace('-', '月') + '日';
               const log = Array.isArray(prev.uplog) ? prev.uplog : [];
               // 同日去重：頭一條同日就覆蓋
               if (log[0]?.d === day) log[0].s = newStatus;
@@ -561,6 +561,24 @@ for (const t of old) {
     if (!hit.alias && t.alias) hit.alias = t.alias;
     // 舊資料打過 keep 旗（深度抓經典片）要保留
     if (t.keep) hit.keep = true;
+    // 只有 status／集數真係有變才當「今日更新」；否則保留原本 updatedAt + uplog
+    if (Array.isArray(t.uplog) && t.uplog.length && !Array.isArray(hit.uplog)) hit.uplog = t.uplog;
+    const oldEps = t.episodes ?? 0;
+    const newEps = hit.episodes ?? 0;
+    const statusChanged = !!(hit.status && t.status && hit.status !== t.status);
+    const epsGrew = newEps > oldEps;
+    if (statusChanged || epsGrew) {
+      hit.updatedAt = now;
+      if (statusChanged && hit.status) {
+        const day = new Date(Date.now() + 8 * 3_600_000).toISOString().slice(5, 10).replace('-', '月') + '日';
+        const log = Array.isArray(hit.uplog) ? hit.uplog : [];
+        if (log[0]?.d === day) log[0].s = hit.status;
+        else log.unshift({ d: day, s: hit.status });
+        hit.uplog = log.slice(0, 10);
+      }
+    } else if (t.updatedAt) {
+      hit.updatedAt = t.updatedAt;
+    }
     if (mkey) mergeIndex.set(mkey, hit.slug);
   } else {
     const targetSlug = mkey ? mergeIndex.get(mkey) : '';

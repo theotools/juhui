@@ -12,7 +12,7 @@ const kindChips: [string, string][] = [
   ...(Object.entries(KINDS).map(([k, m]) => [k, m.label]) as [string, string][]),
 ];
 ---
-<Base title="搜索 — 剧汇 JUHUI" desc="支援片名、演员、地区、题材、英文名搜索，简体 / 繁體 均可">
+<Base title="搜尋 — 劇匯 JUHUI" desc="支援片名、演員、地區、題材、英文名搜尋，簡體 / 繁體 / English 均可">
   <div class="shead">
     <h1>搜索</h1>
     <p>支援片名、演员、英文名、地区、题材 · 简体 / 繁體 / English 均可</p>
@@ -47,7 +47,7 @@ const kindChips: [string, string][] = [
      * 逐塊串流掃描 — 第一塊到就有結果，其餘背景補上，掃完即刻停。
      */
     import { streamAll, onRows, loadedFrom, posterOf, type Row } from '../lib/client-index';
-    import { convert } from '../lib/zh';
+    import { convert, initZh } from '../lib/zh';
 
     const out = document.getElementById('out') as HTMLElement;
     const input = document.getElementById('q') as HTMLInputElement;
@@ -239,6 +239,10 @@ const kindChips: [string, string][] = [
         return;
       }
       if (page === 1) out.innerHTML = '<div class="empty" style="padding:24px 16px">搜索緊…</div>';
+
+      // OpenCC 係 lazy chunk：第一次搜尋先下載（之後 cached）
+      await initZh();
+      if (my !== run) return;
 
       if (cfg.host && cfg.key) {
         try {

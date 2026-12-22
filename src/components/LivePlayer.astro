@@ -18,6 +18,7 @@ const { list } = Astro.props as { list: Channel[] };
   import Hls from 'hls.js';
   import { track } from '../lib/track';
   import type { Channel } from '../data/live';
+  import { convert, initZh } from '../lib/zh';
 
   const stage = document.querySelector<HTMLElement>('.stage[data-live-page]');
   const video = document.getElementById('v') as HTMLVideoElement | null;
@@ -102,7 +103,16 @@ const { list } = Astro.props as { list: Channel[] };
       try {
         localStorage.setItem('juhui_live', ch.id);
       } catch {}
-      if (nameEl) nameEl.textContent = ch.name;
+      if (nameEl) {
+        if (document.documentElement.dataset.lang === 'cn') {
+          nameEl.textContent = convert(ch.name, 'cn');
+        } else {
+          nameEl.textContent = ch.name;
+          void initZh().then(() => {
+            if (nameEl && document.documentElement.dataset.lang !== 'cn') nameEl.textContent = convert(ch.name, 'tw');
+          });
+        }
+      }
       document.querySelectorAll<HTMLElement>('.lvcard').forEach((b) => b.classList.toggle('on', b.dataset.id === ch.id));
       mount(ch, useProxy);
     }

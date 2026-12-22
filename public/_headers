@@ -18,6 +18,11 @@
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
+# Hero 橫向 banner（hash 檔名、內容不可變）
+/hero/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
 # 客戶端索引分塊（路徑含 build hash，內容不可變）
 /lib/idx/*
   ! Cache-Control
