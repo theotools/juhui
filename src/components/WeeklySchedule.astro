@@ -1,0 +1,258 @@
+---
+/**
+ * 首頁「本週追劇」— iKanPP 式週日曆 widget（static build，零 runtime API）
+ * 近 7 日（香港時區）按日期分組，下面 4 類：電視劇／動漫／綜藝／電影
+ */
+import { catalog, posterUrl } from '../data/library';
+
+const DAY = 86_400_000;
+const HK_OFFSET = 8 * 3_600_000;
+const hkDate = (ms: number) => new Date(ms + HK_OFFSET);
+const dayKeyOf = (ms: number) => hkDate(ms).toISOString().slice(0, 10);
+
+const now = Date.now();
+const todayHk = hkDate(now);
+const todayKey = dayKeyOf(now);
+// 用香港日期做 anchor（UTC midnight 代表 HK 當日）
+const anchor = Date.UTC(todayHk.getUTCFullYear(), todayHk.getUTCMonth(), todayHk.getUTCDate());
+const DOW = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+
+const days = Array.from({ length: 7 }, (_, i) => {
+  const ms = anchor - (6 - i) * DAY;
+  const d = new Date(ms);
+  return {
+    iso: d.toISOString().slice(0, 10),
+    month: d.getUTCMonth() + 1,
+    date: d.getUTCDate(),
+    dow: DOW[d.getUTCDay()],
+  };
+});
+
+const CATS = [
+  { kind: 'tv', label: '電視劇' },
+  { kind: 'anime', label: '動漫' },
+  { kind: 'variety', label: '綜藝' },
+  { kind: 'movie', label: '電影' },
+] as const;
+
+type Bucket = { total: number; items: Record<string, typeof catalog> };
+const buckets = new Map<string, Bucket>();
+for (const d of days) buckets.set(d.iso, { total: 0, items: { tv: [], anime: [], variety: [], movie: [] } });
+
+for (const t of catalog) {
+  if (!t.poster || !t.updatedAt) continue;
+  const b = buckets.get(dayKeyOf(t.updatedAt));
+  if (!b) continue;
+  const arr = b.items[t.kind];
+  if (!arr) continue;
+  arr.push(t);
+  b.total++;
+}
+
+const rank = (a: (typeof catalog)[number], b: (typeof catalog)[number]) =>
+  (b.rating ?? 0) - (a.rating ?? 0) ||
+  (b.views ?? 0) - (a.views ?? 0) ||
+  (b.updatedAt ?? 0) - (a.updatedAt ?? 0);
+
+for (const b of buckets.values()) {
+  for (const k of Object.keys(b.items)) b.items[k].sort(rank);
+}
+
+const updLabel = (t: (typeof catalog)[number]) => {
+  const s = String(t.status || '').trim();
+  if (s && /(更新|完结|完結|全\d|^HD|期$)/.test(s)) return s;
+  const n = t.episodes || 0;
+  return n ? `更新至第${n}集` : s || '有更新';
+};
+
+const fmtCount = (n: number) =>
+  n >= 10000 ? `${(n / 10000).toFixed(1)}萬` : n.toLocaleString('en-US');
+
+/** 預設揀今日；如果今日 sync 未跑（0 部）就揀最近有更新嘅一日，避免首頁開天窗 */
+const selectedKey =
+  ([...days].reverse().find((d) => (buckets.get(d.iso)?.total ?? 0) > 0)?.iso) || todayKey;
+
+const range = `${days[0].month}月${days[0].date}日 - ${days[6].month}月${days[6].date}日`;
+---
+
+<section class="sec wksec" id="weekly" data-home-section="weekly" data-weekly>
+  <div class="wk-panelwrap">
+    <div class="wk-hd">
+      <div class="wk-title">
+        <span class="wk-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg>
+        </span>
+        <div>
+          <h2>本週追劇</h2>
+          <p>按日期追蹤各類型影片真實更新進度</p>
+        </div>
+      </div>
+      <div class="wk-meta">
+        <a class="wk-all" href="/schedule">查看完整日曆 ›</a>
+        <span class="wk-range">{range}</span>
+      </div>
+    </div>
+
+    <div class="wk-days" role="group" aria-label="本週日期">
+      {days.map((d) => {
+        const isToday = d.iso === todayKey;
+        const isSel = d.iso === selectedKey;
+        const b = buckets.get(d.iso)!;
+        return (
+          <button
+            type="button"
+            class={`wk-day${isSel ? ' on' : ''}${isToday ? ' today' : ''}`}
+            data-wk-day={d.iso}
+            aria-pressed={isSel ? 'true' : 'false'}
+            aria-label={`${d.month}月${d.date}日 ${isToday ? '今天' : d.dow}，${b.total} 部更新`}
+          >
+            <span class="wk-dow">{isToday ? `今天 · ${d.dow}` : d.dow}</span>
+            <b>{d.date}日</b>
+            <span class="wk-cnt">{fmtCount(b.total)} 部</span>
+          </button>
+        );
+      })}
+    </div>
+
+    {days.map((d) => {
+      const b = buckets.get(d.iso)!;
+      const isSel = d.iso === selectedKey;
+      return (
+        <div class={`wk-body${isSel ? ' on' : ''}`} data-wk-body={d.iso}>
+          <div class="wk-cols">
+            {CATS.map((c) => {
+              const list = b.items[c.kind];
+              return (
+                <div class="wk-col">
+                  <div class="wk-colhd">
+                    <a href={`/${c.kind}`}>{c.label} ›</a>
+                    <span>{fmtCount(list.length)} 部</span>
+                  </div>
+                  <div class="wk-list">
+                    {list.slice(0, 3).map((t) => (
+                      <a class="wk-item" href={`/title/${t.slug}`}>
+                        <span class="wk-poster">
+                          {t.rating ? <em class="wk-rate">★ {Number(t.rating).toFixed(1)}</em> : null}
+                          <img src={posterUrl(t.poster, 'w185')} alt="" loading="lazy" onerror="this.style.display='none'" />
+                        </span>
+                        <span class="wk-info">
+                          <b>{t.name}</b>
+                          <i>{updLabel(t)}</i>
+                        </span>
+                      </a>
+                    ))}
+                    {!list.length && <span class="wk-empty">暫未有更新</span>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    })}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-weekly]').forEach((root) => {
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-wk-day]')];
+    const bodies = [...root.querySelectorAll<HTMLElement>('[data-wk-body]')];
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.wkDay;
+        btns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        bodies.forEach((body) => body.classList.toggle('on', body.dataset.wkBody === key));
+      });
+    });
+  });
+</script>
+
+<style>
+  .wksec { padding: 24px 16px 4px; max-width: var(--max); margin: 0 auto; }
+  .wk-panelwrap {
+    border: 1px solid var(--line); border-radius: 20px; padding: 16px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, .012));
+  }
+  .wk-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .wk-title { display: flex; align-items: center; gap: 10px; }
+  .wk-ico {
+    width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+    background: var(--soft); border: 1px solid var(--ring); color: var(--acc);
+  }
+  .wk-ico svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .wk-title h2 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+  .wk-title p { font-size: 11px; color: rgba(255, 255, 255, .45); margin-top: 3px; }
+  .wk-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 8px; font-size: 11.5px; }
+  .wk-all { color: var(--acc); font-weight: 700; white-space: nowrap; }
+  .wk-all:hover { text-decoration: underline; }
+  .wk-range { color: rgba(255, 255, 255, .45); font-variant-numeric: tabular-nums; }
+
+  .wk-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+  .wk-day {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 10px 6px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, .025);
+    color: rgba(255, 255, 255, .68); transition: .18s;
+  }
+  .wk-day:hover { border-color: var(--ring); color: #fff; }
+  .wk-day.on {
+    border-color: var(--acc); background: var(--soft); color: #fff;
+    box-shadow: 0 0 0 1px var(--ring), 0 8px 24px rgba(0, 0, 0, .28);
+  }
+  .wk-day.today:not(.on) { border-color: var(--ring); }
+  .wk-day .wk-dow { font-size: 10.5px; opacity: .65; white-space: nowrap; }
+  .wk-day.on .wk-dow { color: var(--acc); opacity: 1; font-weight: 700; }
+  .wk-day b { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .wk-day .wk-cnt { font-size: 10px; opacity: .55; font-variant-numeric: tabular-nums; }
+
+  .wk-body { display: none; margin-top: 16px; }
+  .wk-body.on { display: block; }
+  .wk-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .wk-col { min-width: 0; }
+  .wk-col + .wk-col { border-left: 1px solid rgba(255, 255, 255, .07); padding-left: 12px; }
+  .wk-colhd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; }
+  .wk-colhd a { color: #fff; }
+  .wk-colhd a:hover { color: var(--acc); }
+  .wk-colhd span { font-size: 10.5px; color: rgba(255, 255, 255, .42); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .wk-list { display: flex; flex-direction: column; gap: 6px; }
+  .wk-item { display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: 10px; min-width: 0; }
+  .wk-item:hover { background: rgba(255, 255, 255, .05); }
+  .wk-poster {
+    position: relative; width: 42px; aspect-ratio: 2 / 3; border-radius: 6px; overflow: hidden;
+    background: #18181b; flex-shrink: 0;
+  }
+  .wk-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .wk-rate {
+    position: absolute; top: 2px; left: 2px; z-index: 1; font-style: normal;
+    font-size: 8px; font-weight: 800; padding: 1px 3px; border-radius: 4px;
+    background: rgba(0, 0, 0, .75); color: var(--acc);
+  }
+  .wk-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .wk-info b {
+    font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .9);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .wk-info i {
+    font-style: normal; font-size: 10px; color: rgba(255, 255, 255, .42);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .wk-empty { font-size: 10.5px; color: rgba(255, 255, 255, .35); padding: 6px 4px; }
+
+  @media (max-width: 900px) {
+    .wk-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
+    .wk-col:nth-child(3) { border-left: 0; padding-left: 0; }
+  }
+  @media (max-width: 640px) {
+    .wksec { padding: 18px 12px 4px; }
+    .wk-panelwrap { padding: 12px; border-radius: 16px; }
+    .wk-days { display: flex; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .wk-days::-webkit-scrollbar { display: none; }
+    .wk-day { flex: 0 0 76px; }
+    .wk-cols { grid-template-columns: 1fr; }
+    .wk-col + .wk-col { border-left: 0; padding-left: 0; border-top: 1px solid rgba(255, 255, 255, .07); padding-top: 12px; }
+  }
+</style>

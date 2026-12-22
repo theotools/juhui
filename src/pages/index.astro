@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Rail from '../components/Rail.astro';
 import AdSlot from '../components/AdSlot.astro';
+import WeeklySchedule from '../components/WeeklySchedule.astro';
 import { byKind, top10, posterUrl, newest, catalog, curated } from '../data/library';
 import { topics } from '../data/topics';
 import heroBannerMap from '../data/hero-banners.json';
@@ -216,7 +217,26 @@ const RAIL_N = 15;
     <div class="rail" id="cwRail"></div>
   </section>
 
-  <section class="sec" data-hero-rail>
+  <section class="sec" data-home-section="top10">
+    <div class="shd">
+      <h2><em>全站 Top 10 热播榜</em></h2>
+      <a class="more" href="/rank">完整榜单 ›</a>
+    </div>
+    <Rail items={top10()} ranked />
+  </section>
+
+  {/* 本週追劇（iKanPP 式週日曆 widget） */}
+  <WeeklySchedule />
+
+  <section class="sec" data-home-section="movie">
+    <div class="shd">
+      <h2><em>精选电影</em></h2>
+      <a class="more" href="/movie">查看全部 ›</a>
+    </div>
+    <Rail items={curated(byKind('movie')).slice(0, RAIL_N)} />
+  </section>
+
+  <section class="sec" data-hero-rail data-home-section="tv">
     <div class="shd">
       <h2><em>热门剧集</em></h2>
       <div class="tabs" id="railTabs">
@@ -227,15 +247,7 @@ const RAIL_N = 15;
     <Rail items={featured} />
   </section>
 
-  <section class="sec">
-    <div class="shd">
-      <h2><em>全站 Top 10 热播榜</em></h2>
-      <a class="more" href="/rank">完整榜单 ›</a>
-    </div>
-    <Rail items={top10()} ranked />
-  </section>
-
-  <section class="sec">
+  <section class="sec" data-home-section="short">
     <div class="shd">
       <h2><em>沉浸短剧</em></h2>
       <a class="more" href="/short">查看全部 ›</a>
@@ -243,23 +255,7 @@ const RAIL_N = 15;
     <Rail items={curated(byKind('short')).slice(0, RAIL_N)} />
   </section>
 
-  <section class="sec">
-    <div class="shd">
-      <h2><em>精选电影</em></h2>
-      <a class="more" href="/movie">查看全部 ›</a>
-    </div>
-    <Rail items={curated(byKind('movie')).slice(0, RAIL_N)} />
-  </section>
-
-  <section class="sec">
-    <div class="shd">
-      <h2><em>热血动漫</em></h2>
-      <a class="more" href="/anime">查看全部 ›</a>
-    </div>
-    <Rail items={curated(byKind('anime')).slice(0, RAIL_N)} />
-  </section>
-
-  <section class="sec">
+  <section class="sec" data-home-section="variety">
     <div class="shd">
       <h2><em>下饭综艺</em></h2>
       <a class="more" href="/variety">查看全部 ›</a>
@@ -267,7 +263,15 @@ const RAIL_N = 15;
     <Rail items={curated(byKind('variety')).slice(0, RAIL_N)} />
   </section>
 
-  <section class="sec">
+  <section class="sec" data-home-section="anime">
+    <div class="shd">
+      <h2><em>热血动漫</em></h2>
+      <a class="more" href="/anime">查看全部 ›</a>
+    </div>
+    <Rail items={curated(byKind('anime')).slice(0, RAIL_N)} />
+  </section>
+
+  <section class="sec" data-home-section="topic">
     <div class="shd">
       <h2><em>精选主题片单</em></h2>
       <a class="more" href="/topic">全部专题 ›</a>

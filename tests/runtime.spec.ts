@@ -261,3 +261,30 @@ test('分類頁追更速報 ticker（Phase 3）', async ({ page }) => {
   await expect(ticker.first()).toBeVisible();
   await expect(ticker.locator('.tscroll a').first()).toBeVisible();
 });
+
+test('首頁區塊次序（Top10 → 本週追劇 → 精選電影 → 熱門劇集 → …）', async ({ page }) => {
+  await page.goto('/');
+  const order = await page
+    .locator('main [data-home-section]')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('data-home-section')));
+  expect(order).toEqual(['top10', 'weekly', 'movie', 'tv', 'short', 'variety', 'anime', 'topic']);
+});
+
+test('本週追劇：7 日 tile、今日 active、撳日期可切換、連去 /schedule', async ({ page }) => {
+  await page.goto('/');
+  const wk = page.locator('[data-weekly]');
+  await expect(wk).toBeVisible();
+  const days = wk.locator('[data-wk-day]');
+  await expect(days).toHaveCount(7);
+  await expect(wk.locator('[data-wk-day].on')).toHaveCount(1);
+  await expect(wk.locator('[data-wk-body].on')).toHaveCount(1);
+  await expect(wk.locator('.wk-all')).toHaveAttribute('href', '/schedule');
+  await expect(wk.locator('.wk-body.on .wk-colhd')).toHaveCount(4);
+  expect(await wk.locator('.wk-body.on .wk-item').count()).toBeGreaterThan(0);
+
+  const first = days.first();
+  const key = await first.getAttribute('data-wk-day');
+  await first.click();
+  await expect(first).toHaveClass(/\bon\b/);
+  await expect(wk.locator(`[data-wk-body="${key}"]`)).toHaveClass(/\bon\b/);
+});

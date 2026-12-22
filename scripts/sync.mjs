@@ -442,11 +442,13 @@ for (const src of sources) {
           if (mkey) mergeIndex.set(mkey, prev.slug);
           // 同片多源：按 URL 去重（聚合源／重複抓同一條線唔好再 push），撞名才加後綴
           addLines(prev, lines, src.id);
-          prev.episodes = Math.max(prev.episodes, eps);
+          const newEps = Math.max(prev.episodes ?? 0, eps);
+          const newStatus = String(v.vod_remarks ?? '').slice(0, 40);
+          const changed = newEps > (prev.episodes ?? 0) || (newStatus && newStatus !== prev.status && !!prev.status);
+          prev.episodes = newEps;
           if (Number(v.vod_hits) || 0) prev.views = Math.max(prev.views ?? 0, Number(v.vod_hits));
           // ── 更新進度日誌（iKanPP 式「更新进度」卡）：status 變化先記，最多 10 條 ──
           {
-            const newStatus = String(v.vod_remarks ?? '').slice(0, 40);
             if (newStatus && newStatus !== prev.status && prev.status) {
               const day = new Date().toISOString().slice(5, 10).replace('-', '月') + '日';
               const log = Array.isArray(prev.uplog) ? prev.uplog : [];
@@ -456,7 +458,9 @@ for (const src of sources) {
               prev.uplog = log.slice(0, 10);
             }
           }
-          prev.status = String(v.vod_remarks ?? '').slice(0, 40) || prev.status;
+          prev.status = newStatus || prev.status;
+          // 集數／狀態有變 → 更新 updatedAt（本週追劇日曆靠佢分日）
+          if (changed) prev.updatedAt = now;
           prev.lastSeen = now;
           if (job.deep || job.keep) prev.keep = true;
           if (!prev.poster && v.vod_pic) prev.poster = posterOf(v.vod_pic);
