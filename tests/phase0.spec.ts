@@ -98,15 +98,21 @@ test('相關推薦唔會嚟嚟去去同一批（兩部片重疊要低）', async
   expect(overlap).toBeLessThanOrEqual(3);
 });
 
-test('首頁 hero 用兩層圖（蒙底 + 原比例），唔會硬拉變形', async ({ page }) => {
+test('首頁 hero 用橫向 banner（cover）／冇 banner 時 fallback 兩層海報', async ({ page }) => {
   await page.goto('/');
   const slide = page.locator('.hero .slide').first();
-  await expect(slide.locator('img.bgimg')).toHaveCount(1);
-  await expect(slide.locator('img.fgimg')).toHaveCount(1);
-  expect(await slide.locator('img.bgimg').evaluate((el) => getComputedStyle(el).objectFit)).toBe('cover');
-  expect(await slide.locator('img.fgimg').evaluate((el) => getComputedStyle(el).objectFit)).toBe('contain');
-  // 底層要有模糊，否則只係兩張一樣嘅圖疊住
-  expect(await slide.locator('img.bgimg').evaluate((el) => getComputedStyle(el).filter)).toContain('blur');
+  const bg = slide.locator('img.bgimg').first();
+  await expect(bg).toHaveCount(1);
+  expect(await bg.evaluate((el) => getComputedStyle(el).objectFit)).toBe('cover');
+  if (await slide.locator('img.heroimg').count()) {
+    // 有真橫圖：清晰 cover，唔應該再食海報 blur
+    expect(await bg.evaluate((el) => getComputedStyle(el).filter)).not.toContain('blur');
+  } else {
+    // fallback：兩層圖（蒙底 + contain 海報牌）
+    await expect(slide.locator('img.fgimg')).toHaveCount(1);
+    expect(await slide.locator('img.fgimg').evaluate((el) => getComputedStyle(el).objectFit)).toBe('contain');
+    expect(await bg.evaluate((el) => getComputedStyle(el).filter)).toContain('blur');
+  }
 });
 
 test('主題切換唔會殘留金色陰影', async ({ page }) => {

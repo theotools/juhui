@@ -1,0 +1,56 @@
+name: hero-banners
+
+# 每週更新首頁 hero 橫向 banner（Douban 劇照優先，冇就由第一集影片抽幀）。
+# 只會更新 public/hero/*.webp 同 src/data/hero-banners.json，失敗唔影響站。
+on:
+  schedule: [{ cron: '0 20 * * 0' }] # 逢星期日 20:00 UTC（香港星期一 04:00）
+  workflow_dispatch:
+
+concurrency: { group: 'hero-banners', cancel-in-progress: false }
+
+permissions:
+  contents: write
+
+jobs:
+  banners:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      # 要 library.json 先揀到 hero 候選（同 sync 用同一個 cache）
+      - uses: actions/cache/restore@v4
+        with:
+          path: src/data/generated/library.json
+          key: library-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            library-${{ runner.os }}-
+
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+
+      - name: 片庫保險（cache 斷鏈時用 gzip 種子還原）
+        run: |
+          if [ ! -s src/data/generated/library.json ]; then
+            node -e "const z=require('zlib'),f=require('fs');f.writeFileSync('src/data/generated/library.json', z.gunzipSync(f.readFileSync('src/data/generated/library-seed.json.gz')))"
+          fi
+
+      - name: 確保有 ffmpeg（影片抽幀 fallback）
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - name: 產生 hero banners
+        run: node scripts/hero-banners.mjs
+        env:
+          HERO_BANNERS: '20'
+          SITE_URL: ${{ vars.SITE_URL || 'https://juhuitv.app' }}
+
+      - name: Commit banners
+        run: |
+          git config user.name 'juhui-bot'
+          git config user.email 'bot@users.noreply.github.com'
+          git add public/hero src/data/hero-banners.json
+          git diff --staged --quiet || git commit -m "chore: hero banners 自動更新"
+          git push

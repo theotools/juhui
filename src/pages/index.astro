@@ -4,8 +4,12 @@ import Rail from '../components/Rail.astro';
 import AdSlot from '../components/AdSlot.astro';
 import { byKind, top10, posterUrl, newest, catalog, curated } from '../data/library';
 import { topics } from '../data/topics';
+import heroBannerMap from '../data/hero-banners.json';
 
 const tv = byKind('tv');
+/** 橫向 hero banner（scripts/hero-banners.mjs 產生：Douban 劇照 / 影片抽幀） */
+const banners = heroBannerMap as Record<string, { src: string; source?: string; at?: string }>;
+const bannerOf = (t: { slug: string }) => banners[t.slug]?.src ?? '';
 /** iKanPP 式「今日精選」hero 輪播 — 全自動揀片：
  *  取 8 部（NO.01–08）；overrides.json heroPinned 名單可以手動釘片（未來擴位） */
 /** hero 揀片 v5 —「最新最熱門」（2026-12-17 用戶拍板要求）：
@@ -40,7 +44,10 @@ const heatScore = (t: (typeof catalog)[number]) => {
   return lines * 10 + Math.round((t.views ?? 0) / 500) + eps + airing;
 };
 const byHeat = [...catalog.filter(heroOk)].sort(
-  (a, b) => heatScore(b) - heatScore(a) || (b.updatedAt ?? 0) - (a.updatedAt ?? 0)
+  (a, b) =>
+    (bannerOf(b) ? 1 : 0) - (bannerOf(a) ? 1 : 0) ||
+    heatScore(b) - heatScore(a) ||
+    (b.updatedAt ?? 0) - (a.updatedAt ?? 0)
 );
 // 頻道平衡：先每 kind 抽一條循環，直至填滿 8
 const heroByKind = new Map<string, typeof byHeat>();
@@ -90,8 +97,13 @@ const RAIL_N = 15;
  *  而家改為「有追劇先 fetch lib/idx ??? status.json」—— 冇追劇嘅新訪客完全唔使下載。 */
 ---
 <Base title="剧汇 JUHUI — 热播剧集、电影、短剧与动漫高清线上看">
+  {bannerOf(heroes[0] ?? { slug: '' }) && (
+    <link slot="head" rel="preload" as="image" href={bannerOf(heroes[0])} fetchpriority="high" />
+  )}
   <section class="hero" id="hero">
-    {heroes.map((h, i) => (
+    {heroes.map((h, i) => {
+      const banner = bannerOf(h);
+      return (
       <div
         class={`slide${i === 0 ? ' on' : ''}`}
         data-no={i + 1}
@@ -101,11 +113,21 @@ const RAIL_N = 15;
         data-rating={h.rating ? h.rating.toFixed(1) : ''}
         data-thumb={posterUrl(h.poster, 'w185')}
       >
-        {/* 採集源好多海報只得 200–400px 闊 — 直接 stretch 到 1280 會好蒙。
-            所以分兩層：模糊放大版做底（填滿、唔見接縫），上面一張 contain 正中顯示，
-            寧願兩邊留空都由得個底層頂住，好過硬拉變形。 */}
-        <img class="bgimg" src={posterUrl(h.poster, 'w342')} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'} />
-        <img class="fgimg" src={posterUrl(h.poster, 'w1280')} alt={h.name} loading={i === 0 ? 'eager' : 'lazy'} />
+        {banner ? (
+          <img
+            class="bgimg heroimg"
+            src={banner}
+            alt={h.name}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : 'auto'}
+          />
+        ) : (
+          <>
+            {/* fallback：採集源得豎版海報 — 模糊放大版做底 + 上面 contain 海報牌 */}
+            <img class="bgimg" src={posterUrl(h.poster, 'w342')} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'} />
+            <img class="fgimg" src={posterUrl(h.poster, 'w1280')} alt={h.name} loading={i === 0 ? 'eager' : 'lazy'} />
+          </>
+        )}
         <div class="inner">
           <div class="hotag">
             <i>—</i> 今日精选 · NO.{String(i + 1).padStart(2, '0')}
@@ -134,7 +156,8 @@ const RAIL_N = 15;
           </div>
         </div>
       </div>
-    ))}
+      );
+    })}
     {/* iKanPP 式 UP NEXT：右下三張縮圖卡（NO.02 起）＋ 01/08 進度；手機收埋 */}
     {heroes.length > 1 && (
       <aside class="upnext">
