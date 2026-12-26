@@ -10,14 +10,22 @@ const DAY = 86400_000;
 const now = Date.now();
 const dayKey = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
-// 有更新紀錄嘅片（updatedAt 喺近 4 日內）
-const recent = catalog
+// 有更新紀錄嘅片（updatedAt 喺近 4 日內）；如果 sync 遲咗/本機舊片庫都唔好開天窗 → fallback 最新 60 部
+let recent = catalog
   .filter((t) => t.updatedAt && t.updatedAt > now - 4 * DAY && (t.episodes || t.lines))
   .sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
+const usingFallback = !recent.length;
+if (usingFallback) {
+  recent = [...catalog]
+    .filter((t) => t.updatedAt && (t.episodes || t.lines))
+    .sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0))
+    .slice(0, 60);
+}
 
-// 今日快訊：最新 24 部
+// 今日快訊：最新 24 部（今日冇紀錄就顯示最新一批）
 const today = dayKey(now);
-const todayList = recent.filter((t) => dayKey(t.updatedAt!) === today).slice(0, 24);
+let todayList = recent.filter((t) => dayKey(t.updatedAt!) === today).slice(0, 24);
+if (!todayList.length) todayList = recent.slice(0, 24);
 
 // 近 3 日日曆：按日分組（跳過冇嘢嘅日子），每日上限 40 部
 const days: { key: string; label: string; items: typeof catalog }[] = [];
@@ -54,7 +62,7 @@ const kindLabel = (k: string) =>
     <a href="/tv">热播电视剧</a><a href="/anime">动漫新番</a><a href="/variety">王牌综艺</a><a href="/rank">影视风云榜</a>
   </div>
 
-  <h2 class="schd">今日更新快訊<small>最新 {todayList.length} 部</small></h2>
+  <h2 class="schd">{usingFallback ? '最新更新快訊' : '今日更新快訊'}<small>最新 {todayList.length} 部</small></h2>
   <div class="schgrid">
     {todayList.map((t) => (
       <a class="sccard" href={`/title/${t.slug}`}>

@@ -151,13 +151,13 @@ const STATES = ['全部', '连载中', '已完结'];
       )
     )}
     <div class="frow" id="resultBar" style="border-top:1px solid var(--line);padding-top:9px;margin-top:2px">
-      <span class="lab">结果</span>
-      <span style="font-size:12px;color:rgba(255,255,255,.75)">共有 <b id="hitsAll" style="color:var(--acc)">—</b> 个筛选结果</span>
+      <span class="lab">結果</span>
+      <span style="font-size:12px;color:rgba(255,255,255,.75)">全庫共有 <b id="hitsAll" data-total={all.length} style="color:var(--acc)">{all.length.toLocaleString()}</b> 部作品</span>
     </div>
   </div>
 
   <div class="sortbar">
-    已筛选 <b id="cnt">{slice.length}</b> 部
+    <span id="cntLabel">本頁顯示 <b id="cnt">{slice.length}</b> 部</span>
     <span id="crossHint" style="margin-left:10px;font-size:11px;color:var(--acc);display:none"></span>
     <span style="margin-left:auto;display:flex;gap:5px" id="sorts">
       {SORTS.map((s, i) => <button class={i ? '' : 'on'} data-sort={s}>{s}</button>)}
@@ -189,14 +189,29 @@ const STATES = ['全部', '连载中', '已完结'];
   <script>
     import { bindFilters } from '../../lib/filters';
     import { clientPoster } from '../../lib/poster';
+    import { convert, initZh } from '../../lib/zh';
 
-    bindFilters({ count: '#cnt', empty: '#empty' });
+    bindFilters({ empty: '#empty' });
 
-    // ---- 跨頁補足：本頁篩選結果 < 10 部時，用全庫索引（/search 頁同款 JSON） client render ----
+    // ---- 全庫篩選：任何 filter active 都由 facet 全庫索引 render（唔可以用本頁 24 張充數） ----
     const crossGrid = document.getElementById('crossGrid') as HTMLElement | null;
     const crossHint = document.getElementById('crossHint') as HTMLElement | null;
     const mainGrid = document.querySelector('.grid') as HTMLElement | null;
     const pagerEl = document.querySelector('.pager') as HTMLElement | null;
+    const hitsAllEl = document.getElementById('hitsAll') as HTMLElement | null;
+    const cntLabel = document.getElementById('cntLabel') as HTMLElement | null;
+    const emptyEl = document.getElementById('empty') as HTMLElement | null;
+    const TOTAL = Number(hitsAllEl?.dataset.total || 0);
+    const tr = (s: string) =>
+      document.documentElement.dataset.lang === 'cn' ? String(s ?? '') : convert(String(s ?? ''), 'tw');
+    const setFullCount = (n: number) => {
+      if (hitsAllEl) hitsAllEl.textContent = n.toLocaleString();
+      if (cntLabel) cntLabel.innerHTML = `全庫符合 <b id="cnt">${n.toLocaleString()}</b> 部`;
+    };
+    const setPageCount = (n: number) => {
+      if (hitsAllEl) hitsAllEl.textContent = TOTAL.toLocaleString();
+      if (cntLabel) cntLabel.innerHTML = `本頁顯示 <b id="cnt">${n}</b> 部`;
+    };
     const KIND: Record<string, string> = { tv: '剧集', movie: '电影', short: '短剧', anime: '动漫', variety: '综艺' };
     const kindKey = location.pathname.split('/')[1] ?? '';
     const KIND2: Record<string, string> = { 剧集: 'tv', 电影: 'movie', 短剧: 'short', 动漫: 'anime', 综艺: '综艺' };
@@ -226,11 +241,19 @@ const STATES = ['全部', '连载中', '已完结'];
       const noFilter = Object.values(state).every((v) => !v || v === '全部');
       if (noFilter) {
         crossGrid.style.display = 'none';
+        crossGrid.innerHTML = '';
         mainGrid.style.display = '';
         pagerEl && (pagerEl.style.display = '');
         if (crossHint) crossHint.style.display = 'none';
+        if (emptyEl) emptyEl.style.display = 'none';
+        const shown = [...mainGrid.querySelectorAll<HTMLElement>(':scope > .card')].filter(
+          (c) => c.style.display !== 'none'
+        ).length;
+        setPageCount(shown);
         return;
       }
+
+      if (document.documentElement.dataset.lang !== 'cn') await initZh().catch(() => {});
 
       // ---- 層2 全庫篩選：facet chunks（postbuild 生成，immutable 永久 cache）----
       // row 格式：[slug, name, year, region(bucket), genres(join,), rating, status, poster]
@@ -297,65 +320,62 @@ const STATES = ['全部', '连载中', '已完结'];
       else if (sortKey === '最多播放') hits.sort((a, b) => num(b, 8) - num(a, 8) || num(b, 5) - num(a, 5));
       else hits.sort((a, b) => num(b, 2) - num(a, 2) || num(b, 5) - num(a, 5));
 
-      // iKanPP 式右下結果總數
-      const hitsAll = document.getElementById('hitsAll');
-      if (hitsAll) hitsAll.textContent = hits.length.toLocaleString();
+      setFullCount(hits.length);
 
-      if (hits.length > 24) {
-        // 跨頁結果足夠 → crossGrid 顯示頭 120 部＋「載入更多」
-        let shown = 120;
-        const kindLabel = KIND[kindKey] ?? kindKey;
-        const cardHtml = (h: Row) => `<a class="card" href="/title/${h[0]}">
-              <span class="poster-wrap"><span class="ph"><span class="top"><span class="yr">${h[2] || ''}</span></span></span>
-              <img src="${clientPoster(h[7])}" alt="" loading="lazy" onerror="this.style.display='none'">
-              <span class="ov"><span class="badge">${h[6] ?? ''}</span><span class="t">${h[1]}</span></span></span>
-              <span class="cap"><span class="n">${h[1]}</span><span class="y"><span>${h[2] || ''}</span><span style="color:rgba(255,255,255,.42)">${kindLabel}</span>${h[5] ? `<b>★ ${Number(h[5]).toFixed(1)}</b>` : ''}</span></span></a>`;
-        const renderMore = () => {
-          crossGrid.innerHTML =
-            '<div class="grid">' +
-            hits.slice(0, shown).map(cardHtml).join('') +
-            '</div>' +
-            (shown < hits.length ? `<div class="pager"><button id="moreBtn" aria-label="顯示更多結果">顯示更多 · 已睇 ${shown.toLocaleString()}／${hits.length.toLocaleString()} 部</button></div>` : '');
-          crossGrid.querySelector('#moreBtn')?.addEventListener('click', () => {
-            shown += 120;
-            renderMore();
-            moreBtnScroll();
-          });
-        };
-        renderMore();
-        crossGrid.style.display = '';
+      if (!hits.length) {
+        // 完全冇結果：誠實啲講清楚＋引導去搜尋
+        crossGrid.style.display = 'none';
+        crossGrid.innerHTML = '';
         mainGrid.style.display = 'none';
         pagerEl && (pagerEl.style.display = 'none');
-        if (crossHint) {
-          crossHint.textContent = `全庫共 ${hits.length.toLocaleString()} 部符合`;
-          crossHint.style.display = '';
-        }
-      } else if (hits.length > 0) {
-        // 少結果 → 維持本頁 hide/show，顯示「全庫得 N 部」提示
-        crossGrid.style.display = 'none';
-        mainGrid.style.display = '';
-        pagerEl && (pagerEl.style.display = '');
-        if (crossHint) {
-          crossHint.textContent = `全庫得 ${hits.length} 部 — 已顯示本頁結果`;
-          crossHint.style.display = '';
-        }
-      } else {
-        // 完全冇結果：誠實啲講清楚＋引導去搜尋，唔好淨係話「未有作品」
-        crossGrid.style.display = 'none';
-        mainGrid.style.display = '';
-        pagerEl && (pagerEl.style.display = '');
         if (crossHint) {
           crossHint.textContent = '';
           crossHint.style.display = 'none';
         }
-        const empty = document.getElementById('empty');
-        if (empty) {
-          const q = [state.type, state.region, state.year].filter((v) => v && v !== '全部').join(' + ');
-          empty.innerHTML =
+        if (emptyEl) {
+          const q = Object.entries(state)
+            .filter(([, v]) => v && v !== '全部')
+            .map(([, v]) => tr(v))
+            .join(' + ');
+          emptyEl.innerHTML =
             `<p style="margin:0 0 8px">搵唔到「${q}」嘅作品。</p>` +
             `<p style="margin:0;font-size:12px;color:rgba(255,255,255,.45)">試下放寬條件，或者 <a href="/search" style="color:var(--acc)">去搜尋頁搵</a>。</p>`;
-          empty.style.display = '';
+          emptyEl.style.display = '';
         }
+        return;
+      }
+
+      if (emptyEl) emptyEl.style.display = 'none';
+      let shown = Math.min(120, hits.length);
+      const kindLabel = tr(KIND[kindKey] ?? kindKey);
+      const cardHtml = (h: Row) => {
+        const name = tr(h[1]);
+        const status = tr(h[6] ?? '');
+        return `<a class="card" href="/title/${h[0]}">
+              <span class="poster-wrap"><span class="ph"><span class="top"><span class="yr">${h[2] || ''}</span></span></span>
+              <img src="${clientPoster(h[7])}" alt="" loading="lazy" onerror="this.style.display='none'">
+              <span class="ov"><span class="badge">${status}</span><span class="t">${name}</span></span></span>
+              <span class="cap"><span class="n">${name}</span><span class="y"><span>${h[2] || ''}</span><span style="color:rgba(255,255,255,.42)">${kindLabel}</span>${h[5] ? `<b>★ ${Number(h[5]).toFixed(1)}</b>` : ''}</span></span></a>`;
+      };
+      const renderMore = () => {
+        crossGrid.innerHTML =
+          '<div class="grid">' +
+          hits.slice(0, shown).map(cardHtml).join('') +
+          '</div>' +
+          (shown < hits.length ? `<div class="pager"><button id="moreBtn" aria-label="顯示更多結果">顯示更多 · 已睇 ${shown.toLocaleString()}／${hits.length.toLocaleString()} 部</button></div>` : '');
+        crossGrid.querySelector('#moreBtn')?.addEventListener('click', () => {
+          shown += 120;
+          renderMore();
+          moreBtnScroll();
+        });
+      };
+      renderMore();
+      crossGrid.style.display = '';
+      mainGrid.style.display = 'none';
+      pagerEl && (pagerEl.style.display = 'none');
+      if (crossHint) {
+        crossHint.textContent = `全庫共 ${hits.length.toLocaleString()} 部符合`;
+        crossHint.style.display = '';
       }
     }
 
@@ -375,9 +395,11 @@ const STATES = ['全部', '连载中', '已完结'];
       const val = (b.dataset.value ?? b.textContent ?? '').trim();
       if (val === '全部' && crossGrid && mainGrid) {
         crossGrid.style.display = 'none';
+        crossGrid.innerHTML = '';
         mainGrid.style.display = '';
         pagerEl && (pagerEl.style.display = '');
         if (crossHint) crossHint.style.display = 'none';
+        if (emptyEl) emptyEl.style.display = 'none';
       }
       // 等本頁 hide/show 先做（apply 同步），然後我哋做跨頁
       setTimeout(() => {

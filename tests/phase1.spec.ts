@@ -67,6 +67,9 @@ test('自動下一集：ended 後出 10 秒倒數，可取消', async ({ page })
   await expect(page.locator('#scanbox')).toHaveClass(/done/, { timeout: 10_000 });
   await page.evaluate(() => {
     const v = document.getElementById('v') as HTMLVideoElement;
+    v.pause();
+    // synthetic ended：真實 video.ended 會變 true；唔設定嘅話 pending play event 會取消 .autonext（CI flaky）
+    Object.defineProperty(v, 'ended', { configurable: true, get: () => true });
     v.dispatchEvent(new Event('ended'));
   });
   const box = page.locator('.autonext');

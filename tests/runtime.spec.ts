@@ -57,7 +57,7 @@ test('播放頁有播放器同選集', async ({ page }) => {
 
 test('播放頁顯示演職員，演員名連去演員頁', async ({ page }) => {
   await page.goto('/watch/liangjing15');
-  await expect(page.locator('.castbox .lab').first()).toHaveText('导演');
+  await expect(page.locator('.castbox .lab').first()).toHaveText('導演');
   await expect(page.locator('.castbox')).toContainText('沈亦舟');
   // 演員名 → /star/ 作品頁（該頁由 Pages Function render，astro preview 冇 Function，所以只驗連結）
   await expect(page.locator('.castbox a', { hasText: '沈亦舟' }).first()).toHaveAttribute(
@@ -278,6 +278,38 @@ test('首頁區塊次序（Top10 → 本週追劇 → 精選電影 → 熱門劇
     .locator('main [data-home-section]')
     .evaluateAll((els) => els.map((e) => e.getAttribute('data-home-section')));
   expect(order).toEqual(['top10', 'weekly', 'movie', 'tv', 'short', 'variety', 'anime', 'topic']);
+});
+
+test('分類頁篩選：顯示全庫命中數＋crossGrid 全庫結果，可還原', async ({ page }) => {
+  await page.goto('/tv/');
+  const totalText = (await page.locator('#hitsAll').innerText()).replace(/[^\d]/g, '');
+  expect(Number(totalText)).toBeGreaterThan(24);
+  const chip =
+    (await page.locator('[data-facet="type"][data-value="剧情"]').count())
+      ? page.locator('[data-facet="type"][data-value="剧情"]')
+      : page.locator('[data-facet="type"]').nth(1);
+  await chip.click();
+  await expect(page.locator('#crossGrid')).toBeVisible({ timeout: 10_000 });
+  expect(await page.locator('#crossGrid .card').count()).toBeGreaterThan(0);
+  const hits = Number((await page.locator('#cnt').innerText()).replace(/[^\d]/g, ''));
+  expect(hits).toBeGreaterThan(24);
+  // 撳「全部」還原本頁 24 張 + pagination
+  await page.locator('[data-facet="type"][data-value="全部"]').click();
+  await expect(page.locator('#crossGrid')).toBeHidden();
+  expect(await page.locator('.grid > .card:visible').count()).toBe(24);
+});
+
+test('A2HS 提示：隱藏狀態／顯示後可撳可關閉，記住唔再彈', async ({ page }) => {
+  await page.goto('/');
+  // 未夠 2.5 秒前應該真係 hidden（CSS 唔可以蓋過 hidden attribute）
+  expect(await page.locator('#a2hs').evaluate((el) => getComputedStyle(el).display)).toBe('none');
+  await expect(page.locator('#a2hs')).toBeVisible({ timeout: 6000 });
+  await expect(page.locator('#a2hsOk')).toBeVisible();
+  await page.locator('#a2hs #a2hsNo').click();
+  await expect(page.locator('#a2hs')).toBeHidden();
+  await page.reload();
+  await page.waitForTimeout(2800);
+  await expect(page.locator('#a2hs')).toBeHidden();
 });
 
 test('本週追劇：7 日 tile、今日 active、撳日期可切換、連去 /schedule', async ({ page }) => {
