@@ -8,15 +8,21 @@
 
 ## ⭐ 接手狀態（handoff 時睇呢段先）
 
-**更新日期：2026-12-26（repo 已轉 public；GitHub Actions 免費 unlimited；sync/probe cron 已減量）。**
+**更新日期：2026-12-26（repo 已轉 public；Actions 免費 unlimited；已加新源＋深庫 backfill）。**
 以下數字取代 12-20 舊料：
 
 ```
 npm run check        → 0 errors / 0 warnings / 9 hints（103 files）
-npm run build        → 4,718 頁（83,947 部真片；static 600 部 watch/title 預渲染；Node 22 跑）
-npx playwright test  → 57 passed（astro preview 跑）
+npm run build        → 4,718 頁（112,440 部真片；static 600 部 watch/title 預渲染；Node 22 + NODE_OPTIONS=--max-old-space-size=6144）
+npx playwright test  → 59 passed（astro preview 跑）
 npm run test:smoke   → sync + build 全過
+npm run check:sources → 驗證採集源（main / adult）
 ```
+
+**片庫最新**：112,440 部；年份分布：2020+ 73,451 / 2010–19 6,951 / 2000–09 14,046 / 1990–99 7,524 / <1990 9,803 / year0 665；2010 前 31,373 部。
+**2026-12-26 新增 9 個主流源**：guangsu 光速、haohua 豪華、subo 速播、youzhi 優質(1080zyk)、tianya 天涯、aidan 艾旦、maotai 茅台、sakura 櫻花、yaya 鴨鴨（apis 加 zuidazy/niuniu 備份）；共 27 個主站源。成人源獨立放 `scripts/sources-adult.mjs`（唔入主站 sync）。
+**深庫 backfill**：`sync.mjs` 支援 `ONLY_IDS` / `ARCHIVE_IDS` / `ARCHIVE_PAGES` / `ARCHIVE_YEARS`（例如 `ARCHIVE_YEARS=1950-2009` 對支援 `year=` 嘅源逐年抓晒；archive 新片 `keep:true` 同用來源時間做 updatedAt）。今次已用 lzi/baofeng/huya archive 1950–2009，由 83,947 → 112,440 部。`library-seed.json.gz` 已更新（約 56MB）。
+**Cron（public Actions 免費後還原）**：sync-fast 每 2h、sync-auto 每 6h、probe 每 2h、banners 每週。
 
 **主要功能（2026-12-22/23 新增）**
 - Hero：`scripts/hero-banners.mjs` 自動整 16:9 橫向 banner（Douban 劇照優先，冇就 ffmpeg 抽幀）→ `public/hero/*.webp` + `src/data/hero-banners.json`；`.github/workflows/banners.yml` 每週更新。

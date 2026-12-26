@@ -18,7 +18,7 @@ concurrency: { group: deploy, cancel-in-progress: true }
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     permissions: { contents: read, deployments: write }
     steps:
       - uses: actions/checkout@v4
@@ -52,6 +52,7 @@ jobs:
       - name: Build
         run: npm run build
         env:
+          NODE_OPTIONS: '--max-old-space-size=6144'
           PUBLIC_SITE: ${{ vars.SITE_URL }}
           PUBLIC_MEILI_HOST: ${{ vars.PUBLIC_MEILI_HOST }}
           PUBLIC_MEILI_KEY: ${{ vars.PUBLIC_MEILI_KEY }}

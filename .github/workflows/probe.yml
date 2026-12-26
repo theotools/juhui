@@ -1,8 +1,8 @@
 name: probe
 
 on:
-  # 2026-12-26：由每小時減至每 6 小時（減 Actions 消耗；sync-auto 全量輪仍會 probe）
-  schedule: [{ cron: '17 */6 * * *' }]
+  # 2026-12-26：repo 轉 public（Actions 免費 unlimited）→ 每 2 小時（唔 build/deploy，成本低）
+  schedule: [{ cron: '17 */2 * * *' }]
   workflow_dispatch:
 
 concurrency: { group: probe, cancel-in-progress: false }

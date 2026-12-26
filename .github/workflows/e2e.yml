@@ -10,7 +10,7 @@ concurrency: { group: 'e2e-${{ github.ref }}', cancel-in-progress: true }
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       # library.json（126MB）唔再入 git — 由 cache 攞最近一版做 e2e 全庫 build
@@ -28,6 +28,8 @@ jobs:
       - run: npm run check
       - run: npm run test:smoke
       - run: npm run build
+        env:
+          NODE_OPTIONS: '--max-old-space-size=6144'
       - run: npx playwright test
         env:
           SAMPLE: '40'

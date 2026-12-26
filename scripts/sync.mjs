@@ -19,6 +19,36 @@ const { sources, IMAGE_PROXY, STALE_DAYS } = CFG;
 const MAX_PAGES = Number(process.env.MAX_PAGES ?? CFG.DEFAULT_MAX_PAGES ?? 40);
 /** DEEP_IDS 指定嘅深度源抓幾頁（經典片大庫）；未設就用返 MAX_PAGES */
 const DEEP_PAGES = Number(process.env.DEEP_PAGES ?? MAX_PAGES);
+/** 只跑指定源（逗號分隔），用嚟做深庫 backfill 唔使重跑全部源 */
+const ONLY_IDS = new Set(
+  String(process.env.ONLY_IDS ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+);
+/** 深庫 archive 模式：指定源抓晒所有頁（配合 ONLY_IDS / ARCHIVE_PAGES），新片 keep:true 保留舊片 */
+const ARCHIVE_IDS = new Set(
+  String(process.env.ARCHIVE_IDS ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+);
+const ARCHIVE_PAGES = Math.max(1, Number(process.env.ARCHIVE_PAGES ?? 20000) || 20000);
+/** 年份向深庫：ARCHIVE_YEARS=1950-2015（或 1990,1995,2000）→ 對支援 year filter 嘅源逐年抓晒舊片 */
+const ARCHIVE_YEARS = (() => {
+  const raw = String(process.env.ARCHIVE_YEARS ?? '').trim();
+  if (!raw) return [];
+  const out = [];
+  for (const part of raw.split(',')) {
+    const m = /^(\d{4})\s*-\s*(\d{4})$/.exec(part.trim());
+    if (m) {
+      const a = Number(m[1]);
+      const b = Number(m[2]);
+      for (let y = Math.min(a, b); y <= Math.max(a, b); y++) out.push(y);
+    } else if (/^\d{4}$/.test(part.trim())) out.push(Number(part.trim()));
+  }
+  return [...new Set(out)].sort((a, b) => b - a);
+})();
 const OUT = 'src/data/generated/library.json';
 const CONCURRENCY = Math.max(1, Math.min(8, Number(process.env.CONCURRENCY ?? 3) || 3));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -319,7 +349,7 @@ function xmlToJson(text) {
   return { list };
 }
 
-async function fetchPage(src, page, catId) {
+async function fetchPage(src, page, catId, year) {
   let lastErr = null;
   for (const base of apiBases(src)) {
     try {
@@ -328,6 +358,7 @@ async function fetchPage(src, page, catId) {
       u.searchParams.set('ac', src.xml ? 'videolist' : 'detail');
       u.searchParams.set('pg', String(page));
       if (catId) u.searchParams.set('t', String(catId));
+      if (year) u.searchParams.set('year', String(year));
       if (src.key) u.searchParams.set('key', src.key);
       // INCREMENTAL_HOURS：只抓最近 N 小時更新（增量模式 — 快速 sync 用，幾分鐘跑完）
       const hours = Number(process.env.INCREMENTAL_HOURS ?? 0);
@@ -373,6 +404,7 @@ const deepIds = new Set(
 );
 
 for (const src of sources) {
+  if (ONLY_IDS.size && !ONLY_IDS.has(src.id)) continue;
   let ok = 0;
   // deep 源：嗰條 job 打 keep 旗，佢啲片唔受 STALE_DAYS 誤殺（舊片採集首頁見唔到）
   if (deepIds.has(src.id)) src.deep = true;
@@ -383,36 +415,76 @@ for (const src of sources) {
   for (const job of catJobs) {
     // 多頁並行抓（CONCURRENCY 控制同時開幾個 request），但逐頁順序併入 lib 保持穩定
     // 深源用 DEEP_PAGES；新源可以用 job.pages 自訂；MAX_PAGES_OVERRIDE 方便本機快速試
-    const pageCap = Number(process.env.MAX_PAGES_OVERRIDE ?? 0) || job.pages || (job.deep ? DEEP_PAGES : MAX_PAGES);
-    const pages = Array.from({ length: Math.min(500, Math.max(1, pageCap)) }, (_, i) => i + 1);
+    const isArchive = ARCHIVE_IDS.has(job.id);
+    if (isArchive) job.archive = true;
+    const pageCap = isArchive
+      ? ARCHIVE_PAGES
+      : Number(process.env.MAX_PAGES_OVERRIDE ?? 0) || job.pages || (job.deep ? DEEP_PAGES : MAX_PAGES);
+    const pages = Array.from({ length: Math.min(isArchive ? 30000 : 500, Math.max(1, pageCap)) }, (_, i) => i + 1);
     const fetched = new Map();
+    const fetchedList = [];
 
-    for (let i = 0; i < pages.length; i += CONCURRENCY) {
-      const slice = pages.slice(i, i + CONCURRENCY);
-      const results = await Promise.allSettled(slice.map((pg) => fetchPage(job, pg, job.catId)));
-      let stop = false;
-
-      results.forEach((r, k) => {
-        const pg = slice[k];
-        if (r.status === 'rejected') {
-          if (pg === 1) deadSources.push(`${job.id}/${job.label}: ${r.reason?.message ?? r.reason}`);
-          stop = true;
-          return;
+    let useYears = isArchive && ARCHIVE_YEARS.length > 0;
+    if (useYears) {
+      // 年份向深庫：逐年抓晒（只適用支援 year filter 嘅源；唔支援會 fallback 普通 archive 頁）
+      for (const y of ARCHIVE_YEARS) {
+        let first;
+        try {
+          first = await fetchPage(job, 1, job.catId, y);
+        } catch (e) {
+          console.warn(`  ${job.id} year ${y} 讀取失敗：${e.reason?.message ?? e.message}`);
+          continue;
         }
-        if (!r.value?.list?.length) {
-          stop = true;
-          return;
+        if (!first?.list?.length) continue;
+        const matches = first.list.filter((v) => Number(String(v.vod_year ?? '').slice(0, 4)) === y).length;
+        if (matches < Math.min(3, first.list.length)) {
+          console.log(`  ${job.id} 唔支援 year filter（year=${y}）→ 改用普通 archive 頁`);
+          fetchedList.length = 0;
+          useYears = false;
+          break;
         }
-        fetched.set(pg, r.value);
-      });
+        fetchedList.push(first);
+        const pc = Math.min(Number(first.pagecount) || 1, 5000);
+        for (let p = 2; p <= pc; p += CONCURRENCY) {
+          const slice = [];
+          for (let q = p; q < p + CONCURRENCY && q <= pc; q++) slice.push(q);
+          const results = await Promise.allSettled(slice.map((pg) => fetchPage(job, pg, job.catId, y)));
+          for (const r of results) if (r.status === 'fulfilled' && r.value?.list?.length) fetchedList.push(r.value);
+          await sleep(80);
+        }
+        if (pc > 20) console.log(`  … ${job.id} year ${y}: ${pc} 頁`);
+      }
+    }
+    if (!useYears) {
+      for (let i = 0; i < pages.length; i += CONCURRENCY) {
+        if (isArchive && i > 0 && i % 1000 === 0) console.log(`  … ${job.id} ${i}/${pages.length} 頁（已併入 ${lib.size} 部）`);
+        const slice = pages.slice(i, i + CONCURRENCY);
+        const results = await Promise.allSettled(slice.map((pg) => fetchPage(job, pg, job.catId)));
+        let stop = false;
 
-      if (stop) break;
-      await sleep(120);
+        results.forEach((r, k) => {
+          const pg = slice[k];
+          if (r.status === 'rejected') {
+            if (pg === 1) deadSources.push(`${job.id}/${job.label}: ${r.reason?.message ?? r.reason}`);
+            stop = true;
+            return;
+          }
+          if (!r.value?.list?.length) {
+            stop = true;
+            return;
+          }
+          fetched.set(pg, r.value);
+        });
+
+        if (stop) break;
+        await sleep(120);
+      }
     }
 
-    for (const pg of [...fetched.keys()].sort((a, b) => a - b)) {
-      const json = fetched.get(pg);
-
+    const batches = fetchedList.length
+      ? fetchedList
+      : [...fetched.keys()].sort((a, b) => a - b).map((k) => fetched.get(k));
+    for (const json of batches) {
       for (const v of json?.list ?? []) {
         if (!v?.vod_name || !v?.vod_play_url) continue;
         const tid = Number(v.type_id);
@@ -462,7 +534,7 @@ for (const src of sources) {
           // 集數／狀態有變 → 更新 updatedAt（本週追劇日曆靠佢分日）
           if (changed) prev.updatedAt = now;
           prev.lastSeen = now;
-          if (job.deep || job.keep) prev.keep = true;
+          if (job.deep || job.keep || job.archive) prev.keep = true;
           if (!prev.poster && v.vod_pic) prev.poster = posterOf(v.vod_pic);
           // 演職員：邊個源有就補邊個（唔覆蓋已有）
           if (!prev.director?.length && v.vod_director) prev.director = splitCast(v.vod_director, 3);
@@ -511,9 +583,14 @@ for (const src of sources) {
             views: Number(v.vod_hits) || 0,
             lines,
             source: job.id,
-            // deep 抓（經典片）／新源（首次 100 頁）入庫都 keep，免受 STALE_DAYS 誤殺
-            ...(job.deep || job.keep ? { keep: true } : {}),
-            updatedAt: now,
+            // deep 抓（經典片）／新源（首次 100 頁）／archive 深庫入庫都 keep，免受 STALE_DAYS 誤殺
+            ...(job.deep || job.keep || job.archive ? { keep: true } : {}),
+            // archive 深庫新片用來源時間（vod_time_add / vod_time）做 updatedAt，避免一次過全部計今日更新
+            updatedAt: (() => {
+              if (!job.archive) return now;
+              const ts = Number(v.vod_time_add) ? Number(v.vod_time_add) * 1000 : Date.parse(String(v.vod_time ?? '').replace(' ', 'T'));
+              return ts && ts > 0 && ts <= now + 86400_000 ? ts : now;
+            })(),
             lastSeen: now,
           });
           if (mkey) mergeIndex.set(mkey, key);

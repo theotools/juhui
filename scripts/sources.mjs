@@ -35,7 +35,10 @@ export const sources = [
     id: 'yzzy',
     name: '最大资源',
     api: 'https://api.yzzyapi.com/api.php/provide/vod',
-    apis: ['https://api.yzzy-api.com/api.php/provide/vod'],
+    apis: [
+      'https://api.yzzy-api.com/api.php/provide/vod',
+      'https://zuidazy.me/api.php/provide/vod/',
+    ],
     weight: 6,
     xml: true,
     /** 分類 ID 全查實測（2026-12-16）：電影 5-11／劇 12-18,54／綜藝 62-65／動漫 41,66-70 */
@@ -90,7 +93,10 @@ export const sources = [
     id: 'sony',
     name: '索尼资源',
     api: 'https://suoniapi.com/api.php/provide/vod',
-    apis: ['https://www.suoniapi.com/api.php/provide/vod'],
+    apis: [
+      'https://www.suoniapi.com/api.php/provide/vod',
+      'https://suonizy.net/api.php/provide/vod/',
+    ],
     weight: 4,
     /** 只抓 4K 專區（t=62），避免同其他源大量重複（150k 條多數撞） */
     cats: [{ t: 62, name: '4K电影' }],
@@ -115,7 +121,10 @@ export const sources = [
     id: 'feifan',
     name: '非凡资源',
     api: 'https://cj.ffzyapi.com/api.php/provide/vod',
-    apis: ['https://api.ffzyapi.com/api.php/provide/vod'],
+    apis: [
+      'https://api.ffzyapi.com/api.php/provide/vod',
+      'https://ffzy5.tv/api.php/provide/vod/',
+    ],
     weight: 7,
   },
   /**
@@ -127,7 +136,10 @@ export const sources = [
     id: 'modu',
     name: '魔都资源',
     api: 'https://moduzy.com/api.php/provide/vod',
-    apis: ['https://www.moduzy.com/api.php/provide/vod'],
+    apis: [
+      'https://www.moduzy.com/api.php/provide/vod',
+      'https://www.mdzyapi.com/api.php/provide/vod/',
+    ],
     weight: 4,
   },
   /**
@@ -139,6 +151,7 @@ export const sources = [
     id: 'huya',
     name: '虎牙资源',
     api: 'https://www.huyaapi.com/api.php/provide/vod',
+    apis: ['https://huyazy.net/api.php/provide/vod/'],
     weight: 10,
   },
   /**
@@ -151,7 +164,10 @@ export const sources = [
     id: 'hongniu',
     name: '红牛资源',
     api: 'https://www.hongniuzy2.com/api.php/provide/vod/at/json',
-    apis: ['https://hongniuzy2.com/api.php/provide/vod/at/json'],
+    apis: [
+      'https://hongniuzy2.com/api.php/provide/vod/at/json',
+      'http://hongniuzy2.com/api.php/provide/vod/at/json',
+    ],
     weight: 9,
   },
   /**
@@ -162,7 +178,10 @@ export const sources = [
     id: 'jinying',
     name: '金鹰资源',
     api: 'https://jinyingzy.com/api.php/provide/vod',
-    apis: ['https://www.jinyingzy.com/api.php/provide/vod'],
+    apis: [
+      'https://www.jinyingzy.com/api.php/provide/vod',
+      'https://jyzyapi.com/provide/vod/',
+    ],
     weight: 8,
   },
   /**
@@ -228,6 +247,86 @@ export const sources = [
     apis: ['https://mujiziyuan.com/api.php/provide/vod/', 'https://www.mujiziyuan00.com/api.php/provide/vod/'],
     weight: 6,
     pages: 100,
+    keep: true,
+  },
+  /**
+   * 2026-12-26 由 ziyuanzu 70 源清單 + 實測加入嘅主流新源（成人源分開 sources-adult.mjs）
+   * 設定 pages:60, keep:true：首次抓最新 1,200 部，之後靠 keep 保留 + 增量更新。
+   */
+  {
+    id: 'guangsu',
+    name: '光速资源',
+    api: 'https://api.guangsuapi.com/api.php/provide/vod/',
+    apis: ['https://haohuazy.com/api.php/provide/vod/', 'https://subocj.com/api.php/provide/vod/'],
+    weight: 8,
+    pages: 60,
+    keep: true,
+  },
+  {
+    id: 'haohua',
+    name: '豪华资源',
+    api: 'https://haohuazy.com/api.php/provide/vod/',
+    apis: ['https://api.guangsuapi.com/api.php/provide/vod/', 'https://subocj.com/api.php/provide/vod/'],
+    weight: 7,
+    pages: 60,
+    keep: true,
+  },
+  {
+    id: 'subo',
+    name: '速播资源',
+    api: 'https://subocj.com/api.php/provide/vod/',
+    apis: ['https://api.guangsuapi.com/api.php/provide/vod/', 'https://haohuazy.com/api.php/provide/vod/'],
+    weight: 6,
+    pages: 60,
+    keep: true,
+  },
+  {
+    id: 'youzhi',
+    name: '优质资源',
+    api: 'https://api.1080zyku.com/inc/apijson.php',
+    weight: 8,
+    pages: 60,
+    keep: true,
+  },
+  {
+    id: 'tianya',
+    name: '天涯资源',
+    api: 'https://tyyszyapi.com/api.php/provide/vod/',
+    weight: 7,
+    pages: 60,
+    keep: true,
+  },
+  {
+    id: 'aidan',
+    name: '艾旦资源',
+    api: 'https://lovedan.net/api.php/provide/vod',
+    weight: 7,
+    pages: 60,
+    keep: true,
+  },
+  {
+    id: 'maotai',
+    name: '茅台资源',
+    api: 'https://mtzy5.com/api.php/provide/vod/',
+    weight: 7,
+    pages: 60,
+    keep: true,
+  },
+  {
+    id: 'sakura',
+    name: '樱花资源',
+    api: 'https://m3u8.apiyhzy.com/api.php/provide/vod',
+    weight: 6,
+    pages: 60,
+    keep: true,
+  },
+  {
+    id: 'yaya',
+    name: '鸭鸭资源',
+    api: 'https://cj.yayazy.net/api.php/provide/vod/',
+    apis: ['https://zuidazy.me/api.php/provide/vod/', 'https://api.niuniuzy.me/api.php/provide/vod/'],
+    weight: 7,
+    pages: 60,
     keep: true,
   },
 ];

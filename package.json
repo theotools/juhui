@@ -32,7 +32,8 @@
     "test:smoke": "node scripts/_sync-smoke.mjs && node scripts/_build-smoke.mjs",
     "mock:api": "node scripts/_mock-api.mjs 8099",
     "bundle": "node scripts/bundle.mjs",
-    "seed-merge": "node scripts/seed-merge.mjs"
+    "seed-merge": "node scripts/seed-merge.mjs",
+    "check:sources": "node scripts/check-sources.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",

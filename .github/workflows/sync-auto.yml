@@ -1,9 +1,9 @@
 ﻿name: sync-auto
 
-# 每 12 小時：採集 → 清死鏈 → build → 直接部署 Cloudflare Pages（library 用 cache 傳）
-# 2026-12-26 由每 6 小時減至每 12 小時（減 Actions / build 消耗）。
+# 每 6 小時：採集 → 清死鏈 → build → 直接部署 Cloudflare Pages（library 用 cache 傳）
+# 2026-12-26：repo 轉 public（Actions 免費 unlimited）→ 還原每 6 小時全量。
 on:
-  schedule: [{ cron: '0 */12 * * *' }]
+  schedule: [{ cron: '0 */6 * * *' }]
   workflow_dispatch:
     inputs:
       max_pages:
@@ -18,7 +18,7 @@ permissions:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,6 +60,8 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          NODE_OPTIONS: '--max-old-space-size=6144'
 
       - name: 部署 Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
