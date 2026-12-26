@@ -6,17 +6,6 @@ import overrides from '../data/overrides.json';
 type Override = { hidden?: boolean; pinned?: number; name?: string; status?: string };
 const ov = overrides as Record<string, Override>;
 
-const rows = catalog.map((t) => ({
-  slug: t.slug,
-  name: t.name,
-  nameTw: t.nameTw ?? '',
-  kind: t.kind,
-  status: t.status,
-  poster: t.poster,
-  pinned: ov[t.slug]?.pinned ?? 0,
-  hidden: !!ov[t.slug]?.hidden,
-}));
-
 const withLines = catalog.filter((t) => t.lines?.length).length;
 ---
 <Base title="後台 — 剧汇" noindex>
@@ -73,7 +62,7 @@ const withLines = catalog.filter((t) => t.lines?.length).length;
     <div id="audit"><div class="sitem"><span class="m"><span class="s">載入中…</span></span></div></div>
   </div>
 
-  <script type="application/json" id="data" set:html={JSON.stringify(rows)} />
+  <script type="application/json" id="ov" set:html={JSON.stringify(ov)} />
 
   <script>
     import { clientPoster } from '../lib/poster';
@@ -89,7 +78,8 @@ const withLines = catalog.filter((t) => t.lines?.length).length;
       hidden: boolean;
     };
 
-    const all = JSON.parse(document.getElementById('data')?.textContent || '[]') as Row[];
+    const ov = JSON.parse(document.getElementById('ov')?.textContent || '{}') as Record<string, { pinned?: number; hidden?: boolean }>;
+    let all: Row[] = [];
     const rowsEl = document.getElementById('rows') as HTMLElement;
     const saveBtn = document.getElementById('save') as HTMLButtonElement;
     const cnt = document.getElementById('cnt') as HTMLElement;
@@ -227,7 +217,34 @@ const withLines = catalog.filter((t) => t.lines?.length).length;
       })
       .catch(() => {});
 
-    render(all);
-    mark();
+    // 片庫清單由 /lib/admin-*.json 分塊載入（admin HTML 保持細，唔會超 25MiB 上限）
+    (async () => {
+      try {
+        const idx = (await (await fetch('/lib/admin-index.json', { cache: 'no-store' })).json()) as { n: number };
+        const parts = await Promise.all(
+          Array.from({ length: idx.n }, (_, i) =>
+            fetch(`/lib/admin-${i}.json`, { cache: 'force-cache' }).then((r) => r.json() as Promise<unknown[][]>)
+          )
+        );
+        all = parts.flat().map((r) => {
+          const slug = String(r[0] ?? '');
+          return {
+            slug,
+            name: String(r[1] ?? ''),
+            nameTw: String(r[2] ?? ''),
+            kind: String(r[3] ?? ''),
+            status: String(r[4] ?? ''),
+            poster: String(r[5] ?? ''),
+            pinned: Number(ov[slug]?.pinned) || 0,
+            hidden: !!ov[slug]?.hidden,
+          };
+        });
+        const q = (document.getElementById('q') as HTMLInputElement | null)?.value.toLowerCase().trim() ?? '';
+        render(!q ? all : all.filter((t) => t.name.toLowerCase().includes(q) || t.slug.toLowerCase().includes(q)));
+        mark();
+      } catch {
+        rowsEl.innerHTML = '<div class="empty">載入片庫清單失敗，請重新整理。</div>';
+      }
+    })();
   </script>
 </Base>

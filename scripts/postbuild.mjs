@@ -211,6 +211,22 @@ const run = async () => {
       await writeFile(path.join(outDir, `search-${nSearch}.json`), JSON.stringify(encRows.slice(i, i + SEARCH_CHUNK)));
       nSearch++;
     }
+    // 後台片庫清單（/admin 唔再 inline 全庫 JSON；每塊 50,000 部，避免 HTML 超 CF Pages 25MiB 單檔上限）
+    const ADMIN_CHUNK = 50000;
+    let nAdmin = 0;
+    for (let i = 0; i < allRows.length; i += ADMIN_CHUNK) {
+      const slice = allRows.slice(i, i + ADMIN_CHUNK).map((t) => [
+        t.slug,
+        String(t.name ?? '').slice(0, 60),
+        String(t.nameTw ?? '').slice(0, 60),
+        t.kind,
+        String(t.status ?? '').slice(0, 24),
+        String(t.poster ?? ''),
+      ]);
+      await writeFile(path.join(DIST_LIB, `admin-${nAdmin}.json`), JSON.stringify(slice));
+      nAdmin++;
+    }
+    await writeFile(path.join(DIST_LIB, 'admin-index.json'), JSON.stringify({ n: nAdmin, total: allRows.length }));
     // 種子片一定要喺第一個 chunk（搜尋第一塊就有），上面 allRows 已排最前，唔使特別處理
     try {
       await rm(path.join(DIST_LIB, 'seed.json'));

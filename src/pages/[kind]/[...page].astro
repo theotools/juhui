@@ -351,7 +351,7 @@ const STATES = ['全部', '连载中', '已完结'];
       const cardHtml = (h: Row) => {
         const name = tr(h[1]);
         const status = tr(h[6] ?? '');
-        return `<a class="card" href="/title/${h[0]}">
+        return `<a class="card" href="/title/${h[0]}" data-genres="${String(h[4] ?? '').replace(/"/g, '&quot;')}">
               <span class="poster-wrap"><span class="ph"><span class="top"><span class="yr">${h[2] || ''}</span></span></span>
               <img src="${clientPoster(h[7])}" alt="" loading="lazy" onerror="this.style.display='none'">
               <span class="ov"><span class="badge">${status}</span><span class="t">${name}</span></span></span>

@@ -24,20 +24,18 @@ test('分類頁篩選 / 排序即時生效', async ({ page }) => {
   const cards = page.locator('.grid > .card');
   const total = await cards.count();
 
-  // 揀「悬疑」→ 只剩含懸疑題材嘅卡
-  await page.locator('[data-facet="type"]', { hasText: '悬疑' }).click();
+  // 揀「悬疑」→ 全庫 facet crossGrid 出結果（預設繁體，用 data-value 避免文字轉換影響）
+  await page.locator('[data-facet="type"][data-value="悬疑"]').click();
   const shown = page.locator('.grid > .card:visible');
+  await expect(shown.first()).toBeVisible({ timeout: 10_000 });
   expect(await shown.count()).toBeGreaterThan(0);
-  expect(await shown.count()).toBeLessThanOrEqual(total);
   for (const g of await shown.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.genres))) {
     expect(g).toContain('悬疑');
   }
 
-  // 層2 全庫篩選：facet chunks 非同步載入 — 等埋 crossGrid／提示先算完成
-  await page.waitForTimeout(2500);
-
-  // 揀「全部」→ 還原
-  await page.locator('[data-facet="type"]', { hasText: '全部' }).click();
+  // 揀「全部」→ 還原本頁 24 張
+  await page.locator('[data-facet="type"][data-value="全部"]').click();
+  await expect(page.locator('#crossGrid')).toBeHidden();
   expect(await page.locator('.grid > .card:visible').count()).toBe(total);
 
   // 排序：評分最高 → 第一張要係最高分
