@@ -1,17 +1,17 @@
 name: sync-fast
 
-# 每 2 小時「增量」採集：只抓各源最近 24 小時更新嘅片（~10-14 頁/源，幾分鐘跑完）
-# — 新劇集上線後最多 2 小時就會出現喺站內（以前要等 6 小時全量）。
+# 每 6 小時「增量」採集：只抓各源最近 24 小時更新嘅片（~10-14 頁/源，幾分鐘跑完）
+# 2026-12-26 由每 2 小時減至每 6 小時（減 GitHub Actions / build 消耗；public repo 免費後都保持輕量）。
 #
 # 同 sync-auto 嘅分工：
-#   sync-fast  （本檔）每 2 小時：INCREMENTAL_HOURS=24 快速增量 → build → deploy → commit
-#   sync-auto          每 6 小時：全量 MAX_PAGES=40 深度採集 + probe 清死鏈
+#   sync-fast  （本檔）每 6 小時：INCREMENTAL_HOURS=24 快速增量 → build → deploy → cache
+#   sync-auto          每 12 小時：全量 MAX_PAGES=40 深度採集 + probe 清死鏈
 #
 # 增量輪唔跑 probe（省時；死鏈清理交返 sync-auto 全量輪做）。
 
 on:
   schedule:
-    - cron: '30 1,3,5,7,9,11,13,15,17,19,21,23 * * *' # 每 2 小時（錯開 sync-auto 嘅整點）
+    - cron: '30 */6 * * *' # 每 6 小時（00:30 / 06:30 / 12:30 / 18:30 UTC）
   workflow_dispatch:
     inputs:
       hours:

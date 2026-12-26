@@ -8,7 +8,7 @@
 
 ## ⭐ 接手狀態（handoff 時睇呢段先）
 
-**更新日期：2026-12-23（已 push 到 master；最新 deploy 由 CI 跑）。**
+**更新日期：2026-12-26（repo 已轉 public；GitHub Actions 免費 unlimited；sync/probe cron 已減量）。**
 以下數字取代 12-20 舊料：
 
 ```
@@ -29,6 +29,8 @@ npm run test:smoke   → sync + build 全過
 - 追蹤：Cloudflare Web Analytics 由 CF 自動注入（唔使 `PUBLIC_CF_BEACON`）；`/track` 加 UTM/referrer 歸因寫 D1 `traffic_daily`（migration 0006），`GET /api/traffic?d=30`、`/admin-ads` 有流量來源表。
 - SEO/性能：`scripts/indexnow.mjs` 改讀 `sitemap-index.xml`（之前讀 `/sitemap.xml` 404）；預設港式繁體（`storedLang` 預設 tw）；`/hero/*` immutable cache；OpenCC 改 dynamic import（base 唔再首屏載 1.19MB zh chunk）。
 - `/advertise`：直客套餐（4 格 USD 220/月、3 個月 9 折、7 日試位）＋公開 `/api/adstats`。
+- 2026-12-26：repo 由 private 轉 **public**（解決 GitHub Actions 2,000 分鐘用盡）；cron 減量：`sync-fast` 每 6 小時、`sync-auto` 每 12 小時、`probe` 每 6 小時；`banners` 每週。
+- 分類頁篩選：任何 filter active 都由 facet 全庫索引 render `crossGrid`；初始顯示全庫總數；A2HS bar 修好 `[hidden]` display 同可撳（立即加入／複製網址）；`/schedule` 近 4 日冇更新時 fallback 最新 60 部。
 
 **片庫**：約 83,947 部（tv/movie/anime/variety/short）；`library-seed.json.gz` 已更新（約 34MB）。本機 `library.json` 係 ignored，靠 actions/cache 傳；`npm run test:smoke` 後 `functions/_static-slugs.json` 會變 smoke 版，要再 `npm run build` 還原。Node 26 本地 build 會 OOM，用 `npx node@22.18.0 node_modules/astro/astro.js build`。
 

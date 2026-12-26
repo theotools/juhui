@@ -1,9 +1,9 @@
 ﻿name: sync-auto
 
-# 每 6 小時：採集 → 清死鏈 → build → 直接部署 Cloudflare Pages → commit 更新 library.json
-# （library.json 入咗 repo：深度抓 6 萬部成果靠 checkout 傳落去，唔會每輪被清走）
+# 每 12 小時：採集 → 清死鏈 → build → 直接部署 Cloudflare Pages（library 用 cache 傳）
+# 2026-12-26 由每 6 小時減至每 12 小時（減 Actions / build 消耗）。
 on:
-  schedule: [{ cron: '0 */6 * * *' }]
+  schedule: [{ cron: '0 */12 * * *' }]
   workflow_dispatch:
     inputs:
       max_pages:
