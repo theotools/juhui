@@ -4,6 +4,7 @@ import WatchButton from '../../components/WatchButton.astro';
 import PosterCard from '../../components/PosterCard.astro';
 import { catalog, bySlug, related, posterUrl, KINDS, linesOf } from '../../data/library';
 import { ld, titleLd, videoLd, breadcrumb } from '../../lib/jsonld';
+import { buildEpisodeDisplays } from '../../lib/episode-label';
 
 // 詳情頁（iKanPP 式 title 型頁）— SEO 收錄主力：
 //   /title/[slug]  呢頁：內容齊（海報/簡介/演員/集數）＋ indexable，sitemap 收呢度
@@ -29,6 +30,8 @@ const sub = related(item, 12);
 const uplog = (item.uplog ?? []).slice(0, 8);
 /** 選集快選：最多出 24 個 chip，多了由「立即播放」入去揀 */
 const quickEps = Array.from({ length: Math.min(maxEp, 24) }, (_, i) => i + 1);
+const epDisplays = buildEpisodeDisplays(lines, item.kind, Math.min(maxEp, 24));
+const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `第${n}集`, wide: false };
 ---
 <Base
   title={`${item.name} ${item.year ? `(${item.year}) ` : ''}线上看 — 剧汇 JUHUI`}
@@ -118,7 +121,21 @@ const quickEps = Array.from({ length: Math.min(maxEp, 24) }, (_, i) => i + 1);
         <div class="epbox" style="margin-top:14px">
           <div class="ephd"><h2>选集</h2><span class="cnt">共 {maxEp} 集</span></div>
           <div class="eps">
-            {quickEps.map((n) => <a href={`/watch/${item.slug}?ep=${n}`} data-n={n}>{n}</a>)}
+            {quickEps.map((n) => {
+              const d = displayOf(n);
+              return (
+                <a
+                  href={`/watch/${item.slug}?ep=${n}`}
+                  data-n={n}
+                  class={d.wide ? 'wide' : undefined}
+                  title={d.full}
+                  aria-label={`${d.full} — 播放`}
+                >
+                  <span class="epn">{d.main}</span>
+                  {d.note && <span class="epnote">{d.note}</span>}
+                </a>
+              );
+            })}
           </div>
           {maxEp > 24 && <p class="tmore">更多集數喺播放頁入面揀 →</p>}
         </div>

@@ -12,6 +12,7 @@
  */
 import staticSlugs from '../_static-slugs.json';
 import { rewriteSeoHead } from '../_seo';
+import { buildEpisodeDisplays, packEpisodeMeta } from '../_episode-label';
 
 interface Episode {
   n: number;
@@ -258,6 +259,15 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
   }).replace(/</g, '\\u003c');
 
   const eps = Array.from({ length: Math.min(maxEp, 60) }, (_, i) => i + 1);
+  const epDisplays = buildEpisodeDisplays(lines, t.kind, maxEp);
+  const epMetaJson = JSON.stringify(packEpisodeMeta(epDisplays)).replace(/</g, '\\u003c');
+  const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `第${n}集`, wide: false };
+  const epAnchor = (n: number, current: number) => {
+    const d = displayOf(n);
+    return `<a href="/watch/${esc(t.slug)}?ep=${n}" data-n="${n}"${d.wide ? ' class="wide"' : ''} title="${esc(d.full)}" aria-label="${esc(d.full)} — 播放"${n === current ? ' aria-current="true"' : ''}><span class="epn">${esc(d.main)}</span>${d.note ? `<span class="epnote">${esc(d.note)}</span>` : ''}</a>`;
+  };
+  const epsHtml = eps.map((n) => epAnchor(n, 1)).join('');
+  const epNowInitial = displayOf(1).full;
 
   return `
   <div class="crumb">
@@ -274,7 +284,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     data-posterpath="${esc(t.poster)}" data-status="${esc(t.status ?? '')}" data-maxep="${maxEp}">
     <video id="v" poster="${poster}" playsinline controls preload="metadata"></video>
     <div class="top">
-      <span id="epNow">正片 · 第 1 集</span>
+      <span id="epNow">正片 · ${esc(epNowInitial)}</span>
       <span class="tools">
         <span id="st">待機</span>
         <select id="qualitySel" aria-label="畫質" title="畫質" hidden></select>
@@ -362,9 +372,10 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
           }
         </div>
         <div class="eps" id="eps">
-          ${eps.map((n) => `<a href="/watch/${esc(t.slug)}?ep=${n}" data-n="${n}">${n}</a>`).join('')}
+          ${epsHtml}
         </div>
       </div>
+      <script type="application/json" id="epMeta">${epMetaJson}</script>
 
       <div>${sideAd.replace('in-side sticky-ad', 'msponsor')}</div>
       <div>${belowAd}</div>
@@ -396,6 +407,34 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
       var stage = document.querySelector('.stage');
       var slug = stage ? stage.dataset.slug : '';
       var maxEp = Number((document.querySelector('.epbox .cnt') || {}).textContent.replace(/\\D/g, '')) || 60;
+      var epMeta = JSON.parse((document.getElementById('epMeta') || {}).textContent || '{}');
+      var escEp = function (s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      };
+      var epFull = function (n) {
+        var m = epMeta[String(n)];
+        return m ? m[2] : '第' + n + '集';
+      };
+      var epAnchor = function (n, current) {
+        var m = epMeta[String(n)];
+        var main = m ? m[0] : String(n);
+        var note = m ? m[1] : '';
+        var full = m ? m[2] : '第' + n + '集';
+        var wide = m ? m[3] : 0;
+        return (
+          '<a href="/watch/' + slug + '?ep=' + n + '" data-n="' + n + '"' +
+          (wide ? ' class="wide"' : '') +
+          ' title="' + escEp(full) + '" aria-label="' + escEp(full) + ' — 播放"' +
+          (n === current ? ' aria-current="true"' : '') +
+          '><span class="epn">' + escEp(main) + '</span>' +
+          (note ? '<span class="epnote">' + escEp(note) + '</span>' : '') +
+          '</a>'
+        );
+      };
+      var currentEp = 1;
+      if (q && Number(q) >= 1) currentEp = Math.min(Number(q), maxEp);
 
       if (q && q !== '1') {
         var data = JSON.parse((document.getElementById('lineData') || {}).textContent || '[]');
@@ -404,19 +443,20 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
           if (u) data[i].url = u;
         }
         document.getElementById('lineData').textContent = JSON.stringify(data);
+        var fullQ = epFull(currentEp);
         var now = document.getElementById('epNow');
-        if (now) now.textContent = '正片 · 第 ' + q + ' 集';
+        if (now) now.textContent = '正片 · ' + fullQ;
         // tab title 同步（同 static 頁 Player 邏輯一致）
         try {
           var nm = stage.dataset.name;
-          if (nm && Number(q) > 1) document.title = nm + ' 第' + q + '集 — 剧汇 JUHUI';
+          if (nm && Number(q) > 1) document.title = nm + ' ' + fullQ + ' — 剧汇 JUHUI';
         } catch (e) {}
         document.querySelectorAll('.eps a[data-n]').forEach(function (a) {
-          a.setAttribute('aria-current', a.getAttribute('data-n') === q ? 'true' : 'false');
+          a.setAttribute('aria-current', a.getAttribute('data-n') === String(currentEp) ? 'true' : 'false');
         });
-        stage.dataset.ep = q;
+        stage.dataset.ep = String(currentEp);
         // 當前集喺第二段之後先到 → 自動切去嗰個範圍
-        var needFrom = Math.floor((Number(q) - 1) / 60) * 60 + 1;
+        var needFrom = Math.floor((currentEp - 1) / 60) * 60 + 1;
         var rngBtn = document.querySelector('.ephd .rng button[data-from="' + needFrom + '"]');
         if (rngBtn) rngBtn.click();
       }
@@ -457,7 +497,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
         if (rev) list.reverse();
         eps.innerHTML = list
           .map(function (n) {
-            return '<a href="/watch/' + slug + '?ep=' + n + '" data-n="' + n + '">' + n + '</a>';
+            return epAnchor(n, currentEp);
           })
           .join('');
       };

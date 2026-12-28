@@ -8,6 +8,7 @@ import { catalog, bySlug, related, posterUrl, KINDS, linesOf, hasRealLines } fro
 // 冇預渲染（長尾）嘅 slug 會 404 → 由 functions/watch/[slug].ts 動態接手
 // 呢頁只負責 static 嗰 600 部熱門
 import { ld, titleLd, videoLd, breadcrumb } from '../../lib/jsonld';
+import { buildEpisodeDisplays, packEpisodeMeta } from '../../lib/episode-label';
 
 export function getStaticPaths() {
   // 方案 B 輕量版：只預渲染「熱門」watch 頁（種子片 + 最新更新），令 build 頁數
@@ -40,6 +41,9 @@ for (let start = 1; start <= maxEp; start += RANGE) ranges.push([start, Math.min
 const activeRange = ranges.findIndex(([a, b]) => ep >= a && ep <= b);
 const firstRange = ranges[Math.max(0, activeRange)] ?? [1, Math.min(RANGE, maxEp)];
 const eps = Array.from({ length: firstRange[1] - firstRange[0] + 1 }, (_, i) => firstRange[0] + i);
+const epDisplays = buildEpisodeDisplays(lines, item.kind, maxEp);
+const epMetaJson = JSON.stringify(packEpisodeMeta(epDisplays)).replace(/</g, '\\u003c');
+const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `第${n}集`, wide: false };
 
 const kindLabel = KINDS[item.kind]?.label ?? '剧集';
 const sub = related(item, 6);
@@ -167,11 +171,25 @@ const sub = related(item, 6);
       )}
     </div>
     <div class="eps" id="eps">
-      {eps.map((n) => (
-        <a href={`/watch/${item.slug}?ep=${n}`} aria-current={n === ep ? 'true' : undefined} data-n={n}>{n}</a>
-      ))}
+      {eps.map((n) => {
+        const d = displayOf(n);
+        return (
+          <a
+            href={`/watch/${item.slug}?ep=${n}`}
+            aria-current={n === ep ? 'true' : undefined}
+            data-n={n}
+            class={d.wide ? 'wide' : undefined}
+            title={d.full}
+            aria-label={`${d.full} — 播放`}
+          >
+            <span class="epn">{d.main}</span>
+            {d.note && <span class="epnote">{d.note}</span>}
+          </a>
+        );
+      })}
     </div>
   </div>
+  <script type="application/json" id="epMeta" set:html={epMetaJson} />
 
   {/* 選集下面：睇完片先見到（同 Function 長尾頁同一個位） */}
   <div><AdSlot slot="watchBelow" /></div>
@@ -226,18 +244,28 @@ const sub = related(item, 6);
     // 選集範圍切換（純前端過濾，唔用 query 保持 URL 簡潔）
     const eps = document.getElementById('eps');
     const rng = document.querySelector('.ephd .rng');
+    const epMeta = JSON.parse(document.getElementById('epMeta')?.textContent || '{}');
+    const escEp = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const epAnchor = (n, current) => {
+      const m = epMeta[String(n)];
+      const main = m ? m[0] : String(n);
+      const note = m ? m[1] : '';
+      const full = m ? m[2] : `第${n}集`;
+      const wide = m ? m[3] : 0;
+      return `<a href="/watch/${slug}?ep=${n}" data-n="${n}"${wide ? ' class="wide"' : ''} title="${escEp(full)}" aria-label="${escEp(full)} — 播放"${n === current ? ' aria-current="true"' : ''}><span class="epn">${escEp(main)}</span>${note ? `<span class="epnote">${escEp(note)}</span>` : ''}</a>`;
+    };
 
     // static build 嘅 aria-current 係硬編碼 ep 1；照 ?ep= 改返高亮
     const cur = Number(new URLSearchParams(location.search).get('ep') || 0);
+    const current = cur >= 1 ? cur : 1;
     if (cur >= 1) {
-      eps?.querySelectorAll('a[data-n]').forEach((a) => {
-        const n = Number(a.getAttribute('data-n'));
-        if (n === cur) a.setAttribute('aria-current', 'true');
-        else a.removeAttribute('aria-current');
-      });
       // 如果當前集唔喺第一個範圍，自動跳去相應範圍按鈕
       const btn = rng?.querySelector<HTMLButtonElement>(`button[data-from="${Math.floor((cur - 1) / 60) * 60 + 1}"]`);
       if (btn) btn.click();
+      else eps?.querySelectorAll('a[data-n]').forEach((a) => {
+        if (Number(a.getAttribute('data-n')) === cur) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
     }
 
     const render = (from, rev) => {
@@ -245,9 +273,7 @@ const sub = related(item, 6);
       const list = [];
       for (let n = from; n < from + 60 && n <= maxEp; n++) list.push(n);
       if (rev) list.reverse();
-      eps.innerHTML = list
-        .map((n) => `<a href="/watch/${slug}?ep=${n}" data-n="${n}">${n}</a>`)
-        .join('');
+      eps.innerHTML = list.map((n) => epAnchor(n, current)).join('');
     };
 
     let rev = false;

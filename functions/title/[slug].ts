@@ -10,6 +10,7 @@
  */
 import staticSlugs from '../_static-slugs.json';
 import { rewriteSeoHead } from '../_seo';
+import { buildEpisodeDisplays } from '../_episode-label';
 
 interface Episode {
   n: number;
@@ -206,6 +207,13 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
   }).replace(/</g, '\\u003c');
 
   const quickEps = Array.from({ length: Math.min(maxEp, 24) }, (_, i) => i + 1);
+  const epDisplays = buildEpisodeDisplays(lines, t.kind, Math.min(maxEp, 24));
+  const quickHtml = quickEps
+    .map((n) => {
+      const d = epDisplays[n] ?? { n, main: String(n), full: `第${n}集`, wide: false };
+      return `<a href="/watch/${encodeURIComponent(t.slug)}?ep=${n}" data-n="${n}"${d.wide ? ' class="wide"' : ''} title="${esc(d.full)}" aria-label="${esc(d.full)} — 播放"><span class="epn">${esc(d.main)}</span>${d.note ? `<span class="epnote">${esc(d.note)}</span>` : ''}</a>`;
+    })
+    .join('');
 
   return `
   <div class="crumb">
@@ -247,7 +255,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
       ${maxEp > 1 ? `<div class="epbox" style="margin-top:14px">
         <div class="ephd"><h2>选集</h2><span class="cnt">共 ${maxEp} 集</span></div>
         <div class="eps">
-          ${quickEps.map((n) => `<a href="/watch/${encodeURIComponent(t.slug)}?ep=${n}" data-n="${n}">${n}</a>`).join('')}
+          ${quickHtml}
         </div>
         ${maxEp > 24 ? '<p class="tmore">更多集數喺播放頁入面揀 →</p>' : ''}
       </div>` : ''}
