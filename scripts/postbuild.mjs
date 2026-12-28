@@ -86,7 +86,7 @@ const run = async () => {
   // 前端篩選時並行 fetch 全部相關塊（immutable、browser 永久 cache），全庫即時過濾。
   const FACET_SIZE = 500;
   const facetIndex = {};
-  // row 格式（2026-12-17 v2 十二欄）：[slug,name,year,region,genres,rating,status,poster,views,lang,quality,episodes]
+  // row 格式（2026-12-29 v3 十三欄）：[slug,name,year,region,genres,rating,status,poster,views,lang,quality,episodes,updatedAt]
   const slimRow = (t) => [
     t.slug,
     String(t.name ?? '').slice(0, 30),
@@ -122,6 +122,7 @@ const run = async () => {
       return '';
     })(t),
     t.episodes || 0,
+    t.updatedAt || 0,
   ];
   for (const kind of ['movie', 'tv', 'anime', 'variety', 'short']) {
     const items = rows.filter((t) => t?.kind === kind);

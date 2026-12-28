@@ -41,3 +41,12 @@ export const topicFilter = <T extends { kind: string; genres?: string[]; region?
   );
 
 export const byTopicSlug = (s: string) => topics.find((t) => t.slug === s);
+
+/** 專題展示順序：高分優先（未評分排後），再新近更新／年份 */
+export const sortTopic = <T extends { rating?: number; updatedAt?: number; year?: number }>(list: T[]) =>
+  [...list].sort(
+    (a, b) =>
+      (b.rating ?? 0) - (a.rating ?? 0) ||
+      (b.updatedAt ?? 0) - (a.updatedAt ?? 0) ||
+      (b.year ?? 0) - (a.year ?? 0)
+  );

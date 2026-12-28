@@ -403,6 +403,8 @@ const deepIds = new Set(
     .filter(Boolean)
 );
 
+const archivedSlugs = new Set();
+
 for (const src of sources) {
   if (ONLY_IDS.size && !ONLY_IDS.has(src.id)) continue;
   let ok = 0;
@@ -512,6 +514,7 @@ for (const src of sources) {
         }
         if (prev) {
           if (mkey) mergeIndex.set(mkey, prev.slug);
+          if (job.archive) archivedSlugs.add(prev.slug);
           // 同片多源：按 URL 去重（聚合源／重複抓同一條線唔好再 push），撞名才加後綴
           addLines(prev, lines, src.id);
           const newEps = Math.max(prev.episodes ?? 0, eps);
@@ -520,7 +523,8 @@ for (const src of sources) {
           prev.episodes = newEps;
           if (Number(v.vod_hits) || 0) prev.views = Math.max(prev.views ?? 0, Number(v.vod_hits));
           // ── 更新進度日誌（iKanPP 式「更新进度」卡）：status 變化先記，最多 10 條 ──
-          {
+          // archive backfill 只係補舊片，唔係今日真有新集；唔好寫假更新日誌污染標題頁
+          if (!job.archive) {
             if (newStatus && newStatus !== prev.status && prev.status) {
               const day = new Date(Date.now() + 8 * 3_600_000).toISOString().slice(5, 10).replace('-', '月') + '日';
               const log = Array.isArray(prev.uplog) ? prev.uplog : [];
@@ -531,8 +535,8 @@ for (const src of sources) {
             }
           }
           prev.status = newStatus || prev.status;
-          // 集數／狀態有變 → 更新 updatedAt（本週追劇日曆靠佢分日）
-          if (changed) prev.updatedAt = now;
+          // 集數／狀態有變 → 更新 updatedAt（本週追劇日曆靠佢分日）；archive job 唔計今日更新
+          if (changed && !job.archive) prev.updatedAt = now;
           prev.lastSeen = now;
           if (job.deep || job.keep || job.archive) prev.keep = true;
           if (!prev.poster && v.vod_pic) prev.poster = posterOf(v.vod_pic);
@@ -585,15 +589,17 @@ for (const src of sources) {
             source: job.id,
             // deep 抓（經典片）／新源（首次 100 頁）／archive 深庫入庫都 keep，免受 STALE_DAYS 誤殺
             ...(job.deep || job.keep || job.archive ? { keep: true } : {}),
-            // archive 深庫新片用來源時間（vod_time_add / vod_time）做 updatedAt，避免一次過全部計今日更新
+            // archive 深庫新片用來源時間（vod_time_add / vod_time）做 updatedAt；
+            // 來源冇可靠時間就當 0（唔好 fallback now，否則舊片會被當成今日更新）
             updatedAt: (() => {
               if (!job.archive) return now;
               const ts = Number(v.vod_time_add) ? Number(v.vod_time_add) * 1000 : Date.parse(String(v.vod_time ?? '').replace(' ', 'T'));
-              return ts && ts > 0 && ts <= now + 86400_000 ? ts : now;
+              return ts && ts > 0 && ts <= now + 86400_000 ? ts : 0;
             })(),
             lastSeen: now,
           });
           if (mkey) mergeIndex.set(mkey, key);
+          if (job.archive) archivedSlugs.add(key);
           ok++;
         }
       }
@@ -644,7 +650,7 @@ for (const t of old) {
     const newEps = hit.episodes ?? 0;
     const statusChanged = !!(hit.status && t.status && hit.status !== t.status);
     const epsGrew = newEps > oldEps;
-    if (statusChanged || epsGrew) {
+    if ((statusChanged || epsGrew) && !archivedSlugs.has(hit.slug)) {
       hit.updatedAt = now;
       if (statusChanged && hit.status) {
         const day = new Date(Date.now() + 8 * 3_600_000).toISOString().slice(5, 10).replace('-', '月') + '日';

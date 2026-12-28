@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { topics, topicFilter } from '../../data/topics';
+import { topics, topicFilter, sortTopic } from '../../data/topics';
 import { byKind, posterUrl } from '../../data/library';
 ---
 <Base title="精選專題 — 劇匯 JUHUI" desc="編輯部策展的主題片單：年度熱播、燒腦懸疑、高分電影同人氣綜藝。">
@@ -11,7 +11,7 @@ import { byKind, posterUrl } from '../../data/library';
 
   <div class="tpc">
     {topics.map((t) => {
-      const all = topicFilter(t, byKind(t.kind));
+      const all = sortTopic(topicFilter(t, byKind(t.kind)));
       const first = all[0];
       const n = all.length;
       return (

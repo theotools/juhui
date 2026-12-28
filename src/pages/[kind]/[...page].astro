@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import PosterCard from '../../components/PosterCard.astro';
 import Pager from '../../components/Pager.astro';
-import { KINDS, KIND_KEYS, byKind } from '../../data/library';
+import { KINDS, KIND_KEYS, byKind, byKindFresh } from '../../data/library';
 import { ld, itemList } from '../../lib/jsonld';
 
 const PAGE_SIZE = 24;
@@ -23,7 +23,9 @@ export function getStaticPaths() {
 const kind = Astro.params.kind as (typeof KIND_KEYS)[number];
 const page = Number((Astro.props as { page: number }).page || 1);
 const meta = KINDS[kind];
-const all = byKind(kind);
+/** 分類頁預設「最新更新」：build 時先按 updatedAt 全分類排序，再切當頁；
+ *  以前直接用 catalog 原順序，手寫 seed 永遠霸住頭幾位。 */
+const all = byKindFresh(kind);
 const totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
 const slice = all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
@@ -88,7 +90,10 @@ const QUALITIES = ['全部', ...[...qCount.entries()].sort((a, b) => b[1] - a[1]
 // 年份：近六年逐年＋更早
 const thisYear = new Date().getFullYear();
 const yearCount = new Map<number, number>();
-for (const t of all) if (t.year >= thisYear - 6) yearCount.set(t.year, (yearCount.get(t.year) ?? 0) + 1);
+for (const t of all) {
+  // 只收合理年份；來源亂填 2030／2028 等未來年份唔好出 chip
+  if (t.year >= thisYear - 6 && t.year <= thisYear) yearCount.set(t.year, (yearCount.get(t.year) ?? 0) + 1);
+}
 const YRS = [
   '全部',
   ...[...yearCount.entries()].sort((a, b) => b[0] - a[0]).map(([y]) => String(y)),
@@ -217,8 +222,8 @@ const STATES = ['全部', '连载中', '已完结'];
     const KIND2: Record<string, string> = { 剧集: 'tv', 电影: 'movie', 短剧: 'short', 动漫: 'anime', 综艺: '综艺' };
 
     /** facet chunk 緩存（同一頁面 session 內篩完又篩唔使重新下載） */
-    // row 十二欄：[slug,name,year,region,genres,rating,status,poster,views,lang,quality,episodes]
-    type Row = [string, string, number, string, string, number, string, string, number, string, string, number];
+    // row 十三欄：[slug,name,year,region,genres,rating,status,poster,views,lang,quality,episodes,updatedAt]
+    type Row = [string, string, number, string, string, number, string, string, number, string, string, number, number];
     let facetCache: Row[] | null = null;
 
     /**
@@ -236,10 +241,12 @@ const STATES = ['全部', '连载中', '已完结'];
     };
     const regionBuckets = (chip: string): string[] => REGION_MAP[chip] ?? [chip];
 
-    async function crossFill(state: Record<string, string>) {
+    async function crossFill(state: Record<string, string>, force = false) {
       if (!crossGrid || !crossHint || !mainGrid) return;
       const noFilter = Object.values(state).every((v) => !v || v === '全部');
-      if (noFilter) {
+      const sortKey = document.querySelector('#sorts [data-sort].on')?.getAttribute('data-sort') ?? '最新更新';
+      const fullForSort = sortKey !== '最新更新';
+      if (noFilter && !force && !fullForSort) {
         crossGrid.style.display = 'none';
         crossGrid.innerHTML = '';
         mainGrid.style.display = '';
@@ -308,17 +315,27 @@ const STATES = ['全部', '连载中', '已完结'];
             hits = old
               .filter((x) => x.k === kindKey)
               .filter((x) => !buckets || buckets.includes(x.r))
-              .map((x) => [x.s, x.n, x.y, x.r, x.g, x.sc, x.st, x.p, 0, '', '', 0] as Row);
+              .map((x) => [x.s, x.n, x.y, x.r, x.g, x.sc, x.st, x.p, 0, '', '', 0, 0] as Row);
           }
         } catch {}
       }
 
-      // 排序都要跟：評分最高 / 最多播放 / 最新更新（年份 fallback）
-      const sortKey = document.querySelector('#sorts [data-sort].on')?.getAttribute('data-sort') ?? '最新更新';
+      // 排序都要跟：評分最高 / 最多播放 / 最新更新（updatedAt → 年份 → 評分）
       const num = (r: Row, i: number) => Number(r[i]) || 0;
       if (sortKey === '评分最高') hits.sort((a, b) => num(b, 5) - num(a, 5));
       else if (sortKey === '最多播放') hits.sort((a, b) => num(b, 8) - num(a, 8) || num(b, 5) - num(a, 5));
-      else hits.sort((a, b) => num(b, 2) - num(a, 2) || num(b, 5) - num(a, 5));
+      else hits.sort((a, b) => num(b, 12) - num(a, 12) || num(b, 2) - num(a, 2) || num(b, 5) - num(a, 5));
+
+      if (!hits.length && noFilter) {
+        // facet 未載入／smoke build：還原 build 已排好嘅靜態頁，唔好假裝 0 結果
+        crossGrid.style.display = 'none';
+        crossGrid.innerHTML = '';
+        mainGrid.style.display = '';
+        pagerEl && (pagerEl.style.display = '');
+        if (crossHint) crossHint.style.display = 'none';
+        setPageCount([...mainGrid.querySelectorAll<HTMLElement>(':scope > .card')].length);
+        return;
+      }
 
       setFullCount(hits.length);
 
@@ -420,13 +437,13 @@ const STATES = ['全部', '连载中', '已完结'];
       document
         .querySelector('[data-filters]')
         ?.dispatchEvent(new CustomEvent('sort', { detail: b.dataset.sort ?? '' }));
-      // crossGrid 開住嘅話都要跟新排序重 render（否則只排到主 grid）
-      if (crossGrid && getComputedStyle(crossGrid).display !== 'none') {
+      // 排序 chip：同組只留一個 .on，再派 sort 事件；之後一律交返 crossFill 決定
+      // （「最新更新」＋冇 filter 會還原 build 已排好嘅靜態分頁；其他排序用全庫 facet 全局排）
+      {
         const state: Record<string, string> = {};
         document.querySelectorAll<HTMLElement>('[data-facet].on').forEach((x) => {
           state[x.dataset.facet ?? ''] = (x.dataset.value ?? x.textContent ?? '').trim();
         });
-        // facetCache 已有資料 — 只係重新 sort+render，唔會再拉 chunk
         crossFill(state);
       }
     });

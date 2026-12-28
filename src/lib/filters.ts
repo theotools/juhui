@@ -115,12 +115,12 @@ export function bindFilters(opts: { grid?: string; count?: string; empty?: strin
     const cards = cardsOf();
     const num = (c: HTMLElement, k: string) => Number(c.dataset[k]) || 0;
 
-    // 註：data-sort 值係簡體（['最新更新','评分最高','最多播放']），比對要用同一套字
+    // 最新更新：真實 updatedAt → 年份 → 評分
+    const updated = (c: HTMLElement) => Number(c.dataset.updated) || 0;
     const sorted = cards.sort((a, b) => {
       if (key === '评分最高') return num(b, 'rating') - num(a, 'rating');
       if (key === '最多播放') return num(b, 'views') - num(a, 'views');
-      // 最新更新：年份 → 評分
-      return num(b, 'year') - num(a, 'year') || num(b, 'rating') - num(a, 'rating');
+      return updated(b) - updated(a) || num(b, 'year') - num(a, 'year') || num(b, 'rating') - num(a, 'rating');
     });
     for (const c of sorted) grid.appendChild(c);
     apply();

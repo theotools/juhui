@@ -15,7 +15,7 @@ const KINDS = new Set(['tv', 'movie', 'anime', 'variety', 'short']);
 const KINDS_ALL = ['tv', 'movie', 'anime', 'variety', 'short'];
 
 /** row = [slug,name,year,region,genres(join,),rating,status,poster,views,lang,quality,episodes] */
-type FacetRow = [string, string, number, string, string, number, string, string, number, string, string, number];
+type FacetRow = [string, string, number, string, string, number, string, string, number, string, string, number, number];
 
 const cache = new Map<string, { at: number; rows: FacetRow[] }>();
 const TTL = 10 * 60_000;
@@ -71,7 +71,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       kind,
       total,
       limit,
-      note: '試用版只回每個 kind 第一塊（頭 500 部）入面嘅資料；標準 plan 回全庫 78,000+ 部、可按 kind / region / genre / year 篩選、分頁。',
+      note: '試用版只回每個 kind 第一塊（頭 500 部）入面嘅資料；標準 plan 回全庫、可按 kind / region / genre / year 篩選、分頁。',
       schema: {
         slug: 'string — /title/<slug> 同 /watch/<slug> 用',
         name: 'string',

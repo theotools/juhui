@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PosterCard from '../../components/PosterCard.astro';
-import { topics, byTopicSlug, topicFilter } from '../../data/topics';
+import { topics, byTopicSlug, topicFilter, sortTopic } from '../../data/topics';
 import { byKind } from '../../data/library';
 import { ld, breadcrumb, itemList } from '../../lib/jsonld';
 
@@ -11,7 +11,7 @@ export function getStaticPaths() {
 
 const t = byTopicSlug(Astro.params.slug!)!;
 /** 專題係策展位，唔係全量列表——限 60 部，其餘叫用戶去分類頁 */
-const all = topicFilter(t, byKind(t.kind));
+const all = sortTopic(topicFilter(t, byKind(t.kind)));
 const list = all.slice(0, 60);
 const site = Astro.site?.origin ?? 'https://juhuitv.app';
 ---

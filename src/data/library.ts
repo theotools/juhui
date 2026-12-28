@@ -123,6 +123,24 @@ export const seedSlugs = seedCatalog.map((t) => t.slug);
 export const bySlug = (s: string) => catalog.find((t) => t.slug === s);
 export const byKind = (k: Kind | string) => catalog.filter((t) => t.kind === k);
 
+/** 分類頁「最新更新」排序：updatedAt → 年份 → 評分；build 時每個 kind 只排一次（globalThis cache） */
+const freshCmp = (a: Title, b: Title) =>
+  (b.updatedAt ?? 0) - (a.updatedAt ?? 0) ||
+  b.year - a.year ||
+  (b.rating ?? 0) - (a.rating ?? 0) ||
+  a.name.localeCompare(b.name);
+const freshG = globalThis as typeof globalThis & { __juhuiFreshByKind?: Map<string, Title[]> };
+const freshCache = (freshG.__juhuiFreshByKind ??= new Map<string, Title[]>());
+export const byKindFresh = (k: Kind | string) => {
+  const key = String(k);
+  let out = freshCache.get(key);
+  if (!out) {
+    out = [...byKind(key)].sort(freshCmp);
+    freshCache.set(key, out);
+  }
+  return out;
+};
+
 /** 採集源有 2202/2032 呢啲亂填年份＋冇海報嘅殘缺資料 — 首頁／榜單推薦一律過濾
  *  另外要求「至少一條健康線路」（probe 標記 dead 嘅唔推，避免用戶撳入去播唔到） */
 export const curated = (list: Title[]) => {

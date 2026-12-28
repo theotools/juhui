@@ -44,6 +44,9 @@ jobs:
           fi
 
 
+      - name: 清理片庫時間資料
+        run: node scripts/clean-library.mjs
+
       - name: 採集
         env:
           MAX_PAGES: ${{ github.event.inputs.max_pages || '40' }}

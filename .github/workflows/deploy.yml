@@ -44,6 +44,9 @@ jobs:
         run: |
           node -e "const z=require('zlib'),f=require('fs');const p='src/data/generated/library.json';const seed=JSON.parse(z.gunzipSync(f.readFileSync('src/data/generated/library-seed.json.gz')).toString('utf8'));let cur=[];try{cur=JSON.parse(f.readFileSync(p,'utf8'))}catch{};if(cur.length<seed.length){console.log('library cache',cur.length,'< seed',seed.length,'→ 用 repo 種子');f.writeFileSync(p,JSON.stringify(seed));}else{console.log('library cache:',cur.length,'部 (seed',seed.length+')');}"
 
+      - name: 清理片庫時間資料
+        run: node scripts/clean-library.mjs
+
       - name: Build
         run: npm run build
         env:

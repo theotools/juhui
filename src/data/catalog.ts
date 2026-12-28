@@ -169,7 +169,7 @@ export const seedCatalog: Title[] = [
   { slug: 'houhui', kind: 'variety', name: '后会友期', nameTw: '後會友期', year: 2026, rating: 7.0, status: '更新至20261127期', episodes: 12,
     genres: ['真人秀'], region: '华语', poster: 'pH1zpLMuagE8wji4kg3SEJ1RB3.jpg',
     synopsis: '四组许久未见的朋友集体旅行，在极致美景中重新面对友情。' },
-  { slug: 'xianzai', kind: 'variety', name: '现在就出发', nameTw: '現在就出發', year: 2023, rating: 7.5, status: '更新至20261107期', episodes: 20,
+  { slug: 'xianzai', kind: 'variety', name: '现在就出发', nameTw: '現在就出發', year: 2026, rating: 7.5, status: '更新至20261203期', episodes: 92,
     genres: ['旅行', '真人秀'], region: '华语', poster: 'uEoAOCIm4W275u00vx6UmhW6ruA.jpg',
     synopsis: '一群朋友说走就走，把目的地交给抽签。' },
   { slug: 'mogu', kind: 'variety', name: '魔鬼的计谋：死亡重启', nameTw: '魔鬼的計謀：死亡重啟', year: 2026, rating: 7.5, status: '全14集', episodes: 14,

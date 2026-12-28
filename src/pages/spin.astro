@@ -1,10 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
+import { stats } from '../data/library';
+
+const totalText = stats().total.toLocaleString('en-US');
 
 /**
  * 今晚睇乜 — 老虎機（Phase 1，2026-12-20）
  *
- * 定位：唔係抽獎遊戲，係用 78,000 部真可播片做嘅「決定機器」——
+ * 定位：唔係抽獎遊戲，係用全站真可播片做嘅「決定機器」——
  * 解決「太多，揀唔到」。獨立頁（noindex、唔入 sitemap），
  * 入口只有首頁 hero 下面條幼 bar + 手機 dock 第 6 格。
  *
@@ -14,7 +17,7 @@ import Base from '../layouts/Base.astro';
 ---
 <Base
   title="今晚睇乜 — 老虎機 · 剧汇 JUHUI"
-  desc="三軸一轉，由 78,000 部真可播片入面幫你揀一部。每日 3 次，連續 7 日加次數，唔使登入。"
+  desc={`三軸一轉，由全站 ${totalText} 部作品入面幫你揀一部。每日 3 次，連續 7 日加次數，唔使登入。`}
   noindex
 >
   <div class="spinpage">
@@ -95,7 +98,7 @@ import Base from '../layouts/Base.astro';
     </section>
 
     <div class="spinnote">
-      <b>點解要老虎機？</b> 78,000 部唔係優勢，係負擔。呢部機器只抽「有海報、有評分、有活線路」嘅片；
+      <b>點解要老虎機？</b> {totalText} 部作品唔係優勢，係負擔。呢部機器只抽「有海報、有評分、有活線路」嘅片；
       額度存喺你部機（localStorage），唔使登入、唔使交 email。連續 7 日每日嚟抽一次，翌日額度 +1（上限 5 次）。
     </div>
   </div>

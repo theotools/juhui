@@ -51,6 +51,9 @@ jobs:
           fi
 
 
+      - name: 清理片庫時間資料
+        run: node scripts/clean-library.mjs
+
       - name: 增量採集（最近 24 小時）
         env:
           INCREMENTAL_HOURS: '24'
