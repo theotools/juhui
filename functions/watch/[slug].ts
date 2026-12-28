@@ -11,6 +11,7 @@
  * 冇新 dependency，全部 Pages Functions 原生。
  */
 import staticSlugs from '../_static-slugs.json';
+import { rewriteSeoHead } from '../_seo';
 
 interface Episode {
   n: number;
@@ -233,12 +234,12 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     '@type': t.kind === 'movie' ? 'Movie' : 'TVSeries',
     name: t.name,
     alternateName: t.nameTw || undefined,
-    url: `${site}/watch/${t.slug}`,
+    url: `${site}/title/${t.slug}`,
     // 縮圖用自己 /img 代理（採集源直鏈有防盜鏈，Google 抓唔到 → GSC「無法取得縮圖」）
     image: thumb,
     datePublished: t.year ? `${t.year}-01-01` : undefined,
     genre: t.genres ?? [],
-    inLanguage: 'zh-Hans',
+    inLanguage: 'zh-Hant',
     description: t.synopsis || undefined,
   }).replace(/</g, '\\u003c');
 
@@ -248,12 +249,12 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     '@type': 'VideoObject',
     name: t.name,
     alternateName: t.nameTw || undefined,
-    description: t.synopsis || `${t.name} 高清线上看`,
+    description: t.synopsis || `${t.name} 高清線上睇`,
     thumbnailUrl: [thumb],
     uploadDate: new Date((t as { updatedAt?: number }).updatedAt ?? Date.parse(`${t.year || '2026'}-01-01`)).toISOString(),
     embedUrl: `${site}/watch/${t.slug}`,
-    url: `${site}/watch/${t.slug}`,
-    inLanguage: 'zh-Hans',
+    url: `${site}/title/${t.slug}`,
+    inLanguage: 'zh-Hant',
   }).replace(/</g, '\\u003c');
 
   const eps = Array.from({ length: Math.min(maxEp, 60) }, (_, i) => i + 1);
@@ -575,19 +576,16 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const chunk = idx >= 0 ? chunkCache.get(idx) ?? [] : [];
   const main = renderMain(title, chunk, url.origin);
 
-  // replace title / desc / main；並補 og:image／twitter:image（static 頁由 Base.astro image prop 出，呢邊手動同步）
+  // replace title / desc / canonical / schema / og；並補 og:image／twitter:image
   const thumb = `${url.origin}/img/ext?u=${encodeURIComponent(title.poster)}`;
-  // iKanPP 模式：播放頁 noindex＋canonical 指向 title 型詳情頁（收錄主力喺 /title/）
-  const seoMeta = `<meta name="robots" content="noindex,nofollow" />\n<link rel="canonical" href="${url.origin}/title/${encodeURIComponent(slug)}" />`;
-  const ogMeta = `<meta property="og:image" content="${thumb}" />\n<meta name="twitter:image" content="${thumb}" />`;
+  const canonical = `${url.origin}/title/${encodeURIComponent(slug)}`;
+  const metaTitle = `${title.name} 線上看 — 劇匯 JUHUI`;
+  const metaDesc = title.synopsis || `${title.name} 高清線上睇`;
   // 補返被 replace <main> 剝走嘅 module script（Player/WatchButton）— 冇就停低播唔到
   const modTags = moduleScripts.map((src) => `<script type="module" src="${src}"></script>`).join("\n");
-  let html = s
-    .replace(/<title>.*?<\/title>/, `<title>${esc(title.name)} 线上观看 — 剧汇 JUHUI</title>`)
-    .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(title.synopsis || `${title.name} 高清线上观看`)}"`)
-    .replace(/<link rel="canonical" href="[^"]*"/, seoMeta)
-    .replace(/<meta name="twitter:card" content="summary_large_image" \/>/, `<meta name="twitter:card" content="summary_large_image" />\n${ogMeta}`)
-    .replace(/<main>([\s\S]*?)<\/main>/, `<main>${main}${modTags}</main>`);
+  // iKanPP 模式：播放頁 noindex＋canonical 指向 title 型詳情頁（收錄主力喺 /title/）
+  let html = rewriteSeoHead(s, { title: metaTitle, desc: metaDesc, canonical, image: thumb, noindex: true });
+  html = html.replace(/<main>([\s\S]*?)<\/main>/, () => `<main>${main}${modTags}</main>`);
 
   return new Response(html, {
     headers: {

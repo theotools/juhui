@@ -139,6 +139,8 @@ export const sources = [
     apis: [
       'https://www.moduzy.com/api.php/provide/vod',
       'https://www.mdzyapi.com/api.php/provide/vod/',
+      // 2026-12-28 實測：主域 moduzy.com timeout，caiji.moduapi.cc API 0.6–1.0s、m3u8/ts 9/9
+      'https://caiji.moduapi.cc/api.php/provide/vod',
     ],
     weight: 4,
   },
@@ -327,6 +329,33 @@ export const sources = [
     apis: ['https://zuidazy.me/api.php/provide/vod/', 'https://api.niuniuzy.me/api.php/provide/vod/'],
     weight: 7,
     pages: 60,
+    keep: true,
+  },
+  /**
+   * 纯净資源 — 2026-12-28 新增：129,416 部；API detail 0.4–1.8s，
+   * 經本站 /m3u8 proxy 實測 m3u8+ts 9/9、中位 394KB/s（快過 changzhang）。
+   * ⚠️ 唔支援 year= filter（會忽略參數回全庫），舊片 archive 要用深頁 crawl。
+   * 同名抽樣同現庫約 72% 重複；同母公司 闪电 樣本只有 28% 重複，兩邊都值得加。
+   */
+  {
+    id: 'chunjing',
+    name: '纯净资源',
+    api: 'https://api.wsyzy.net/api.php/provide/vod',
+    weight: 8,
+    pages: 100,
+    keep: true,
+  },
+  /**
+   * 闪电資源 — 2026-12-28 新增：127,528 部；API detail 0.4–0.6s、m3u8/ts 9/9、
+   * 中位 394KB/s；分類同纯净幾乎一樣但片庫只有約 28% 重疊。
+   * ⚠️ 唔支援 year= filter。
+   */
+  {
+    id: 'shandian',
+    name: '闪电资源',
+    api: 'https://shandianzy.com/api.php/provide/vod',
+    weight: 8,
+    pages: 100,
     keep: true,
   },
 ];

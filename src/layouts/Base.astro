@@ -81,7 +81,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDesc} />
-    <meta property="og:url" content={new URL(path, site).href} />
+    <meta property="og:url" content={canonHref} />
     <meta property="og:site_name" content="劇匯 JUHUI" />
     <meta name="twitter:card" content="summary_large_image" />
     {image && <meta property="og:image" content={image} />}

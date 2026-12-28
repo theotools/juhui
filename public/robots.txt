@@ -30,17 +30,39 @@ Crawl-delay: 3
 
 # AI 爬蟲：歡迎嚟（訓練數據同回答都會引用，等於免費宣傳）
 # 但唔准拎 /img/ 圖 — 每張都係一個 Function request，quota 唔夠燒
+# 注意：有自己 user-agent group 就唔會繼承上面 * 嘅規則，工具位要逐個 group 再寫一次。
 User-agent: GPTBot
 Allow: /
 Disallow: /img/
+Disallow: /search
+Disallow: /me
+Disallow: /live
+Disallow: /spin
+Disallow: /admin
+Disallow: /api/
+Disallow: /track
 Crawl-delay: 10
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /img/
+Disallow: /search
+Disallow: /me
+Disallow: /live
+Disallow: /spin
+Disallow: /admin
+Disallow: /api/
+Disallow: /track
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /img/
+Disallow: /search
+Disallow: /me
+Disallow: /live
+Disallow: /spin
+Disallow: /admin
+Disallow: /api/
+Disallow: /track
 
 Sitemap: https://juhuitv.app/sitemap-index.xml

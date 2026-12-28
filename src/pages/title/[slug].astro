@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import WatchButton from '../../components/WatchButton.astro';
 import PosterCard from '../../components/PosterCard.astro';
 import { catalog, bySlug, related, posterUrl, KINDS, linesOf } from '../../data/library';
-import { ld, titleLd, breadcrumb } from '../../lib/jsonld';
+import { ld, titleLd, videoLd, breadcrumb } from '../../lib/jsonld';
 
 // 詳情頁（iKanPP 式 title 型頁）— SEO 收錄主力：
 //   /title/[slug]  呢頁：內容齊（海報/簡介/演員/集數）＋ indexable，sitemap 收呢度
@@ -38,6 +38,10 @@ const quickEps = Array.from({ length: Math.min(maxEp, 24) }, (_, i) => i + 1);
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={ld(titleLd(site, item))} />
+    <script
+      type="application/ld+json"
+      set:html={ld(videoLd(site, item, `/title/${encodeURIComponent(item.slug)}`))}
+    />
     <script
       type="application/ld+json"
       set:html={ld(

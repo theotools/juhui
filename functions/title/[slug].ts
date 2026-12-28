@@ -9,6 +9,7 @@
  * 其餘幾萬部打嚟呢度讀 /lib/index.json＋chunk render。
  */
 import staticSlugs from '../_static-slugs.json';
+import { rewriteSeoHead } from '../_seo';
 
 interface Episode {
   n: number;
@@ -173,8 +174,8 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     image: thumb,
     datePublished: t.year ? `${t.year}-01-01` : undefined,
     genre: t.genres ?? [],
-    inLanguage: 'zh-Hans',
-    description: t.synopsis || `${t.name} 高清线上看`,
+    inLanguage: 'zh-Hant',
+    description: t.synopsis || `${t.name} 高清線上看`,
     ...(t.rating
       ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: t.rating, bestRating: 10, ratingCount: 1 } }
       : {}),
@@ -184,10 +185,24 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '首页', item: `${site}/` },
+      { '@type': 'ListItem', position: 1, name: '首頁', item: `${site}/` },
       { '@type': 'ListItem', position: 2, name: kindLabel, item: `${site}/${t.kind}` },
       { '@type': 'ListItem', position: 3, name: t.name, item: `${site}/title/${t.slug}` },
     ],
+  }).replace(/</g, '\\u003c');
+
+  // VideoObject 放喺 indexable 嘅 title 頁（watch 頁係 noindex）
+  const videoLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: t.name,
+    alternateName: t.nameTw || undefined,
+    description: t.synopsis || `${t.name} 高清線上看`,
+    thumbnailUrl: [thumb],
+    uploadDate: new Date((t as { updatedAt?: number }).updatedAt ?? Date.parse(`${t.year || '2026'}-01-01`)).toISOString(),
+    embedUrl: `${site}/watch/${t.slug}`,
+    url: `${site}/title/${t.slug}`,
+    inLanguage: 'zh-Hant',
   }).replace(/</g, '\\u003c');
 
   const quickEps = Array.from({ length: Math.min(maxEp, 24) }, (_, i) => i + 1);
@@ -276,6 +291,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
   </div>
 
   <script type="application/ld+json">${ld}</script>
+  <script type="application/ld+json">${videoLd}</script>
   <script type="application/ld+json">${breadcrumb}</script>`;
 };
 
@@ -301,18 +317,13 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const main = renderMain(title, chunk, url.origin);
 
   const thumb = `${url.origin}/img/ext?u=${encodeURIComponent(title.poster)}`;
-  const ogMeta = `<meta property="og:image" content="${thumb}" />\n<meta name="twitter:image" content="${thumb}" />`;
+  const canonical = `${url.origin}/title/${encodeURIComponent(slug)}`;
+  const metaTitle = `${title.name}${title.year ? ` (${title.year})` : ''} 線上看 — 劇匯 JUHUI`;
+  const metaDesc = title.synopsis || `${title.name} 高清線上看`;
   // 補返被 replace <main> 剝走嘅 module script（同 watch Function 同一機制）
   const modTags = moduleScripts.map((src) => `<script type="module" src="${src}"></script>`).join('\n');
-  let html = s
-    .replace(/<title>.*?<\/title>/, `<title>${esc(title.name)} ${title.year ? `(${title.year}) ` : ''}线上看 — 剧汇 JUHUI</title>`)
-    .replace(
-      /<meta name="description" content="[^"]*"/,
-      `<meta name="description" content="${esc(title.synopsis || `${title.name} 高清线上看`)}"`
-    )
-    .replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${url.origin}/title/${encodeURIComponent(slug)}"`)
-    .replace(/<meta name="twitter:card" content="summary_large_image" \/>/, `<meta name="twitter:card" content="summary_large_image" />\n${ogMeta}`)
-    .replace(/<main>([\s\S]*?)<\/main>/, `<main>${main}${modTags}</main>`);
+  let html = rewriteSeoHead(s, { title: metaTitle, desc: metaDesc, canonical, image: thumb });
+  html = html.replace(/<main>([\s\S]*?)<\/main>/, () => `<main>${main}${modTags}</main>`);
 
   return new Response(html, {
     headers: {

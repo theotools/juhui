@@ -48,7 +48,7 @@ export const titleLd = (site: string, t: TitleLike) => ({
   image: `${site}/img/ext?u=${encodeURIComponent(t.poster)}`,
   datePublished: t.year ? `${t.year}-01-01` : undefined,
   genre: t.genres,
-  inLanguage: 'zh-Hans',
+  inLanguage: 'zh-Hant',
   description: t.synopsis,
   ...(t.rating
     ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: t.rating, bestRating: 10, ratingCount: 1 } }
@@ -60,17 +60,17 @@ export const titleLd = (site: string, t: TitleLike) => ({
  * 冇呢個 GSC video report 就靠 og:image 之類硬估，抓唔到縮圖就出「無法取得縮圖／縮圖是透明的」通知。
  * thumbnailUrl 一定要係我哋自己 proxy 嘅 JPEG（唔好採集源直鏈）。
  */
-export const videoLd = (site: string, t: TitleLike) => ({
+export const videoLd = (site: string, t: TitleLike, pagePath?: string) => ({
   '@context': 'https://schema.org',
   '@type': 'VideoObject',
   name: t.name,
   alternateName: t.nameTw || undefined,
-  description: t.synopsis || `${t.name} 高清线上看`,
+  description: t.synopsis || `${t.name} 高清線上睇`,
   thumbnailUrl: [`${site}/img/ext?u=${encodeURIComponent(t.poster)}`],
   uploadDate: new Date((t as { updatedAt?: number }).updatedAt ?? Date.parse(`${t.year || '2026'}-01-01`)).toISOString(),
   embedUrl: `${site}/watch/${t.slug}`,
-  url: `${site}/watch/${t.slug}`,
-  inLanguage: 'zh-Hans',
+  url: pagePath ? `${site}${pagePath}` : `${site}/watch/${t.slug}`,
+  inLanguage: 'zh-Hant',
 });
 
 export const itemList = (site: string, list: { slug: string; name: string }[]) => ({

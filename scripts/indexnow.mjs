@@ -12,10 +12,26 @@
  *   1. 每次部署新 sitemap → 攞最近 100 條 URL
  *   2. POST 去 api.indexnow.org（一個 endpoint 幫你 fan out 去全部支援引擎）
  */
-const site = (process.env.SITE ?? 'https://juhui.pages.dev').replace(/\/$/, '');
-const key = process.env.INDEXNOW_KEY ?? '';
+import { readdirSync, readFileSync } from 'node:fs';
 
-// 冇 key（例如本機試跑）→ 靜靜跳過，唔會炸 deploy
+const site = (process.env.SITE || 'https://juhuitv.app').replace(/\/$/, '');
+
+/** IndexNow key 係公開驗證碼（public/{key}.txt）；workflow 冇傳 env 時自動由 repo 搵返 */
+function resolveKey() {
+  if (process.env.INDEXNOW_KEY) return process.env.INDEXNOW_KEY;
+  try {
+    const hit = readdirSync('public').find((f) => /^[a-f0-9]{32}\.txt$/i.test(f));
+    if (hit) return hit.replace(/\.txt$/i, '');
+  } catch {}
+  try {
+    const m = readFileSync('wrangler.toml', 'utf8').match(/INDEXNOW_KEY\s*=\s*"([^"]+)"/);
+    if (m?.[1]) return m[1];
+  } catch {}
+  return '';
+}
+const key = resolveKey();
+
+// 真係搵唔到 key（例如 standalone 試跑）→ 靜靜跳過，唔會炸 deploy
 if (!key) {
   console.log('indexnow: 冇 INDEXNOW_KEY，跳過');
   process.exit(0);

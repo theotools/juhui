@@ -8,21 +8,11 @@
  *
  * SSRF 防護：擋私有 IP、可選 host 白名單。
  */
+import { assertSafeUrl, fetchWithRedirects, parseAllowHosts, type FetchInit } from './_guard';
+
 interface Env {
   ALLOW_HOSTS?: string;
 }
-
-const PRIVATE = [
-  /^localhost$/i,
-  /^127\./,
-  /^10\./,
-  /^192\.168\./,
-  /^172\.(1[6-9]|2\d|3[01])\./,
-  /^169\.254\./,
-  /^0\./,
-  /^\[?::1\]?$/,
-  /\.local$/i,
-];
 
 const M3U8 = 'application/vnd.apple.mpegurl';
 const CORS: Record<string, string> = {
@@ -114,20 +104,7 @@ const enc = (u: string) => encodeURIComponent(u);
 const proxied = (u: string) => `/m3u8?u=${enc(u)}`;
 
 function guard(raw: string, env: Env): URL {
-  const u = new URL(raw);
-  if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error('protocol');
-  if (PRIVATE.some((re) => re.test(u.hostname))) throw new Error('private host');
-
-  const allow = String(env.ALLOW_HOSTS ?? '')
-    .split(',')
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-
-  if (allow.length) {
-    const h = u.hostname.toLowerCase();
-    if (!allow.some((a) => h === a || h.endsWith(`.${a}`))) throw new Error('host not allowed');
-  }
-  return u;
+  return assertSafeUrl(raw, parseAllowHosts(env.ALLOW_HOSTS));
 }
 
 /** 改寫 m3u8：URI="..." 同所有非註解行（分包 / key / init） */
@@ -179,36 +156,47 @@ async function handle({ request, env }: Parameters<PagesFunction<Env>>[0], head:
   if (cached) return cached;
 
   let up: Response;
+  let finalUrl = target;
   try {
     const spoof = spoofFor(target);
+    const allow = parseAllowHosts(env.ALLOW_HOSTS);
     const tryFetch = (ref: string) =>
-      fetch(target.href, {
-        method: head ? 'HEAD' : 'GET',
-        headers: {
-          Referer: ref,
-          Origin: new URL(ref).origin,
-          'User-Agent': spoof.ua ?? request.headers.get('user-agent') ?? 'Mozilla/5.0',
-          Accept: '*/*',
-          ...(range ? { Range: range } : {}),
-        },
-        redirect: 'follow',
-        cf: {
-          cacheEverything: true,
-          cacheTtlByStatus: { '200-299': 3600, '301-302': 60, '404': 30, '500-599': 10 },
-        },
-      } as RequestInit);
+      fetchWithRedirects(
+        target.href,
+        {
+          method: head ? 'HEAD' : 'GET',
+          headers: {
+            Referer: ref,
+            Origin: new URL(ref).origin,
+            'User-Agent': spoof.ua ?? request.headers.get('user-agent') ?? 'Mozilla/5.0',
+            Accept: '*/*',
+            ...(range ? { Range: range } : {}),
+          },
+          cf: {
+            cacheEverything: true,
+            cacheTtlByStatus: { '200-299': 3600, '301-302': 60, '404': 30, '500-599': 10 },
+          },
+        } as FetchInit,
+        allow
+      );
 
-    up = await tryFetch(spoof.referer);
+    let out = await tryFetch(spoof.referer);
 
     // 播放列表子檔有時校「播放頁 referer」更嚴：403 就用 target 目錄／上層 URL 再試一次
-    if (up.status === 403) {
+    if (out.res.status === 403) {
       const alt = new URL('.', target.href).href;
       try {
         const retry = await tryFetch(alt);
-        if (retry.ok || retry.status === 206) up = retry;
+        if (retry.res.ok || retry.res.status === 206) out = retry;
       } catch {}
     }
-  } catch {
+    up = out.res;
+    finalUrl = out.url;
+  } catch (e) {
+    const msg = (e as Error).message;
+    if (msg === 'private host' || msg === 'host not allowed' || msg === 'protocol' || msg === 'bad url') {
+      return new Response(`bad target: ${msg}`, { status: 400, headers: CORS });
+    }
     return new Response('upstream error', { status: 502, headers: CORS });
   }
 
@@ -222,7 +210,7 @@ async function handle({ request, env }: Parameters<PagesFunction<Env>>[0], head:
   const headers: Record<string, string> = { ...CORS };
 
   if (looksPlaylist) {
-    const text = head ? '' : rewrite(await up.text(), target.href);
+    const text = head ? '' : rewrite(await up.text(), finalUrl.href);
     headers['content-type'] = M3U8;
     // VOD playlist 唔會變（個檔係靜態清單）— cache 5 分鐘＋SWR，
     // 免得同一部片每個用戶每次播都打 Functions（quota 同速度都好）
