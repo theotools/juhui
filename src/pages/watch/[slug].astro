@@ -257,16 +257,7 @@ const sub = related(item, 6);
 
     // static build 嘅 aria-current 係硬編碼 ep 1；照 ?ep= 改返高亮
     const cur = Number(new URLSearchParams(location.search).get('ep') || 0);
-    const current = cur >= 1 ? cur : 1;
-    if (cur >= 1) {
-      // 如果當前集唔喺第一個範圍，自動跳去相應範圍按鈕
-      const btn = rng?.querySelector<HTMLButtonElement>(`button[data-from="${Math.floor((cur - 1) / 60) * 60 + 1}"]`);
-      if (btn) btn.click();
-      else eps?.querySelectorAll('a[data-n]').forEach((a) => {
-        if (Number(a.getAttribute('data-n')) === cur) a.setAttribute('aria-current', 'true');
-        else a.removeAttribute('aria-current');
-      });
-    }
+    const current = cur >= 1 ? Math.min(cur, maxEp) : 1;
 
     const render = (from, rev) => {
       if (!eps) return;
@@ -292,5 +283,24 @@ const sub = related(item, 6);
       b.classList.add('on');
       render(from, rev);
     });
+
+    // 當前集喺第二段之後：直接 render 對應範圍（唔好靠 click 未綁定嘅 listener）
+    if (cur >= 1) {
+      const needFrom = Math.floor((current - 1) / 60) * 60 + 1;
+      if (needFrom > 1 && rng) {
+        from = needFrom;
+        const btn = rng.querySelector<HTMLButtonElement>(`button[data-from="${needFrom}"]`);
+        if (btn) {
+          rng.querySelectorAll('button[data-from]').forEach((x) => x.classList.remove('on'));
+          btn.classList.add('on');
+          render(from, rev);
+        }
+      } else {
+        eps?.querySelectorAll('a[data-n]').forEach((a) => {
+          if (Number(a.getAttribute('data-n')) === current) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      }
+    }
   </script>
 </Base>

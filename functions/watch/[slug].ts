@@ -455,10 +455,6 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
           a.setAttribute('aria-current', a.getAttribute('data-n') === String(currentEp) ? 'true' : 'false');
         });
         stage.dataset.ep = String(currentEp);
-        // 當前集喺第二段之後先到 → 自動切去嗰個範圍
-        var needFrom = Math.floor((currentEp - 1) / 60) * 60 + 1;
-        var rngBtn = document.querySelector('.ephd .rng button[data-from="' + needFrom + '"]');
-        if (rngBtn) rngBtn.click();
       }
 
       // ---- 加入追劇 ----
@@ -489,7 +485,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
       var eps = document.getElementById('eps');
       var rng = document.querySelector('.ephd .rng');
       var rev = false;
-      var from = 1;
+      var from = currentEp > 60 ? Math.floor((currentEp - 1) / 60) * 60 + 1 : 1;
       var renderEps = function () {
         if (!eps) return;
         var list = [];
@@ -518,6 +514,17 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
           b.classList.add('on');
           renderEps();
         });
+      }
+      // 當前集喺第二段之後：直接 render 對應範圍（server  initial HTML 只出頭 60 集）
+      if (currentEp > 60 && rng) {
+        var initBtn = rng.querySelector('button[data-from="' + from + '"]');
+        if (initBtn) {
+          rng.querySelectorAll('button[data-from]').forEach(function (x) {
+            x.classList.remove('on');
+          });
+          initBtn.classList.add('on');
+          renderEps();
+        }
       }
 
       // ---- 播放速度＋記住上次線路（同 static Player.astro 同步；怠惰）----
