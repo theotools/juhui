@@ -588,6 +588,31 @@ a.card:hover { transform: translateY(-4px); }
   font-size: 11px; font-weight: 700; color: #0a0a0a;
   background: var(--acc); border-radius: 999px; padding: 5px 12px;
 }
+/* NordVPN 側欄卡＋卡頓提示：低干擾微動效（CTA 呼吸光 + 卡片掃光；尊重 reduced-motion） */
+@keyframes adCtaPulse {
+  0%, 78%, 100% { transform: translateY(0); box-shadow: 0 0 0 0 rgb(var(--acc-rgb) / 0); }
+  86% { transform: translateY(-1px); box-shadow: 0 0 0 4px rgb(var(--acc-rgb) / .16), 0 0 18px rgb(var(--acc-rgb) / .32); }
+  94% { transform: translateY(0); box-shadow: 0 0 0 1px rgb(var(--acc-rgb) / .08); }
+}
+@keyframes adSweep {
+  0%, 68% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+  74% { opacity: .55; }
+  100% { transform: translateX(260%) skewX(-18deg); opacity: 0; }
+}
+.adbox[data-adbox="watchSide"] .adcard { position: relative; overflow: hidden; }
+.adbox[data-adbox="watchSide"] .adcard::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 34%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .11), transparent);
+  animation: adSweep 5.2s ease-in-out infinite;
+}
+.adbox[data-adbox="watchSide"] .adcard .cta,
+.vpnhint .vh-cta { animation: adCtaPulse 5.2s ease-in-out infinite; }
+.adbox[data-adbox="watchSide"] .adcard:hover .cta { filter: brightness(1.08); }
+@media (prefers-reduced-motion: reduce) {
+  .adbox[data-adbox="watchSide"] .adcard::after,
+  .adbox[data-adbox="watchSide"] .adcard .cta,
+  .vpnhint .vh-cta { animation: none; }
+}
 .lines { margin: 10px 16px 0; }
 .lines .lb { font-size: 10px; letter-spacing: .1em; color: rgba(255, 255, 255, .45); margin-bottom: 7px; text-transform: uppercase; }
 .lines .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -965,6 +990,8 @@ footer .fb .ic {
 footer p.d { margin-top: 9px; line-height: 1.75; font-size: 11.5px; color: #a1a1a1; max-width: 520px; }
 footer .links { display: flex; flex-wrap: wrap; gap: 6px 15px; margin-top: 15px; color: rgba(255, 255, 255, .62); }
 footer .links.legal { margin-top: 9px; font-size: 10.5px; color: rgba(255, 255, 255, .38); }
+footer .links.friends { margin-top: 9px; font-size: 10.5px; color: rgba(255, 255, 255, .38); gap: 4px 11px; align-items: center; }
+footer .links.friends .fl { opacity: .65; letter-spacing: .08em; }
 footer .cp {
   margin-top: 18px; padding-top: 13px; border-top: 1px solid rgba(255, 255, 255, .06);
   display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between;
