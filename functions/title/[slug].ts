@@ -206,8 +206,11 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     inLanguage: 'zh-Hant',
   }).replace(/</g, '\\u003c');
 
-  const quickEps = Array.from({ length: Math.min(maxEp, 24) }, (_, i) => i + 1);
-  const epDisplays = buildEpisodeDisplays(lines, t.kind, Math.min(maxEp, 24));
+  const epDisplays = buildEpisodeDisplays(lines, t.kind, maxEp);
+  // 日期式綜藝快速選集顯示最新 24 集；普通劇集維持頭 24 集
+  const hasDatedEpisodes = Object.values(epDisplays).some((d) => /\d{8}期/.test(d.full));
+  const quickStart = hasDatedEpisodes ? Math.max(1, maxEp - 23) : 1;
+  const quickEps = Array.from({ length: Math.min(maxEp, 24) }, (_, i) => quickStart + i);
   const quickHtml = quickEps
     .map((n) => {
       const d = epDisplays[n] ?? { n, main: String(n), full: `第${n}集`, wide: false };

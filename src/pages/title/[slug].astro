@@ -29,8 +29,11 @@ const sub = related(item, 12);
 /** 更新進度日誌（sync 偵測 status 變化寫入）— 冇就唔出呢個卡 */
 const uplog = (item.uplog ?? []).slice(0, 8);
 /** 選集快選：最多出 24 個 chip，多了由「立即播放」入去揀 */
-const quickEps = Array.from({ length: Math.min(maxEp, 24) }, (_, i) => i + 1);
-const epDisplays = buildEpisodeDisplays(lines, item.kind, Math.min(maxEp, 24));
+const epDisplays = buildEpisodeDisplays(lines, item.kind, maxEp);
+// 日期式綜藝（例：20261219期）快速選集顯示最新 24 集；普通劇集維持頭 24 集
+const hasDatedEpisodes = Object.values(epDisplays).some((d) => /\d{8}期/.test(d.full));
+const quickStart = hasDatedEpisodes ? Math.max(1, maxEp - 23) : 1;
+const quickEps = Array.from({ length: Math.min(maxEp, 24) }, (_, i) => quickStart + i);
 const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `第${n}集`, wide: false };
 ---
 <Base
