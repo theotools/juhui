@@ -238,10 +238,10 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     url: `${site}/title/${t.slug}`,
     // 縮圖用自己 /img 代理（採集源直鏈有防盜鏈，Google 抓唔到 → GSC「無法取得縮圖」）
     image: thumb,
-    datePublished: t.year ? `${t.year}-01-01` : undefined,
     genre: t.genres ?? [],
     inLanguage: 'zh-Hant',
     description: t.synopsis || undefined,
+    publisher: { '@id': `${site}/#organization` },
   }).replace(/</g, '\\u003c');
 
   // VideoObject — GSC 影片索引核心 schema（同 static watch 頁一致）
@@ -256,6 +256,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     embedUrl: `${site}/watch/${t.slug}`,
     url: `${site}/title/${t.slug}`,
     inLanguage: 'zh-Hant',
+    publisher: { '@id': `${site}/#organization` },
   }).replace(/</g, '\\u003c');
 
   const eps = Array.from({ length: Math.min(maxEp, 60) }, (_, i) => i + 1);

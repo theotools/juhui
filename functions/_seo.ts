@@ -19,12 +19,13 @@ type SeoOpts = {
 export const escAttr = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-/** 保留 WebSite schema；刪走 shell 第一套片嘅 title / breadcrumb / video schema */
+/** 保留 WebSite／Organization schema；刪走 shell 第一套片嘅 title / breadcrumb / video schema */
 export function stripStaleSchema(html: string): string {
+  const keep = new Set(['WebSite', 'Organization']);
   return html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>\s*/g, (m, body) => {
     try {
       const j = JSON.parse(body) as { '@type'?: string };
-      if (j['@type'] === 'WebSite') return m;
+      if (j['@type'] && keep.has(j['@type'])) return m;
     } catch {}
     return '';
   });

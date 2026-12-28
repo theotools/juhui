@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 
-const updated = '2026-12-19';
+const updated = '2026-12-28';
 ---
-<Base title="私隱政策 — 剧汇 JUHUI" desc="劇匯 JUHUI 收集咩資料、點用、點解可以唔使登入。">
+<Base title="私隱政策 — 劇匯 JUHUI" desc="劇匯 JUHUI 收集咩資料、點用、點解可以唔使登入。">
   <div class="cathead">
     <h1>私隱政策</h1>
     <p>最後更新：{updated} · 適用於 juhuitv.app 全站</p>
@@ -30,6 +30,9 @@ const updated = '2026-12-19';
     <ul style="font-size:12.5px;color:rgba(255,255,255,.66);padding-left:20px;line-height:2">
       <li><b>播放次數</b>：片名代號 + 集數。用「IP + 片 + 小時」做雜湊去重，唔存 raw IP。</li>
       <li><b>廣告成效</b>：邊個版位被見到、被撳。同樣用雜湊去重，只匯總成每日總數。</li>
+      <li><b>匿名事件</b>：頁面瀏覽、播放、搜尋等事件會送去 Cloudflare Analytics Engine，包括路徑、片名代號同基本裝置資料；唔會用嚟辨認你身份。</li>
+      <li><b>流量歸因</b>：UTM 參數（來源／媒介／活動）同外部 referrer 網域會按日匯總成公開統計（<code>/api/traffic</code>），只係匯總數字同來源標籤，唔會連到你嘅個人身份。</li>
+      <li><b>限流</b>：部分 API 會用 IP 雜湊做每分鐘計數防止濫用；D1 只存雜湊同窗口計數，唔存 raw IP。</li>
       <li><b>基本技術資料</b>：由 Cloudflare 提供（國家、裝置類型、瀏覽器），用嚟睇邊個地區要用邊種語言同線路。</li>
     </ul>
 
@@ -71,5 +74,5 @@ const updated = '2026-12-19';
     </p>
   </div>
 
-  <div class="pager"><a href="/">回首頁</a> <a href="/about">關於本站</a> <a href="/terms">使用條款</a></div>
+  <div class="pager"><a href="/">回首頁</a> <a href="/about">關於本站</a> <a href="/faq">常見問題</a> <a href="/terms">使用條款</a></div>
 </Base>

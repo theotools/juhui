@@ -11,6 +11,8 @@
  *
  * 只記「有 D1、表存在」嘅情況，失敗一律靜靜回 204，唔會拖慢頁面。
  */
+import { checkRateLimit } from '../_rate';
+
 interface Env {
   DB: D1Database;
 }
@@ -35,6 +37,14 @@ async function dedupeKey(ip: string, day: string, slot: string, ev: string) {
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!env.DB) return new Response(null, { status: 204, headers: CORS });
+
+  const rl = await checkRateLimit(request, env, 'ad', 60, 60);
+  if (!rl.ok) {
+    return Response.json(
+      { ok: false, error: 'rate_limited' },
+      { status: 429, headers: { ...CORS, 'retry-after': String(rl.retryAfter), 'cache-control': 'no-store' } }
+    );
+  }
 
   let slot = '';
   let ev = '';

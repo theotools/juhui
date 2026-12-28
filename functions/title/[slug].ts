@@ -165,7 +165,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
   const rel = related(t, chunk);
   const thumb = `${site}/img/ext?u=${encodeURIComponent(t.poster)}`;
 
-  // titleLd — 詳情頁係收錄主力，Movie/TVSeries schema 要齊料（aggregateRating 跟 static 版）
+  // titleLd — 詳情頁係收錄主力，Movie/TVSeries schema 只保留真實可證欄位（同 static 版一致）
   const ld = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': t.kind === 'movie' ? 'Movie' : 'TVSeries',
@@ -173,13 +173,10 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     alternateName: t.nameTw || undefined,
     url: `${site}/title/${t.slug}`,
     image: thumb,
-    datePublished: t.year ? `${t.year}-01-01` : undefined,
     genre: t.genres ?? [],
     inLanguage: 'zh-Hant',
     description: t.synopsis || `${t.name} 高清線上看`,
-    ...(t.rating
-      ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: t.rating, bestRating: 10, ratingCount: 1 } }
-      : {}),
+    publisher: { '@id': `${site}/#organization` },
   }).replace(/</g, '\\u003c');
 
   const breadcrumb = JSON.stringify({
@@ -204,6 +201,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     embedUrl: `${site}/watch/${t.slug}`,
     url: `${site}/title/${t.slug}`,
     inLanguage: 'zh-Hant',
+    publisher: { '@id': `${site}/#organization` },
   }).replace(/</g, '\\u003c');
 
   const epDisplays = buildEpisodeDisplays(lines, t.kind, maxEp);

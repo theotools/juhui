@@ -2,6 +2,8 @@
  * 播放量記錄（D1）
  * 同一 IP + 同一部片 + 同一小時只記一次，防刷。
  */
+import { checkRateLimit } from '../_rate';
+
 interface Env {
   DB: D1Database;
 }
@@ -16,6 +18,14 @@ export const onRequestOptions = async () => new Response(null, { status: 204, he
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!env.DB) return new Response(null, { status: 204, headers: CORS });
+
+  const rl = await checkRateLimit(request, env, 'play', 60, 60);
+  if (!rl.ok) {
+    return Response.json(
+      { ok: false, error: 'rate_limited' },
+      { status: 429, headers: { ...CORS, 'retry-after': String(rl.retryAfter), 'cache-control': 'no-store' } }
+    );
+  }
 
   let slug = '';
   let ep = 1;

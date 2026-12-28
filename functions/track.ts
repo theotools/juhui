@@ -2,6 +2,8 @@
  * 極簡事件上報 → Analytics Engine
  * 前端 src/lib/track.ts 會 sendBeacon 過嚟。
  */
+import { checkRateLimit } from './_rate';
+
 interface Env {
   ANALYTICS?: AnalyticsEngineDataset;
   DB?: D1Database;
@@ -35,6 +37,11 @@ export const onRequestOptions = async () => new Response(null, { status: 204, he
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (request.headers.get('dnt') === '1') return new Response(null, { status: 204, headers: CORS });
+
+  const rl = await checkRateLimit(request, env, 'track', 120, 60);
+  if (!rl.ok) {
+    return new Response(null, { status: 429, headers: { ...CORS, 'retry-after': String(rl.retryAfter) } });
+  }
 
   let body: unknown;
   try {

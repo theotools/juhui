@@ -66,3 +66,6 @@ Disallow: /api/
 Disallow: /track
 
 Sitemap: https://juhuitv.app/sitemap-index.xml
+
+# AI 可讀站點摘要
+# LLMs: https://juhuitv.app/llms.txt

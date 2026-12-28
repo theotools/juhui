@@ -11,23 +11,25 @@ import { stats } from '../data/library';
  */
 const s = stats();
 const total = s.total;
+const totalText = total.toLocaleString('en-US');
+const desc = `劇匯片庫 API：${totalText} 部已去重、已清死線、繁簡兼備。免費試用免登記，標準 plan 每月 USD 35；代建同款站 USD 600 起。`;
 ---
 <Base
-  title="片庫 API 與代建站 — 剧汇 JUHUI 合作"
-  desc="劇匯片庫 API：78,000+ 部已去重、已清死線、繁簡兼備。免費試用免登記，標準 plan 每月 USD 35；代建同款站 USD 600 起。"
+  title="片庫 API 與代建站 — 劇匯 JUHUI 合作"
+  desc={desc}
 >
   <div class="cathead">
     <h1>片庫 API · 代建站</h1>
-    <p>同一份 {total.toLocaleString()} 部片庫，免登記試用 · 報價 USD · 全部人手傾</p>
+    <p>同一份 {totalText} 部片庫，免登記試用 · 報價 USD · 全部人手傾</p>
   </div>
 
   <div class="gbox" style="line-height:1.95">
     <h3>賣緊咩</h3>
     <ul style="font-size:12.5px;color:rgba(255,255,255,.7);padding-left:18px;display:grid;gap:6px">
-      <li><b>{total.toLocaleString()} 部</b>影視索引：劇集／電影／動漫／綜藝／短劇，已去重、已按 probe 清死線。</li>
+      <li><b>{totalText} 部</b>影視索引：劇集／電影／動漫／綜藝／短劇，已去重、已按 probe 清死線。</li>
       <li><b>繁簡雙軌</b>：官方繁體譯名（<code>nameTw</code>）＋ OpenCC 詞庫轉換，唔會出「泥麵人」。</li>
       <li><b>結構化欄位</b>：slug、年份、地區、題材、評分、狀態、海報、語言、畫質、集數、播放線路。</li>
-      <li><b>邊緣動態頁</b>：78,000 部唔使預渲染晒，長尾由 Pages Function 即場出頁（我哋已經係咁跑）。</li>
+      <li><b>邊緣動態頁</b>：全庫都唔使預渲染晒，長尾由 Pages Function 即場出頁（我哋已經係咁跑）。</li>
     </ul>
   </div>
 
@@ -49,7 +51,7 @@ const total = s.total;
         <b class="tp">$35<i>/月</i></b>
         <ul>
           <li>20,000 次／月、60 req/min</li>
-          <li>全庫 {total.toLocaleString()} 部、分頁、篩選</li>
+          <li>全庫 {totalText} 部、分頁、篩選</li>
           <li>API key（<code>X-API-Key</code>），email 開通</li>
         </ul>
         <a class="tbtn" href="#lead">查詢開通 ↓</a>
