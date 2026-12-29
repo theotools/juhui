@@ -60,14 +60,14 @@ async function loadTopTitles() {
     }));
 }
 
-async function measureMedia(mediaUrl, kind) {
+async function measureMedia(mediaUrl, kind, ua = UA) {
   const t0 = Date.now();
   let target = mediaUrl;
   let playlistMs = null;
   try {
     if (String(kind ?? '').includes('m3u8') || /\.m3u8(\?|$)/i.test(mediaUrl)) {
       const pr = await fetch(mediaUrl, {
-        headers: { 'User-Agent': UA, Accept: '*/*' },
+        headers: { 'User-Agent': ua, Accept: '*/*' },
         signal: AbortSignal.timeout(15000),
       });
       playlistMs = Date.now() - t0;
@@ -84,7 +84,7 @@ async function measureMedia(mediaUrl, kind) {
         if (!ln) return { ok: false, error: 'empty playlist', playlistMs };
         const next = new URL(ln, cur).href;
         if (/\.m3u8(\?|$)/i.test(next)) {
-          const mr = await fetch(next, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15000) });
+          const mr = await fetch(next, { headers: { 'User-Agent': ua }, signal: AbortSignal.timeout(15000) });
           if (!mr.ok) return { ok: false, error: `media playlist HTTP ${mr.status}`, playlistMs };
           cur = next;
           mediaText = await mr.text();
@@ -96,7 +96,7 @@ async function measureMedia(mediaUrl, kind) {
     }
     const t1 = Date.now();
     const r = await fetch(target, {
-      headers: { 'User-Agent': UA, Accept: '*/*', Range: MEDIA_RANGE },
+      headers: { 'User-Agent': ua, Accept: '*/*', Range: MEDIA_RANGE },
       signal: AbortSignal.timeout(15000),
     });
     const ttfbMs = Date.now() - t1;
@@ -131,12 +131,14 @@ async function main() {
     headless: process.env.PILOT_HEADFUL !== '1',
     args: ['--disable-blink-features=AutomationControlled'],
   });
-  const context = await browser.newContext({ userAgent: UA, locale: 'zh-CN' });
+  // ⚠️ 唔好硬套 Windows UA：Linux CI 上 navigator.platform 同 UA 唔夾會被 iKanPP fortress 當 scanner
+  const context = await browser.newContext({ locale: 'zh-CN', viewport: { width: 1366, height: 768 } });
   const page = await context.newPage();
   page.setDefaultTimeout(30000);
   let apiCalls = 0;
 
   await page.goto(SITE, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  const mediaUA = (await page.evaluate(() => navigator.userAgent).catch(() => UA)) || UA;
   // 等 Cloudflare 挑戰（如有）完成，避免喺 challenge 頁面 fetch API 得 403／空 lines
   for (let i = 0; i < 20; i++) {
     const okPage = await page
@@ -146,7 +148,7 @@ async function main() {
     await page.waitForTimeout(500);
   }
   const pageTitle = await page.title().catch(() => '');
-  console.log(`iKanPP page: ${pageTitle || '(no title)'}`);
+  console.log(`iKanPP page: ${pageTitle || '(no title)'} · UA=${mediaUA}`);
 
   const acquireSession = async () => {
     let last = { ok: false, status: 0, expiresIn: null, bodyPreview: '' };
@@ -263,7 +265,7 @@ async function main() {
               att.playError = play.json?.error ?? `HTTP ${play.status}`;
               break;
             }
-            const media = await measureMedia(play.json.url, play.json.kind);
+            const media = await measureMedia(play.json.url, play.json.kind, mediaUA);
             att.media = media;
             att.mediaOk = media.ok;
             break;
