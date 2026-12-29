@@ -30,7 +30,9 @@ jobs:
       - name: 跑 top 50 pilot（append 每週紀錄）
         env:
           PILOT_TOP: ${{ github.event.inputs.top || '50' }}
-        run: npm run pilot:ikanpp -- --append
+          # Data-center headless 會被 iKanPP CF 當 bot（encyclopediaOnly）→ 用 xvfb 開 headful Chromium
+          PILOT_HEADFUL: '1'
+        run: xvfb-run -a npm run pilot:ikanpp -- --append
       - name: Commit 報告
         run: |
           git config user.name "juhui-pilot-bot"

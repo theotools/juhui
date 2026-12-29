@@ -128,7 +128,7 @@ async function main() {
   if (!titles.length) throw new Error(`library.json 冇 ${MIN_YEAR}+ 片，pilot 中止`);
 
   const browser = await chromium.launch({
-    headless: true,
+    headless: process.env.PILOT_HEADFUL !== '1',
     args: ['--disable-blink-features=AutomationControlled'],
   });
   const context = await browser.newContext({ userAgent: UA, locale: 'zh-CN' });
