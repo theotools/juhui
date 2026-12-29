@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generatedAt": "2026-12-29T17:24:42.896Z",
+    "generatedAt": "2026-12-29T18:03:23.632Z",
     "source": "https://www.ikanpp.com/",
     "selection": {
       "top": 50,
@@ -8,28 +8,28 @@
       "criteria": "library.json titles with lines, year >= minYear, views desc"
     },
     "titles": 50,
-    "matched": 50,
-    "matchRate": 100,
-    "officialCovered": 34,
-    "officialCoverageRate": 68,
-    "officialLinesTotal": 127,
-    "officialLinesAvgOnCovered": 3.74,
-    "officialAttempts": 52,
-    "playResolveSuccess": 43,
-    "playResolveRate": 82.7,
-    "mediaSuccess": 43,
-    "mediaSuccessRate": 82.7,
-    "playResolveMsAvg": 2088,
-    "playResolveMsP50": 1962,
-    "mediaTtfbMsAvg": 976,
-    "mediaTtfbMsP50": 260,
-    "mediaKbpsAvg": 2325,
-    "mediaKbpsP50": 735,
-    "mediaBytesSampled": 68073108,
-    "apiCalls": 103,
+    "matched": 0,
+    "matchRate": 0,
+    "officialCovered": 0,
+    "officialCoverageRate": 0,
+    "officialLinesTotal": 0,
+    "officialLinesAvgOnCovered": 0,
+    "officialAttempts": 0,
+    "playResolveSuccess": 0,
+    "playResolveRate": 0,
+    "mediaSuccess": 0,
+    "mediaSuccessRate": 0,
+    "playResolveMsAvg": null,
+    "playResolveMsP50": null,
+    "mediaTtfbMsAvg": null,
+    "mediaTtfbMsP50": null,
+    "mediaKbpsAvg": null,
+    "mediaKbpsP50": null,
+    "mediaBytesSampled": 0,
+    "apiCalls": 51,
     "estimatedCostUsd": 0,
     "costNote": "Pilot 只用 client 直連官方簽名 CDN；未計 proxy／轉碼／fallback 開發成本，估算邊緣成本 US$0。",
-    "sessionOk": true
+    "sessionOk": false
   },
   "results": [
     {
@@ -39,53 +39,11 @@
       "kind": "variety",
       "rating": 0,
       "views": 311801,
-      "lines": 63,
-      "matched": true,
-      "officialLines": 16,
-      "attempts": [
-        {
-          "sourceId": "official:s",
-          "sourceName": "4K极速",
-          "playUrl": "/api/play?id=bytevod%3Aav_YOJhowYDmi6Lu5RjIF8VcImp0kwGLnx1ZF0p-PawBmL6JmoR6sN2_h7KaWOQI4-BLKrEIXWaPAju1iE&ep=1&k=episode%3Ayj%3A791ab35c59202cf48c84&line=official%3As&exact=1",
-          "playResolveMs": 181,
-          "playStatus": 404,
-          "playOk": false,
-          "playKind": null,
-          "playLine": null,
-          "expiresInSec": null,
-          "playError": "no stream"
-        },
-        {
-          "sourceId": "official:c",
-          "sourceName": "海外专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_YOJhowYDmi6Lu5RjIF8VcImp0kwGLnx1ZF0p-PawBmL6JmoR6sN2_h7KaWOQI4-BLKrEIXWaPAju1iE&ep=1&k=episode%3Ayj%3A791ab35c59202cf48c84&line=official%3Ac&exact=1",
-          "playResolveMs": 183,
-          "playStatus": 404,
-          "playOk": false,
-          "playKind": null,
-          "playLine": null,
-          "expiresInSec": null,
-          "playError": "no stream"
-        }
-      ],
-      "officialSourceIds": [
-        "official:s",
-        "official:c",
-        "official:d",
-        "official:b",
-        "official:z",
-        "official:s",
-        "official:c",
-        "official:b",
-        "official:z",
-        "official:s",
-        "official:c",
-        "official:d",
-        "official:b",
-        "official:z",
-        "official:r",
-        "official:v"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "牧神记-2024",
@@ -94,68 +52,11 @@
       "kind": "anime",
       "rating": 3.2,
       "views": 172960,
-      "lines": 24,
-      "matched": true,
-      "officialLines": 7,
-      "attempts": [
-        {
-          "sourceId": "official:s",
-          "sourceName": "4K极速",
-          "playUrl": "/api/play?id=bytevod%3Aav_NZWEie_-lUAneUwqlLfOWtSZjrLrkAEgPdOBfN6zbZkr5LsSK44pjLIJSdH4GvTBnGMAqFUOptuX_uI&ep=1&line=official%3As&exact=1",
-          "playResolveMs": 200,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:s",
-          "expiresInSec": 3424,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "lf26-csp-sign.bytetos.com",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 77,
-            "totalMs": 305,
-            "kbps": 6876,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        },
-        {
-          "sourceId": "official:c",
-          "sourceName": "海外专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_NZWEie_-lUAneUwqlLfOWtSZjrLrkAEgPdOBfN6zbZkr5LsSK44pjLIJSdH4GvTBnGMAqFUOptuX_uI&ep=1&line=official%3Ac&exact=1",
-          "playResolveMs": 177,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:c",
-          "expiresInSec": null,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "p3.wikjdd.cn",
-            "bytes": 1289612,
-            "playlistMs": 1098,
-            "ttfbMs": 603,
-            "totalMs": 4439,
-            "kbps": 291,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:s",
-        "official:c",
-        "official:d",
-        "official:b",
-        "official:c4k",
-        "official:z",
-        "official:r"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "后会友期-2026",
@@ -164,40 +65,11 @@
       "kind": "variety",
       "rating": 0,
       "views": 129937,
-      "lines": 17,
-      "matched": true,
-      "officialLines": 3,
-      "attempts": [
-        {
-          "sourceId": "official:c",
-          "sourceName": "海外专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_bZl8ljK03c5l00TwaR7hBR14qOSRnMUoHe7AYWYedXNQQVV4syxtqs3GOHfZIJXgYcEbQ8GdJjHe2EA&ep=1&k=episode%3Ayj%3Aef50814810b6a26a77d4&line=official%3Ac&exact=1",
-          "playResolveMs": 190,
-          "playStatus": 404,
-          "playOk": false,
-          "playKind": null,
-          "playLine": null,
-          "expiresInSec": null,
-          "playError": "no stream"
-        },
-        {
-          "sourceId": "official:b",
-          "sourceName": "蓝光专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_bZl8ljK03c5l00TwaR7hBR14qOSRnMUoHe7AYWYedXNQQVV4syxtqs3GOHfZIJXgYcEbQ8GdJjHe2EA&ep=1&k=episode%3Ayj%3Aef50814810b6a26a77d4&line=official%3Ab&exact=1",
-          "playResolveMs": 196,
-          "playStatus": 404,
-          "playOk": false,
-          "playKind": null,
-          "playLine": null,
-          "expiresInSec": null,
-          "playError": "no stream"
-        }
-      ],
-      "officialSourceIds": [
-        "official:c",
-        "official:b",
-        "official:c4k"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "喜人奇妙夜3-2026",
@@ -206,64 +78,11 @@
       "kind": "variety",
       "rating": 0,
       "views": 95871,
-      "lines": 9,
-      "matched": true,
-      "officialLines": 3,
-      "attempts": [
-        {
-          "sourceId": "official:c",
-          "sourceName": "海外专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_Uru-9MxMKntkw7G-wu4ShWnsMt72VBTAV_AYVX3k2Ub_KfqwpB1CsD56IAyv-iYW-EH7yD3QBds8-kc&ep=1&k=episode%3Ayj%3Adf97014d8a1d74be3b2c&line=official%3Ac&exact=1",
-          "playResolveMs": 1529,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:c",
-          "expiresInSec": null,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "p3.wikjdd.cn",
-            "bytes": 90120,
-            "playlistMs": 489,
-            "ttfbMs": 285,
-            "totalMs": 454,
-            "kbps": 199,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        },
-        {
-          "sourceId": "official:d",
-          "sourceName": "高清专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_Uru-9MxMKntkw7G-wu4ShWnsMt72VBTAV_AYVX3k2Ub_KfqwpB1CsD56IAyv-iYW-EH7yD3QBds8-kc&ep=1&k=episode%3Ayj%3Adf97014d8a1d74be3b2c&line=official%3Ad&exact=1",
-          "playResolveMs": 1395,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:d",
-          "expiresInSec": 890,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "ykj-eos-wx2-01.eos-wuxi-3.cmecloud.cn",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 152,
-            "totalMs": 519,
-            "kbps": 4041,
-            "acao": "",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:c",
-        "official:d",
-        "official:b"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "开心锤锤世界-2025",
@@ -272,38 +91,24 @@
       "kind": "anime",
       "rating": 0,
       "views": 92362,
-      "lines": 15,
-      "matched": true,
-      "officialLines": 1,
-      "attempts": [
-        {
-          "sourceId": "official:r",
-          "sourceName": "蓝光备用",
-          "playUrl": "/api/play?id=bytevod%3Aav_zA3Flh9-NpO0-lay34PYajkwjCInj1QBTbGePLA9wx_yFrwzwPy96zUQugh0CRddpNz5iMDSHyBlUbQ&ep=1&line=official%3Ar&exact=1",
-          "playResolveMs": 1185,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:r",
-          "expiresInSec": 829,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "sign.site.zshtys888.com",
-            "bytes": 830592,
-            "playlistMs": 602,
-            "ttfbMs": 2358,
-            "totalMs": 2837,
-            "kbps": 293,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:r"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
+    },
+    {
+      "slug": "新聊斋-2026",
+      "name": "新聊斋",
+      "year": 2026,
+      "kind": "tv",
+      "rating": 0,
+      "views": 81076,
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "光阴之外-2025",
@@ -312,69 +117,24 @@
       "kind": "anime",
       "rating": 0,
       "views": 75870,
-      "lines": 25,
-      "matched": true,
-      "officialLines": 8,
-      "attempts": [
-        {
-          "sourceId": "official:s",
-          "sourceName": "4K极速",
-          "playUrl": "/api/play?id=bytevod%3Aav_4zn2MAJRxn83JIMENfNoEsPSRgNIg5VmSodPT4FvL9cng0lGGdtDmnDSwKhYQk1swu634tpKD0SML8A&ep=1&line=official%3As&exact=1",
-          "playResolveMs": 652,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:s",
-          "expiresInSec": 2973,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "lf26-csp-sign.bytetos.com",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 64,
-            "totalMs": 341,
-            "kbps": 6150,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        },
-        {
-          "sourceId": "official:c",
-          "sourceName": "海外专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_4zn2MAJRxn83JIMENfNoEsPSRgNIg5VmSodPT4FvL9cng0lGGdtDmnDSwKhYQk1swu634tpKD0SML8A&ep=1&line=official%3Ac&exact=1",
-          "playResolveMs": 469,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:c",
-          "expiresInSec": null,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "p3.wikjdd.cn",
-            "bytes": 237564,
-            "playlistMs": 281,
-            "ttfbMs": 260,
-            "totalMs": 641,
-            "kbps": 371,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:s",
-        "official:c",
-        "official:d",
-        "official:b",
-        "official:c4k",
-        "official:z",
-        "official:r",
-        "official:v"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
+    },
+    {
+      "slug": "心诉-2026",
+      "name": "心诉",
+      "year": 2026,
+      "kind": "tv",
+      "rating": 0,
+      "views": 62154,
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "宝岛西米乐-2025",
@@ -383,8 +143,21 @@
       "kind": "tv",
       "rating": 0,
       "views": 61297,
-      "lines": 6,
-      "matched": true,
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
+    },
+    {
+      "slug": "豆腐妈妈-2025",
+      "name": "豆腐妈妈",
+      "year": 2025,
+      "kind": "tv",
+      "rating": 0,
+      "views": 53815,
+      "lines": 0,
+      "matched": false,
       "officialLines": 0,
       "attempts": [],
       "officialSourceIds": []
@@ -396,51 +169,11 @@
       "kind": "anime",
       "rating": 0,
       "views": 50864,
-      "lines": 6,
-      "matched": true,
-      "officialLines": 2,
-      "attempts": [
-        {
-          "sourceId": "official:r",
-          "sourceName": "蓝光备用",
-          "playUrl": "/api/play?id=bytevod%3Aav_LgP0rV2lUKDqwdPwKKYbC4gYWlkUO3ysc-0VC8TGoyBzur2_djcB9mlkHThx2WlDzJJYHES2NUlQn4g&ep=1&line=official%3Ar&exact=1",
-          "playResolveMs": 3424,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:r",
-          "expiresInSec": 828,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "sign.site.zshtys888.com",
-            "bytes": 2097152,
-            "playlistMs": 912,
-            "ttfbMs": 1451,
-            "totalMs": 2559,
-            "kbps": 820,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        },
-        {
-          "sourceId": "official:j4k",
-          "sourceName": "4K原画",
-          "playUrl": "/api/play?id=bytevod%3Aav_LgP0rV2lUKDqwdPwKKYbC4gYWlkUO3ysc-0VC8TGoyBzur2_djcB9mlkHThx2WlDzJJYHES2NUlQn4g&ep=1&line=official%3Aj4k&exact=1",
-          "playResolveMs": 859,
-          "playStatus": 404,
-          "playOk": false,
-          "playKind": null,
-          "playLine": null,
-          "expiresInSec": null,
-          "playError": "no stream"
-        }
-      ],
-      "officialSourceIds": [
-        "official:r",
-        "official:j4k"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "偏爱之恋2-2026",
@@ -449,8 +182,8 @@
       "kind": "variety",
       "rating": 0,
       "views": 47073,
-      "lines": 5,
-      "matched": true,
+      "lines": 0,
+      "matched": false,
       "officialLines": 0,
       "attempts": [],
       "officialSourceIds": []
@@ -462,69 +195,24 @@
       "kind": "anime",
       "rating": 0,
       "views": 45784,
-      "lines": 24,
-      "matched": true,
-      "officialLines": 8,
-      "attempts": [
-        {
-          "sourceId": "official:s",
-          "sourceName": "4K极速",
-          "playUrl": "/api/play?id=bytevod%3Aav_yMcA29YppOqMvH2_udNcv5HU4dwA8RqWGLUg1WN7v2-a-VU6zGPIyzGPfpuGpo-ICQAnjDPm5gE7P8I&ep=1&line=official%3As&exact=1",
-          "playResolveMs": 1529,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:s",
-          "expiresInSec": 2978,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "lf3-csp-sign.bytetos.com",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 87,
-            "totalMs": 329,
-            "kbps": 6374,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        },
-        {
-          "sourceId": "official:c",
-          "sourceName": "海外专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_yMcA29YppOqMvH2_udNcv5HU4dwA8RqWGLUg1WN7v2-a-VU6zGPIyzGPfpuGpo-ICQAnjDPm5gE7P8I&ep=1&line=official%3Ac&exact=1",
-          "playResolveMs": 193,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:c",
-          "expiresInSec": null,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "p3.wikjdd.cn",
-            "bytes": 247716,
-            "playlistMs": 282,
-            "ttfbMs": 248,
-            "totalMs": 710,
-            "kbps": 349,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:s",
-        "official:c",
-        "official:d",
-        "official:b",
-        "official:c4k",
-        "official:z",
-        "official:r",
-        "official:v"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
+    },
+    {
+      "slug": "新聊斋2026-2026",
+      "name": "新聊斋2026",
+      "year": 2026,
+      "kind": "tv",
+      "rating": 0,
+      "views": 41141,
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "音乐缘计划3-2026",
@@ -533,26 +221,11 @@
       "kind": "variety",
       "rating": 0,
       "views": 39995,
-      "lines": 12,
-      "matched": true,
-      "officialLines": 1,
-      "attempts": [
-        {
-          "sourceId": "official:c4k",
-          "sourceName": "海外4K",
-          "playUrl": "/api/play?id=bytevod%3Aav_TRy8Z9Ra0C1Q2ruB27SljNHJek7lF3IEx70sqBXQGZ67q_Q4Dp2KwCKp6TSPqVQwa6A-hZ4jjPP6980&ep=1&k=episode%3Ayj%3Af42824498cfc436af10a&line=official%3Ac4k&exact=1",
-          "playResolveMs": 1281,
-          "playStatus": 404,
-          "playOk": false,
-          "playKind": null,
-          "playLine": null,
-          "expiresInSec": null,
-          "playError": "no stream"
-        }
-      ],
-      "officialSourceIds": [
-        "official:c4k"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "灵武大陆-2024",
@@ -561,65 +234,11 @@
       "kind": "anime",
       "rating": 0,
       "views": 39919,
-      "lines": 20,
-      "matched": true,
-      "officialLines": 4,
-      "attempts": [
-        {
-          "sourceId": "official:d",
-          "sourceName": "高清专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_5SSmQT8le5nOfpBy2ODffYIMlxOJsX4qHWiLl1Ja_4CE6J5shyi68nPPu33Tzxi-K0tEENKOCa3kV0o&ep=1&line=official%3Ad&exact=1",
-          "playResolveMs": 3024,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:d",
-          "expiresInSec": 890,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "hcyykj-eos-hhht5-01.eos.huhehaote-8.cmecloud.cn",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 213,
-            "totalMs": 664,
-            "kbps": 3158,
-            "acao": "",
-            "error": null
-          },
-          "mediaOk": true
-        },
-        {
-          "sourceId": "official:b",
-          "sourceName": "蓝光专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_5SSmQT8le5nOfpBy2ODffYIMlxOJsX4qHWiLl1Ja_4CE6J5shyi68nPPu33Tzxi-K0tEENKOCa3kV0o&ep=1&line=official%3Ab&exact=1",
-          "playResolveMs": 1074,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:b",
-          "expiresInSec": 2430,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "v26-picotv.bdxiguavod.com",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 114,
-            "totalMs": 318,
-            "kbps": 6595,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:d",
-        "official:b",
-        "official:z",
-        "official:r"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "都市古仙医-2024",
@@ -628,66 +247,11 @@
       "kind": "anime",
       "rating": 0,
       "views": 39469,
-      "lines": 20,
-      "matched": true,
-      "officialLines": 5,
-      "attempts": [
-        {
-          "sourceId": "official:c",
-          "sourceName": "海外专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_6qi6sOOflzlFcNJP-cQQOD3qTup-O6Ba9mfuW3zfTOp0BnGIAzAbjm_LAfO0a7iF8DYPIJPnOJtvVf4&ep=1&line=official%3Ac&exact=1",
-          "playResolveMs": 3075,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:c",
-          "expiresInSec": null,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "p3.wikjdd.cn",
-            "bytes": 330060,
-            "playlistMs": 263,
-            "ttfbMs": 340,
-            "totalMs": 693,
-            "kbps": 476,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        },
-        {
-          "sourceId": "official:d",
-          "sourceName": "高清专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_6qi6sOOflzlFcNJP-cQQOD3qTup-O6Ba9mfuW3zfTOp0BnGIAzAbjm_LAfO0a7iF8DYPIJPnOJtvVf4&ep=1&line=official%3Ad&exact=1",
-          "playResolveMs": 1479,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:d",
-          "expiresInSec": 890,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "hcyykj-eos-hhht5-01.eos.huhehaote-8.cmecloud.cn",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 202,
-            "totalMs": 628,
-            "kbps": 3339,
-            "acao": "",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:c",
-        "official:d",
-        "official:b",
-        "official:z",
-        "official:r"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "择日飞升-2026",
@@ -696,69 +260,11 @@
       "kind": "anime",
       "rating": 0,
       "views": 36919,
-      "lines": 23,
-      "matched": true,
-      "officialLines": 8,
-      "attempts": [
-        {
-          "sourceId": "official:s",
-          "sourceName": "4K极速",
-          "playUrl": "/api/play?id=bytevod%3Aav_6aEOG24DyolpOqgSOT3yFiCDNb97bMRbfhFiC9sPR3T6PHwFawRpQ2-DC8LCz0C_qG-8wT-awMFgMLc&ep=1&line=official%3As&exact=1",
-          "playResolveMs": 1742,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:s",
-          "expiresInSec": 2915,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "lf9-csp-sign.bytetos.com",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 71,
-            "totalMs": 382,
-            "kbps": 5490,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        },
-        {
-          "sourceId": "official:c",
-          "sourceName": "海外专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_6aEOG24DyolpOqgSOT3yFiCDNb97bMRbfhFiC9sPR3T6PHwFawRpQ2-DC8LCz0C_qG-8wT-awMFgMLc&ep=1&line=official%3Ac&exact=1",
-          "playResolveMs": 680,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:c",
-          "expiresInSec": null,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "p3.wikjdd.cn",
-            "bytes": 333820,
-            "playlistMs": 321,
-            "ttfbMs": 956,
-            "totalMs": 1409,
-            "kbps": 237,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:s",
-        "official:c",
-        "official:d",
-        "official:b",
-        "official:c4k",
-        "official:z",
-        "official:r",
-        "official:v"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "灵境行者-2026",
@@ -767,68 +273,24 @@
       "kind": "anime",
       "rating": 0,
       "views": 35673,
-      "lines": 22,
-      "matched": true,
-      "officialLines": 7,
-      "attempts": [
-        {
-          "sourceId": "official:s",
-          "sourceName": "4K极速",
-          "playUrl": "/api/play?id=bytevod%3Aav_fpXVZs8YtJAfyiuJHD8hTTCUbjybKjPW_MJ_tFfYK78eYwwmGa2_0TJX6V-SHnC45Uw1I6pyFNFE8eE&ep=1&line=official%3As&exact=1",
-          "playResolveMs": 1470,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:s",
-          "expiresInSec": 3397,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "lf3-csp-sign.bytetos.com",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 79,
-            "totalMs": 310,
-            "kbps": 6765,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        },
-        {
-          "sourceId": "official:c",
-          "sourceName": "海外专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_fpXVZs8YtJAfyiuJHD8hTTCUbjybKjPW_MJ_tFfYK78eYwwmGa2_0TJX6V-SHnC45Uw1I6pyFNFE8eE&ep=1&line=official%3Ac&exact=1",
-          "playResolveMs": 911,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:c",
-          "expiresInSec": null,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "p3.wikjdd.cn",
-            "bytes": 526332,
-            "playlistMs": 351,
-            "ttfbMs": 188,
-            "totalMs": 719,
-            "kbps": 732,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:s",
-        "official:c",
-        "official:d",
-        "official:b",
-        "official:c4k",
-        "official:z",
-        "official:r"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
+    },
+    {
+      "slug": "爱-回家之三代同糖粤语-2026",
+      "name": "爱·回家之三代同糖粤语",
+      "year": 2026,
+      "kind": "tv",
+      "rating": 0,
+      "views": 33224,
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "健康大问诊2026-2026",
@@ -837,8 +299,8 @@
       "kind": "variety",
       "rating": 0,
       "views": 32134,
-      "lines": 3,
-      "matched": true,
+      "lines": 0,
+      "matched": false,
       "officialLines": 0,
       "attempts": [],
       "officialSourceIds": []
@@ -850,8 +312,21 @@
       "kind": "variety",
       "rating": 0,
       "views": 30574,
-      "lines": 3,
-      "matched": true,
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
+    },
+    {
+      "slug": "针线缘-2026",
+      "name": "针线缘",
+      "year": 2026,
+      "kind": "tv",
+      "rating": 0,
+      "views": 30294,
+      "lines": 0,
+      "matched": false,
       "officialLines": 0,
       "attempts": [],
       "officialSourceIds": []
@@ -863,8 +338,8 @@
       "kind": "variety",
       "rating": 0,
       "views": 29484,
-      "lines": 2,
-      "matched": true,
+      "lines": 0,
+      "matched": false,
       "officialLines": 0,
       "attempts": [],
       "officialSourceIds": []
@@ -876,38 +351,11 @@
       "kind": "variety",
       "rating": 0,
       "views": 28656,
-      "lines": 8,
-      "matched": true,
-      "officialLines": 1,
-      "attempts": [
-        {
-          "sourceId": "official:d",
-          "sourceName": "高清专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_eFdJ0SOAxZ8c6T7HYAbfQi3q7VEDqm4wMhriiCqgqwTrTSwrtM022DtoDJuZ_bSlWg8GFGMseGnvaus&ep=1&k=episode%3Ayj%3Abd661972a26f672fe567&line=official%3Ad&exact=1",
-          "playResolveMs": 2007,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:d",
-          "expiresInSec": 890,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "ykj-eos-wx2-01.eos-wuxi-3.cmecloud.cn",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 310,
-            "totalMs": 707,
-            "kbps": 2966,
-            "acao": "",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:d"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "家庭关系证明书-2026",
@@ -916,38 +364,11 @@
       "kind": "tv",
       "rating": 0,
       "views": 28540,
-      "lines": 16,
-      "matched": true,
-      "officialLines": 1,
-      "attempts": [
-        {
-          "sourceId": "official:d",
-          "sourceName": "高清专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_mEQ_XT7BlGLrYSz1iTARd7ISUCtM-xHziRIxKeAcuHSSyhmCfpS14aeviw1wVsTduN-avgqCLXVoIoY&ep=1&line=official%3Ad&exact=1",
-          "playResolveMs": 2358,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:d",
-          "expiresInSec": 890,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "ykj-eos-dg5-01.eos-dongguan-6.cmecloud.cn",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 105,
-            "totalMs": 384,
-            "kbps": 5461,
-            "acao": "",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:d"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "后会友期-沉浸版-2026",
@@ -956,8 +377,8 @@
       "kind": "variety",
       "rating": 8,
       "views": 27305,
-      "lines": 2,
-      "matched": true,
+      "lines": 0,
+      "matched": false,
       "officialLines": 0,
       "attempts": [],
       "officialSourceIds": []
@@ -969,38 +390,11 @@
       "kind": "anime",
       "rating": 0,
       "views": 26797,
-      "lines": 7,
-      "matched": true,
-      "officialLines": 1,
-      "attempts": [
-        {
-          "sourceId": "official:r",
-          "sourceName": "蓝光备用",
-          "playUrl": "/api/play?id=bytevod%3Aav_8wf876CGnKflmZT_Roi82C-Eqb60DYJBI4CqehAkkEvpZTbsev8p4vKtGBIn-DPXXK-hV5mSuJLI1LU&ep=1&line=official%3Ar&exact=1",
-          "playResolveMs": 3742,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:r",
-          "expiresInSec": 829,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "sign.site.zshtys888.com",
-            "bytes": 1238176,
-            "playlistMs": 973,
-            "ttfbMs": 2565,
-            "totalMs": 5021,
-            "kbps": 247,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:r"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "亡灵天灾-我抬手百万骨海-2025",
@@ -1009,8 +403,8 @@
       "kind": "anime",
       "rating": 0,
       "views": 26383,
-      "lines": 4,
-      "matched": true,
+      "lines": 0,
+      "matched": false,
       "officialLines": 0,
       "attempts": [],
       "officialSourceIds": []
@@ -1022,51 +416,11 @@
       "kind": "anime",
       "rating": 0,
       "views": 26311,
-      "lines": 8,
-      "matched": true,
-      "officialLines": 2,
-      "attempts": [
-        {
-          "sourceId": "official:r",
-          "sourceName": "蓝光备用",
-          "playUrl": "/api/play?id=bytevod%3Aav_SZ_lh5I3ZpZrnJxDEhLw7H9EB6rwwp4ervHz0ek63Z0a6cdD6TTcOnWmRaBJLJ9-oRuBb0Zl6Ci_IYo&ep=1&line=official%3Ar&exact=1",
-          "playResolveMs": 3399,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:r",
-          "expiresInSec": 829,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "sign.site.zshtys888.com",
-            "bytes": 2097152,
-            "playlistMs": 1400,
-            "ttfbMs": 1907,
-            "totalMs": 4410,
-            "kbps": 476,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        },
-        {
-          "sourceId": "official:j4k",
-          "sourceName": "4K原画",
-          "playUrl": "/api/play?id=bytevod%3Aav_SZ_lh5I3ZpZrnJxDEhLw7H9EB6rwwp4ervHz0ek63Z0a6cdD6TTcOnWmRaBJLJ9-oRuBb0Zl6Ci_IYo&ep=1&line=official%3Aj4k&exact=1",
-          "playResolveMs": 996,
-          "playStatus": 404,
-          "playOk": false,
-          "playKind": null,
-          "playLine": null,
-          "expiresInSec": null,
-          "playError": "no stream"
-        }
-      ],
-      "officialSourceIds": [
-        "official:r",
-        "official:j4k"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "花朵盛开-2026",
@@ -1075,68 +429,11 @@
       "kind": "tv",
       "rating": 0,
       "views": 26233,
-      "lines": 22,
-      "matched": true,
-      "officialLines": 7,
-      "attempts": [
-        {
-          "sourceId": "official:s",
-          "sourceName": "4K极速",
-          "playUrl": "/api/play?id=bytevod%3Aav_CM1rQOWLo4ND7bC1mVlesucHxrMCdnmeTc56uvJHXeRS-1HrSLC68jjt5WG9eR1wLatrDseeuhJMzVI&ep=1&line=official%3As&exact=1",
-          "playResolveMs": 2076,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:s",
-          "expiresInSec": 3589,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "lf26-csp-sign.bytetos.com",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 92,
-            "totalMs": 355,
-            "kbps": 5907,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        },
-        {
-          "sourceId": "official:c",
-          "sourceName": "海外专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_CM1rQOWLo4ND7bC1mVlesucHxrMCdnmeTc56uvJHXeRS-1HrSLC68jjt5WG9eR1wLatrDseeuhJMzVI&ep=1&line=official%3Ac&exact=1",
-          "playResolveMs": 862,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:c",
-          "expiresInSec": null,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "p3.wikjdd.cn",
-            "bytes": 2097152,
-            "playlistMs": 311,
-            "ttfbMs": 471,
-            "totalMs": 2386,
-            "kbps": 879,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:s",
-        "official:c",
-        "official:d",
-        "official:b",
-        "official:j",
-        "official:z",
-        "official:v"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "师尊-这个冲师逆徒才不是圣子-2025",
@@ -1145,38 +442,11 @@
       "kind": "anime",
       "rating": 0,
       "views": 25854,
-      "lines": 8,
-      "matched": true,
-      "officialLines": 1,
-      "attempts": [
-        {
-          "sourceId": "official:r",
-          "sourceName": "蓝光备用",
-          "playUrl": "/api/play?id=bytevod%3Aav_hlDYY4ipRbRrEb5qJI6_h2Ie1BLj6-PA_2aWnwwK12tsZKAEdn1iqQxUAK0qfA5YWsxD471wtCIEBhI&ep=1&line=official%3Ar&exact=1",
-          "playResolveMs": 3311,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:r",
-          "expiresInSec": 828,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "sign.site.zshtys888.com",
-            "bytes": 2097152,
-            "playlistMs": 632,
-            "ttfbMs": 1343,
-            "totalMs": 2839,
-            "kbps": 739,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:r"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "全民转职-我组建了BOSS军团-2025",
@@ -1185,51 +455,11 @@
       "kind": "anime",
       "rating": 0,
       "views": 25483,
-      "lines": 11,
-      "matched": true,
-      "officialLines": 2,
-      "attempts": [
-        {
-          "sourceId": "official:r",
-          "sourceName": "蓝光备用",
-          "playUrl": "/api/play?id=bytevod%3Aav_dqShL9AO-tnAPTt877Fk61MJNJdVsKnto-VfCO-7656IDHo65UOX-DDje1b9dtjTCopXHjfAH794JJ0&ep=1&line=official%3Ar&exact=1",
-          "playResolveMs": 4300,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:r",
-          "expiresInSec": 828,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "sign.site.zshtys888.com",
-            "bytes": 1105072,
-            "playlistMs": 623,
-            "ttfbMs": 2134,
-            "totalMs": 3867,
-            "kbps": 286,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        },
-        {
-          "sourceId": "official:j4k",
-          "sourceName": "4K原画",
-          "playUrl": "/api/play?id=bytevod%3Aav_dqShL9AO-tnAPTt877Fk61MJNJdVsKnto-VfCO-7656IDHo65UOX-DDje1b9dtjTCopXHjfAH794JJ0&ep=1&line=official%3Aj4k&exact=1",
-          "playResolveMs": 1032,
-          "playStatus": 404,
-          "playOk": false,
-          "playKind": null,
-          "playLine": null,
-          "expiresInSec": null,
-          "playError": "no stream"
-        }
-      ],
-      "officialSourceIds": [
-        "official:r",
-        "official:j4k"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "逆天邪神年番-2026",
@@ -1238,51 +468,24 @@
       "kind": "anime",
       "rating": 0,
       "views": 24694,
-      "lines": 8,
-      "matched": true,
-      "officialLines": 2,
-      "attempts": [
-        {
-          "sourceId": "official:d",
-          "sourceName": "高清专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_yxhK8pJfrByD6sYT8kNaKxIP4pDomY7FLSPJuJT32uUnDd46NQ69_lxtOfwDh6YU3Cdql-7iXfG8hEI&ep=1&line=official%3Ad&exact=1",
-          "playResolveMs": 3056,
-          "playStatus": 404,
-          "playOk": false,
-          "playKind": null,
-          "playLine": null,
-          "expiresInSec": null,
-          "playError": "no stream"
-        },
-        {
-          "sourceId": "official:b",
-          "sourceName": "蓝光专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_yxhK8pJfrByD6sYT8kNaKxIP4pDomY7FLSPJuJT32uUnDd46NQ69_lxtOfwDh6YU3Cdql-7iXfG8hEI&ep=1&line=official%3Ab&exact=1",
-          "playResolveMs": 1138,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:b",
-          "expiresInSec": 3217,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "v3-p-netdisk.toutiaovod.com",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 193,
-            "totalMs": 1130,
-            "kbps": 1856,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:d",
-        "official:b"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
+    },
+    {
+      "slug": "广州风云-2026",
+      "name": "广州风云",
+      "year": 2026,
+      "kind": "tv",
+      "rating": 0,
+      "views": 24505,
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "斗罗大陆5重生唐三-2025",
@@ -1291,38 +494,11 @@
       "kind": "anime",
       "rating": 0,
       "views": 24412,
-      "lines": 4,
-      "matched": true,
-      "officialLines": 1,
-      "attempts": [
-        {
-          "sourceId": "official:r",
-          "sourceName": "蓝光备用",
-          "playUrl": "/api/play?id=bytevod%3Aav_8GhB3NhS4CQkSycMomo3eqz5QkC1MLOyqw5PVjtO3XCZDIvYdS_5X_PojecyMO1IbOU3UU2sm6dTpCY&ep=1&line=official%3Ar&exact=1",
-          "playResolveMs": 2969,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:r",
-          "expiresInSec": 828,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "sign.site.zshtys888.com",
-            "bytes": 285200,
-            "playlistMs": 817,
-            "ttfbMs": 3105,
-            "totalMs": 3848,
-            "kbps": 74,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:r"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "人气美食2026-2026",
@@ -1331,8 +507,8 @@
       "kind": "variety",
       "rating": 0,
       "views": 24276,
-      "lines": 3,
-      "matched": true,
+      "lines": 0,
+      "matched": false,
       "officialLines": 0,
       "attempts": [],
       "officialSourceIds": []
@@ -1344,38 +520,11 @@
       "kind": "anime",
       "rating": 0,
       "views": 24263,
-      "lines": 7,
-      "matched": true,
-      "officialLines": 1,
-      "attempts": [
-        {
-          "sourceId": "official:r",
-          "sourceName": "蓝光备用",
-          "playUrl": "/api/play?id=bytevod%3Aav_UKs5uHe4ztjDYYBRlBi-H9Hoa66p13W5VrMIF9VnB5tj5LyOXLwdF4xYH41ygBOZqnbL5xgBTplo6Xg&ep=1&line=official%3Ar&exact=1",
-          "playResolveMs": 2959,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:r",
-          "expiresInSec": 829,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "sign.site.zshtys888.com",
-            "bytes": 710656,
-            "playlistMs": 1034,
-            "ttfbMs": 2623,
-            "totalMs": 4547,
-            "kbps": 156,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:r"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "全民御兽-开局山海经-我横扫全球-2025",
@@ -1384,38 +533,11 @@
       "kind": "anime",
       "rating": 0,
       "views": 24208,
-      "lines": 7,
-      "matched": true,
-      "officialLines": 1,
-      "attempts": [
-        {
-          "sourceId": "official:r",
-          "sourceName": "蓝光备用",
-          "playUrl": "/api/play?id=bytevod%3Aav__SJ6VSG3OLLLWMxotbfsxnLnMs70dz2m39yW2EUTVUzsyjIrlpmTmMWsauQ3ofckUEeZgKVAPCPnjPY&ep=1&line=official%3Ar&exact=1",
-          "playResolveMs": 3608,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:r",
-          "expiresInSec": 828,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "sign.site.zshtys888.com",
-            "bytes": 2097152,
-            "playlistMs": 714,
-            "ttfbMs": 2595,
-            "totalMs": 5029,
-            "kbps": 417,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:r"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "掌中听澜-2026",
@@ -1424,38 +546,11 @@
       "kind": "anime",
       "rating": 0,
       "views": 23827,
-      "lines": 7,
-      "matched": true,
-      "officialLines": 1,
-      "attempts": [
-        {
-          "sourceId": "official:r",
-          "sourceName": "蓝光备用",
-          "playUrl": "/api/play?id=bytevod%3Aav_j80OymRiSzH1KEWWXzJuZYqXONA8EmbHWfs8z5DYf-Y6MYka3Y8peP1v682utWTR1gyf7iOm7vsb_58&ep=1&line=official%3Ar&exact=1",
-          "playResolveMs": 5955,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:r",
-          "expiresInSec": 827,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "sign.site.zshtys888.com",
-            "bytes": 2097152,
-            "playlistMs": 1157,
-            "ttfbMs": 8274,
-            "totalMs": 10490,
-            "kbps": 200,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:r"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "欲望的陷阱2026-2026",
@@ -1464,8 +559,8 @@
       "kind": "tv",
       "rating": 0,
       "views": 23815,
-      "lines": 3,
-      "matched": true,
+      "lines": 0,
+      "matched": false,
       "officialLines": 0,
       "attempts": [],
       "officialSourceIds": []
@@ -1477,8 +572,8 @@
       "kind": "variety",
       "rating": 0,
       "views": 23807,
-      "lines": 2,
-      "matched": true,
+      "lines": 0,
+      "matched": false,
       "officialLines": 0,
       "attempts": [],
       "officialSourceIds": []
@@ -1490,8 +585,8 @@
       "kind": "variety",
       "rating": 8.7,
       "views": 23798,
-      "lines": 3,
-      "matched": true,
+      "lines": 0,
+      "matched": false,
       "officialLines": 0,
       "attempts": [],
       "officialSourceIds": []
@@ -1503,8 +598,8 @@
       "kind": "tv",
       "rating": 0,
       "views": 23728,
-      "lines": 6,
-      "matched": true,
+      "lines": 0,
+      "matched": false,
       "officialLines": 0,
       "attempts": [],
       "officialSourceIds": []
@@ -1516,38 +611,11 @@
       "kind": "anime",
       "rating": 0,
       "views": 23569,
-      "lines": 5,
-      "matched": true,
-      "officialLines": 1,
-      "attempts": [
-        {
-          "sourceId": "official:r",
-          "sourceName": "蓝光备用",
-          "playUrl": "/api/play?id=bytevod%3Aav_K8EZ0v0ZB2s8iESgeajrVF31kBaUPjWWuKcEUO_tZwNQDC1NEPlAuhIX0w8BcbF0IzpmSwELfTWQogc&ep=1&line=official%3Ar&exact=1",
-          "playResolveMs": 2816,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:r",
-          "expiresInSec": 828,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "sign.site.zshtys888.com",
-            "bytes": 1657424,
-            "playlistMs": 1070,
-            "ttfbMs": 1753,
-            "totalMs": 3110,
-            "kbps": 533,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:r"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "奔跑吧-大湾区篇-2026",
@@ -1556,65 +624,24 @@
       "kind": "variety",
       "rating": 0,
       "views": 22909,
-      "lines": 17,
-      "matched": true,
-      "officialLines": 4,
-      "attempts": [
-        {
-          "sourceId": "official:c",
-          "sourceName": "海外专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_Fe5FZrQ-ht2OWatK7Ke7BKOURL4t2uObDJPnZdafswtmFA3EMC8ZxzXPA3R312wqhBBKwjLa9d8yGG4&ep=1&k=episode%3Ayj%3Ac88cc77d72322587d756&line=official%3Ac&exact=1",
-          "playResolveMs": 1962,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:c",
-          "expiresInSec": null,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "p3.wikjdd.cn",
-            "bytes": 2097152,
-            "playlistMs": 1754,
-            "ttfbMs": 265,
-            "totalMs": 3176,
-            "kbps": 660,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        },
-        {
-          "sourceId": "official:d",
-          "sourceName": "高清专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_Fe5FZrQ-ht2OWatK7Ke7BKOURL4t2uObDJPnZdafswtmFA3EMC8ZxzXPA3R312wqhBBKwjLa9d8yGG4&ep=1&k=episode%3Ayj%3Ac88cc77d72322587d756&line=official%3Ad&exact=1",
-          "playResolveMs": 1252,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:d",
-          "expiresInSec": 890,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "ykj-eos-wx2-01.eos-wuxi-3.cmecloud.cn",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 166,
-            "totalMs": 548,
-            "kbps": 3827,
-            "acao": "",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:c",
-        "official:d",
-        "official:b",
-        "official:c4k"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
+    },
+    {
+      "slug": "一念永恒完结季-2026",
+      "name": "一念永恒完结季",
+      "year": 2026,
+      "kind": "anime",
+      "rating": 0,
+      "views": 22464,
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "我靠模拟人生抽词条无敌了-2026",
@@ -1623,38 +650,11 @@
       "kind": "anime",
       "rating": 0,
       "views": 22442,
-      "lines": 7,
-      "matched": true,
-      "officialLines": 1,
-      "attempts": [
-        {
-          "sourceId": "official:r",
-          "sourceName": "蓝光备用",
-          "playUrl": "/api/play?id=bytevod%3Aav_tHNSlr2E7EQEs0FJsAfXbuKTpvo9rRyCDn_KqDvyI4AaEKgs6UAW-LDaYVcyiicMq3TM7Kskou6k17M&ep=1&line=official%3Ar&exact=1",
-          "playResolveMs": 3335,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:r",
-          "expiresInSec": 828,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "sign.site.zshtys888.com",
-            "bytes": 1268640,
-            "playlistMs": 712,
-            "ttfbMs": 1856,
-            "totalMs": 3541,
-            "kbps": 358,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:r"
-      ]
+      "lines": 0,
+      "matched": false,
+      "officialLines": 0,
+      "attempts": [],
+      "officialSourceIds": []
     },
     {
       "slug": "北京卫视养生堂-2024",
@@ -1663,8 +663,8 @@
       "kind": "variety",
       "rating": 9,
       "views": 22211,
-      "lines": 4,
-      "matched": true,
+      "lines": 0,
+      "matched": false,
       "officialLines": 0,
       "attempts": [],
       "officialSourceIds": []
@@ -1676,346 +676,11 @@
       "kind": "tv",
       "rating": 0,
       "views": 22179,
-      "lines": 21,
-      "matched": true,
-      "officialLines": 6,
-      "attempts": [
-        {
-          "sourceId": "official:s",
-          "sourceName": "4K极速",
-          "playUrl": "/api/play?id=bytevod%3Aav_9kU2agC1TE-mvtDdWezfctlleOCJraOwzHhlZIx2Kq0n3gTEhi9lLhfOu4zIc2mjZ1l_mCRYIf3mkgY&ep=1&line=official%3As&exact=1",
-          "playResolveMs": 2110,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:s",
-          "expiresInSec": 3590,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "lf9-csp-sign.bytetos.com",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 179,
-            "totalMs": 493,
-            "kbps": 4254,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        },
-        {
-          "sourceId": "official:c",
-          "sourceName": "海外专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_9kU2agC1TE-mvtDdWezfctlleOCJraOwzHhlZIx2Kq0n3gTEhi9lLhfOu4zIc2mjZ1l_mCRYIf3mkgY&ep=1&line=official%3Ac&exact=1",
-          "playResolveMs": 811,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:c",
-          "expiresInSec": null,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "p3.wikjdd.cn",
-            "bytes": 2097152,
-            "playlistMs": 1072,
-            "ttfbMs": 247,
-            "totalMs": 2853,
-            "kbps": 735,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:s",
-        "official:c",
-        "official:d",
-        "official:b",
-        "official:z",
-        "official:v"
-      ]
-    },
-    {
-      "slug": "我真的不想当第一-2024",
-      "name": "我真的不想当第一",
-      "year": 2024,
-      "kind": "anime",
-      "rating": 0,
-      "views": 21843,
-      "lines": 6,
-      "matched": true,
+      "lines": 0,
+      "matched": false,
       "officialLines": 0,
       "attempts": [],
       "officialSourceIds": []
-    },
-    {
-      "slug": "爱-回家之三代同糖-2026",
-      "name": "爱·回家之三代同糖",
-      "year": 2026,
-      "kind": "tv",
-      "rating": 3,
-      "views": 21712,
-      "lines": 12,
-      "matched": true,
-      "officialLines": 0,
-      "attempts": [],
-      "officialSourceIds": []
-    },
-    {
-      "slug": "诛仙第四季-2026",
-      "name": "诛仙第四季",
-      "year": 2026,
-      "kind": "anime",
-      "rating": 0,
-      "views": 21509,
-      "lines": 59,
-      "matched": true,
-      "officialLines": 17,
-      "attempts": [
-        {
-          "sourceId": "official:c",
-          "sourceName": "海外专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_iEf7hkBRr-k7ZVZSgY9nr4P2RKGkovJ3RsrtKcu9x2qEGTNqUuP1_n3uytlR89iXMPgwgelqh3d8Ti0&ep=1&line=official%3Ac&exact=1",
-          "playResolveMs": 1881,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:c",
-          "expiresInSec": null,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "p3.wikjdd.cn",
-            "bytes": 610556,
-            "playlistMs": 280,
-            "ttfbMs": 240,
-            "totalMs": 865,
-            "kbps": 706,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        },
-        {
-          "sourceId": "official:d",
-          "sourceName": "高清专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_iEf7hkBRr-k7ZVZSgY9nr4P2RKGkovJ3RsrtKcu9x2qEGTNqUuP1_n3uytlR89iXMPgwgelqh3d8Ti0&ep=1&line=official%3Ad&exact=1",
-          "playResolveMs": 1835,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:d",
-          "expiresInSec": 889,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "b22-obs-ykj-01.obs.dualstack.cidc-rp-2006.joint.cmecloud.cn",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 94,
-            "totalMs": 303,
-            "kbps": 6921,
-            "acao": "",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:c",
-        "official:d",
-        "official:z",
-        "official:d",
-        "official:d",
-        "official:b",
-        "official:s",
-        "official:c",
-        "official:d",
-        "official:b",
-        "official:c4k",
-        "official:z",
-        "official:r",
-        "official:r",
-        "official:r",
-        "official:r",
-        "official:v"
-      ]
-    },
-    {
-      "slug": "雪王来了-2026",
-      "name": "雪王来了！",
-      "year": 2026,
-      "kind": "anime",
-      "rating": 0,
-      "views": 21266,
-      "lines": 11,
-      "matched": true,
-      "officialLines": 1,
-      "attempts": [
-        {
-          "sourceId": "official:d",
-          "sourceName": "高清专线",
-          "playUrl": "/api/play?id=bytevod%3Aav_N9oD7UgAuEJMHBnZX0G3JuH_HLfWVM1DEN8wEcCm2_nWVzcz6CHEVfVkxtBK9Ux6VIkQFwZAf-xSwWI&ep=1&line=official%3Ad&exact=1",
-          "playResolveMs": 2661,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:d",
-          "expiresInSec": 890,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "ykj-eos-wx2-01.eos-wuxi-3.cmecloud.cn",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 193,
-            "totalMs": 529,
-            "kbps": 3964,
-            "acao": "",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:d"
-      ]
-    },
-    {
-      "slug": "沉睡千年-2026",
-      "name": "沉睡千年",
-      "year": 2026,
-      "kind": "anime",
-      "rating": 0,
-      "views": 20536,
-      "lines": 7,
-      "matched": true,
-      "officialLines": 1,
-      "attempts": [
-        {
-          "sourceId": "official:r",
-          "sourceName": "蓝光备用",
-          "playUrl": "/api/play?id=bytevod%3Aav_EHGUsOzWRVF9XPdieT0aaq-ZsmoG6J4y_LmkJbd1Z6jLzc48wwNUTTVzzRK0iQiA8HsyASNi7nwNm-U&ep=1&line=official%3Ar&exact=1",
-          "playResolveMs": 2933,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:r",
-          "expiresInSec": 829,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "sign.site.zshtys888.com",
-            "bytes": 688464,
-            "playlistMs": 831,
-            "ttfbMs": 1530,
-            "totalMs": 2231,
-            "kbps": 309,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:r"
-      ]
-    },
-    {
-      "slug": "我在末世搬金砖-2024",
-      "name": "我在末世搬金砖",
-      "year": 2024,
-      "kind": "anime",
-      "rating": 0,
-      "views": 20246,
-      "lines": 6,
-      "matched": true,
-      "officialLines": 0,
-      "attempts": [],
-      "officialSourceIds": []
-    },
-    {
-      "slug": "神级奸商-全服求我别薅了-2025",
-      "name": "神级奸商：全服求我别薅了",
-      "year": 2025,
-      "kind": "anime",
-      "rating": 0,
-      "views": 19958,
-      "lines": 8,
-      "matched": true,
-      "officialLines": 1,
-      "attempts": [
-        {
-          "sourceId": "official:r",
-          "sourceName": "蓝光备用",
-          "playUrl": "/api/play?id=bytevod%3Aav_9uOJ6n2mPwSQ68TiPYFq6p0LVba0Plz4lqjFjNHMwk1C96UQfIKrrJDj0Ijbw2LoD3asbCrr5afaB1c&ep=1&line=official%3Ar&exact=1",
-          "playResolveMs": 2824,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "hls",
-          "playLine": "official:r",
-          "expiresInSec": 829,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "sign.site.zshtys888.com",
-            "bytes": 2097152,
-            "playlistMs": 614,
-            "ttfbMs": 1880,
-            "totalMs": 3787,
-            "kbps": 554,
-            "acao": "*",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:r"
-      ]
-    },
-    {
-      "slug": "名侦探光之美少女-2026",
-      "name": "名侦探光之美少女！",
-      "year": 2026,
-      "kind": "anime",
-      "rating": 0,
-      "views": 19774,
-      "lines": 16,
-      "matched": true,
-      "officialLines": 1,
-      "attempts": [
-        {
-          "sourceId": "official:j",
-          "sourceName": "AI 4K",
-          "playUrl": "/api/play?id=bytevod%3Aav_8zIcceZU-R7UGGe4d5GT4rrGGBBXzU8EuOy0otK5axtEIzTITxMmHT_IIHF48Ldp_UwMI95rAjSJpYQ&ep=1&line=official%3Aj&exact=1",
-          "playResolveMs": 2491,
-          "playStatus": 200,
-          "playOk": true,
-          "playKind": "mp4",
-          "playLine": "official:j",
-          "expiresInSec": null,
-          "media": {
-            "ok": true,
-            "status": 206,
-            "host": "pcdn-qn-new.samtory.cn",
-            "bytes": 2097152,
-            "playlistMs": null,
-            "ttfbMs": 100,
-            "totalMs": 426,
-            "kbps": 4923,
-            "acao": "",
-            "error": null
-          },
-          "mediaOk": true
-        }
-      ],
-      "officialSourceIds": [
-        "official:j"
-      ]
     }
   ]
 }
