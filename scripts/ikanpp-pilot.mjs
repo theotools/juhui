@@ -16,6 +16,7 @@
  *   PILOT_TOP=10 npm run pilot:ikanpp      # 快速試 10 部
  */
 import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
 import { chromium } from '@playwright/test';
 
 const TOP_N = Math.max(1, Math.min(100, Number(process.env.PILOT_TOP ?? 50) || 50));
@@ -23,6 +24,7 @@ const MIN_YEAR = Number(process.env.PILOT_MIN_YEAR ?? new Date().getFullYear() -
 const APPEND = process.argv.includes('--append');
 const OUT_DIR = 'research/ikanpp-pilot';
 const LIB = 'src/data/generated/library.json';
+const SEED = 'src/data/generated/library-seed.json.gz';
 const SITE = 'https://www.ikanpp.com/';
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
@@ -36,7 +38,13 @@ const median = (arr) => {
 const avg = (arr) => (arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null);
 
 async function loadTopTitles() {
-  const lib = JSON.parse(await readFile(LIB, 'utf8'));
+  let lib;
+  try {
+    lib = JSON.parse(await readFile(LIB, 'utf8'));
+  } catch {
+    // CI checkout 冇 ignored 嘅 library.json → 用 repo 內 gzip 種子 fallback
+    lib = JSON.parse(gunzipSync(await readFile(SEED)).toString('utf8'));
+  }
   return lib
     .filter((t) => t?.name && t?.lines?.length && Number(t.year) >= MIN_YEAR)
     .sort((a, b) => (b.views ?? 0) - (a.views ?? 0) || (b.rating ?? 0) - (a.rating ?? 0))
