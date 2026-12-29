@@ -139,7 +139,7 @@ test('追劇更新提醒：status 有新集先顯示', async ({ page }) => {
 
   // 模擬用戶「舊快照」：status 集數比而家細
   await page.evaluate(([s]) => {
-    const fav = [{ slug: s, name: '測試', kind: 'tv', year: 2026, poster: '', status: '更新至01集', ep: 1, at: Date.now() }];
+    const fav = [{ slug: s, name: '測試', kind: 'tv', year: 2026, poster: '', status: '更新至00集', ep: 0, at: Date.now() }];
     localStorage.setItem('juhui_fav', JSON.stringify(fav));
     // 唔設 juhui_upd_seen — 應該即刻彈
   }, [slug]);

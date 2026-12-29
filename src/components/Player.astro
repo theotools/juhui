@@ -422,7 +422,8 @@ const payload = JSON.stringify(
       }
     };
     video.addEventListener('playing', clearStall);
-    video.addEventListener('canplay', clearStall);
+    // ⚠️ 唔好喺 canplay 清 stall timer：測試／真實緩衝時 canplay 可能先於 playing，
+    //    會令 waiting 5 秒嘅 VPN 提示被提早清走。
 
     /** 揀選集 URL：?ep= 優先，冇就返 build 時嗰集 */
     function pickUrl(l: LineInfo) {
