@@ -137,25 +137,46 @@ async function main() {
   let apiCalls = 0;
 
   await page.goto(SITE, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await page.waitForTimeout(1200);
+  // 等 Cloudflare 挑戰（如有）完成，避免喺 challenge 頁面 fetch API 得 403／空 lines
+  for (let i = 0; i < 20; i++) {
+    const okPage = await page
+      .evaluate(() => /iKanPP|爱看片片/i.test(document.title) && !!document.querySelector('a[href*="/title/"]'))
+      .catch(() => false);
+    if (okPage) break;
+    await page.waitForTimeout(500);
+  }
+  const pageTitle = await page.title().catch(() => '');
+  console.log(`iKanPP page: ${pageTitle || '(no title)'}`);
 
   const acquireSession = async () => {
-    apiCalls++;
-    return page.evaluate(async () => {
-      const r = await fetch('/__fortress/play-session', {
-        method: 'POST',
-        credentials: 'same-origin',
-        referrerPolicy: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ wd: false, ts: Date.now() }),
+    let last = { ok: false, status: 0, expiresIn: null, bodyPreview: '' };
+    for (let attempt = 0; attempt < 3; attempt++) {
+      apiCalls++;
+      last = await page.evaluate(async () => {
+        const r = await fetch('/__fortress/play-session', {
+          method: 'POST',
+          credentials: 'same-origin',
+          referrerPolicy: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ wd: false, ts: Date.now() }),
+        });
+        const text = await r.text().catch(() => '');
+        let j = null;
+        try {
+          j = JSON.parse(text);
+        } catch {}
+        return { ok: r.ok, status: r.status, expiresIn: j?.expiresIn ?? null, bodyPreview: text.slice(0, 120) };
       });
-      const j = await r.json().catch(() => null);
-      return { ok: r.ok, status: r.status, expiresIn: j?.expiresIn ?? null };
-    });
+      if (last.ok) break;
+      await page.waitForTimeout(1200);
+    }
+    return last;
   };
 
   const sess = await acquireSession();
-  console.log(`iKanPP play session: ${sess.ok ? 'OK' : 'FAIL'} (HTTP ${sess.status}, expiresIn=${sess.expiresIn ?? '?'}s)`);
+  console.log(
+    `iKanPP play session: ${sess.ok ? 'OK' : 'FAIL'} (HTTP ${sess.status}, expiresIn=${sess.expiresIn ?? '?'}s)${sess.ok ? '' : ` body=${sess.bodyPreview}`}`
+  );
 
   const results = [];
   for (let n = 0; n < titles.length; n++) {
@@ -163,35 +184,48 @@ async function main() {
     const row = { ...t, matched: false, lines: 0, officialLines: 0, attempts: [] };
     try {
       apiCalls++;
-      const res = await page.evaluate(
-        async ({ name, year, kind }) => {
-          const q = new URLSearchParams({ name, year: String(year || ''), kind: String(kind || '') });
-          let r = await fetch('/api/lines?' + q.toString(), { referrerPolicy: 'same-origin' });
-          if (!r.ok) {
-            const q2 = new URLSearchParams({ name, year: String(year || '') });
-            r = await fetch('/api/lines?' + q2.toString(), { referrerPolicy: 'same-origin' });
-          }
-          if (!r.ok) return { ok: false, status: r.status, lines: [] };
-          const j = await r.json();
-          const lines = Array.isArray(j.lines) ? j.lines : [];
-          return {
-            ok: true,
-            pending: !!j.pending,
-            lines: lines.map((l) => ({
-              sourceId: String(l.sourceId ?? ''),
-              sourceName: String(l.sourceName ?? ''),
-              preferred: !!l.preferred,
-              adIntro: !!l.adIntro,
-              firstUrl: l.episodes?.[0]?.url ?? '',
-              episodes: Array.isArray(l.episodes) ? l.episodes.length : 0,
-            })),
-          };
-        },
-        { name: t.name, year: t.year, kind: t.kind }
-      );
+      let res = null;
+      for (let lineTry = 0; lineTry < 3; lineTry++) {
+        res = await page.evaluate(
+          async ({ name, year, kind }) => {
+            const get = async (q) => {
+              const r = await fetch('/api/lines?' + q.toString(), { referrerPolicy: 'same-origin' });
+              const text = await r.text().catch(() => '');
+              let j = null;
+              try {
+                j = JSON.parse(text);
+              } catch {}
+              return { status: r.status, ok: r.ok, json: j, textPreview: text.slice(0, 120) };
+            };
+            let r = await get(new URLSearchParams({ name, year: String(year || ''), kind: String(kind || '') }));
+            if (!r.ok) r = await get(new URLSearchParams({ name, year: String(year || '') }));
+            if (!r.ok) return { ok: false, status: r.status, lines: [], textPreview: r.textPreview };
+            const j = r.json ?? {};
+            const lines = Array.isArray(j.lines) ? j.lines : [];
+            return {
+              ok: true,
+              pending: !!j.pending,
+              lines: lines.map((l) => ({
+                sourceId: String(l.sourceId ?? ''),
+                sourceName: String(l.sourceName ?? ''),
+                preferred: !!l.preferred,
+                adIntro: !!l.adIntro,
+                firstUrl: l.episodes?.[0]?.url ?? '',
+                episodes: Array.isArray(l.episodes) ? l.episodes.length : 0,
+              })),
+              textPreview: lines.length ? '' : r.textPreview,
+            };
+          },
+          { name: t.name, year: t.year, kind: t.kind }
+        );
+        if (!res.ok || res.lines.length) break;
+        await sleep(450);
+      }
 
       if (res.ok) {
         row.matched = res.lines.length > 0;
+        row.pending = !!res.pending;
+        if (!row.matched) row.linesPreview = res.textPreview;
         row.lines = res.lines.length;
         const official = res.lines.filter((l) => l.sourceId.startsWith('official:') && l.firstUrl);
         row.officialLines = official.length;
@@ -287,6 +321,8 @@ async function main() {
     estimatedCostUsd: 0,
     costNote: 'Pilot 只用 client 直連官方簽名 CDN；未計 proxy／轉碼／fallback 開發成本，估算邊緣成本 US$0。',
     sessionOk: sess.ok,
+    sessionHttp: sess.status,
+    pageTitle,
   };
 
   const report = { summary, results };

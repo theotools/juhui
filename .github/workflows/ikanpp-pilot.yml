@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: '30 3 * * 1'
   workflow_dispatch:
+    inputs:
+      top:
+        description: '抽幾多部熱門片（默認 50；試 workflow 可填 5）'
+        default: '50'
 
 concurrency: { group: ikanpp-pilot, cancel-in-progress: false }
 
@@ -24,6 +28,8 @@ jobs:
       - name: 安裝 Playwright Chromium（iKanPP 有 Cloudflare WAF，要真瀏覽器同源 fetch）
         run: npx playwright install --with-deps chromium
       - name: 跑 top 50 pilot（append 每週紀錄）
+        env:
+          PILOT_TOP: ${{ github.event.inputs.top || '50' }}
         run: npm run pilot:ikanpp -- --append
       - name: Commit 報告
         run: |
