@@ -290,7 +290,8 @@ const splitCast = (raw, max) =>
     .slice(0, max);
 
 /** vod_play_from / vod_play_url → Line[] */
-function parseLines(from, urls, weight) {
+function parseLines(from, urls, weight, onlyLines = null) {
+  const allow = Array.isArray(onlyLines) && onlyLines.length ? new Set(onlyLines.map((s) => String(s).toLowerCase())) : null;
   const froms = String(from ?? '').split('$$$').filter(Boolean);
   const groups = String(urls ?? '').split('$$$');
   return froms
@@ -299,7 +300,12 @@ function parseLines(from, urls, weight) {
         .split('#')
         .map((seg, n) => {
           const idx = seg.indexOf('$');
-          if (idx < 0) return null;
+          if (idx < 0) {
+            // 有啲源（例如如意部分片）第一集冇「集名$」前綴，直接係 URL
+            const url = normalizePlayUrl(seg.trim(), rawName);
+            if (!url || !/\.(m3u8|mp4)(\?|$)/i.test(url)) return null;
+            return { n: n + 1, label: String(n + 1), url };
+          }
           const label = seg.slice(0, idx).trim();
           const url = normalizePlayUrl(seg.slice(idx + 1).trim(), rawName);
           if (!url || !/\.(m3u8|mp4)(\?|$)/i.test(url)) return null;
@@ -312,7 +318,7 @@ function parseLines(from, urls, weight) {
         episodes,
       };
     })
-    .filter((l) => l.episodes.length);
+    .filter((l) => l.episodes.length && (!allow || allow.has(l.name.toLowerCase())));
 }
 
 /**
@@ -494,7 +500,7 @@ for (const src of sources) {
           ? (typeKinds.has(tid) ? typeKinds.get(tid) : kindByName(v.type_name))
           : kindByName(v.type_name);
         if (!kind) continue;
-        const lines = parseLines(v.vod_play_from, v.vod_play_url, job.weight ?? 5);
+        const lines = parseLines(v.vod_play_from, v.vod_play_url, job.weight ?? 5, src.onlyLines);
         if (!lines.length) continue;
 
         const year = Number(String(v.vod_year ?? '').slice(0, 4)) || 0;

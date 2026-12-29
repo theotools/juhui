@@ -58,6 +58,16 @@ jobs:
           PUBLIC_CF_IMAGES_HASH: ${{ vars.PUBLIC_CF_IMAGES_HASH }}
 
       - name: Deploy to Cloudflare Pages
+        id: deploy1
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=juhui --commit-dirty=true
+
+      - name: Deploy to Cloudflare Pages（第一次失敗自動重試）
+        if: steps.deploy1.outcome == 'failure'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

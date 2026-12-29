@@ -33,7 +33,9 @@
     "mock:api": "node scripts/_mock-api.mjs 8099",
     "bundle": "node scripts/bundle.mjs",
     "seed-merge": "node scripts/seed-merge.mjs",
-    "check:sources": "node scripts/check-sources.mjs"
+    "check:sources": "node scripts/check-sources.mjs",
+    "check:direct-ts": "node scripts/check-direct-ts.mjs",
+    "pilot:ikanpp": "node scripts/ikanpp-pilot.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",

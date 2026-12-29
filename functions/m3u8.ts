@@ -100,19 +100,42 @@ function mirrorOf(u: URL): URL {
   return u;
 }
 
+/**
+ * 已驗 CORS／Range 直連嘅 TS host（2026-12-30 實測 206 + ACAO *，唔使帶原站 Referer）。
+ * 只影響 m3u8 入面嘅 TS 分段／fMP4；playlist 本身、key／init URI 一樣經 /m3u8 proxy。
+ * 加新 host 前先用 `node scripts/check-direct-ts.mjs` 驗過；Player 亦可以用 `&ts=proxy` 強制回首 proxy。
+ */
+const DIRECT_TS_PATTERNS: RegExp[] = [
+  /(^|\.)bfikuncdn\.com$/i, // iKun
+  /(^|\.)lzcdn\d+\.com$/i, // 量子／藍奏系
+  /(^|\.)lz-cdn\d+\.com$/i,
+  /(^|\.)ryiplay\d+\.com$/i, // 如意
+  /(^|\.)ryplay\d+\.com$/i,
+  /^gs\.gszyi\.com$/i, // 光速
+  /(^|\.)baisiweiting\.com$/i, // 虎牙 CDN
+];
+
+function isDirectTsHost(hostname: string): boolean {
+  const h = hostname.toLowerCase();
+  return DIRECT_TS_PATTERNS.some((re) => re.test(h));
+}
+
 const enc = (u: string) => encodeURIComponent(u);
-const proxied = (u: string) => `/m3u8?u=${enc(u)}`;
+const proxied = (u: string, proxySegments = false) =>
+  `/m3u8?u=${enc(u)}${proxySegments ? '&ts=proxy' : ''}`;
 
 function guard(raw: string, env: Env): URL {
   return assertSafeUrl(raw, parseAllowHosts(env.ALLOW_HOSTS));
 }
 
-/** 改寫 m3u8：URI="..." 同所有非註解行（分包 / key / init） */
-function rewrite(text: string, base: string): string {
+/** 改寫 m3u8：URI="..." 同所有非註解行（分包 / key / init）
+ *  - 子 playlist（.m3u8）一律留 proxy，並保留 ts=proxy，令 fallback 一層層生效
+ *  - TS/fMP4 分段：whitelist host + 冇 ts=proxy → 直接絕對 URL，否則 /m3u8 proxy */
+function rewrite(text: string, base: string, directTs = true, proxySegments = false): string {
   return text
     .replace(/URI="([^"]+)"/g, (_m, uri: string) => {
       try {
-        return `URI="${proxied(new URL(uri, base).href)}"`;
+        return `URI="${proxied(new URL(uri, base).href, proxySegments)}"`;
       } catch {
         return `URI="${uri}"`;
       }
@@ -122,7 +145,10 @@ function rewrite(text: string, base: string): string {
       const l = line.trim();
       if (!l || l.startsWith('#')) return line;
       try {
-        return proxied(new URL(l, base).href);
+        const abs = new URL(l, base);
+        const isNestedPlaylist = /\.m3u8?$/i.test(abs.pathname);
+        if (!isNestedPlaylist && directTs && !proxySegments && isDirectTsHost(abs.hostname)) return abs.href;
+        return proxied(abs.href, proxySegments);
       } catch {
         return line;
       }
@@ -149,8 +175,13 @@ async function handle({ request, env }: Parameters<PagesFunction<Env>>[0], head:
   }
 
   const range = request.headers.get('range') ?? '';
+  const forceProxySegments = url.searchParams.get('ts') === 'proxy';
   const cache = (caches as unknown as { default: Cache }).default;
-  const cacheKey = new Request(`${target.href}#${range}`, { method: 'GET' });
+  // ⚠️ fragment（#）唔可靠／容易撞 key；用 query 區分 direct vs ts=proxy 同 range
+  const cacheUrl = new URL(target.href);
+  cacheUrl.searchParams.set('__m3u8_variant', forceProxySegments ? 'tsproxy' : 'direct');
+  if (range) cacheUrl.searchParams.set('__m3u8_range', range);
+  const cacheKey = new Request(cacheUrl.href, { method: 'GET' });
 
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
@@ -210,7 +241,7 @@ async function handle({ request, env }: Parameters<PagesFunction<Env>>[0], head:
   const headers: Record<string, string> = { ...CORS };
 
   if (looksPlaylist) {
-    const text = head ? '' : rewrite(await up.text(), finalUrl.href);
+    const text = head ? '' : rewrite(await up.text(), finalUrl.href, !forceProxySegments, forceProxySegments);
     headers['content-type'] = M3U8;
     // VOD playlist 唔會變（個檔係靜態清單）— cache 5 分鐘＋SWR，
     // 免得同一部片每個用戶每次播都打 Functions（quota 同速度都好）

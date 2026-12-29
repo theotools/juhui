@@ -358,6 +358,21 @@ export const sources = [
     pages: 100,
     keep: true,
   },
+  /**
+   * 如意資源 — 2026-12-30 新增：93,359 部；API 4,668 頁、最新片到 2026-12-30。
+   * 雙線路 rym3u8$$$ruyi：ruyi 係分享頁，只收 rym3u8 直連 m3u8（避免死線）。
+   * CDN（svip.ryiplay18.com 等）m3u8/ts 實測 200/206、ACAO *，可入 directTs 直連。
+   */
+  {
+    id: 'ruyi',
+    name: '如意资源',
+    api: 'https://cj.rycjapi.com/api.php/provide/vod/',
+    apis: ['https://cj.rytvapi.com/api.php/provide/vod/', 'https://bycj.rytvapi.com/api.php/provide/vod/'],
+    weight: 7,
+    pages: 100,
+    keep: true,
+    onlyLines: ['rym3u8'],
+  },
 ];
 
 /** 只保留呢幾類，其餘丟棄（對應 macCMS 的 type_name） */

@@ -9,6 +9,8 @@ export interface Episode {
 export interface Line {
   name: string;
   weight?: number;
+  speed?: number;
+  latency?: number;
   health?: 'ok' | 'dead';
   fail?: number;
   episodes: Episode[];

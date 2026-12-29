@@ -26,9 +26,11 @@ const payload = JSON.stringify(
     name: l.disp,
     url: l.episodes.find((e) => e.n === ep)?.url ?? l.episodes[0]?.url ?? '',
     eps: Object.fromEntries(l.episodes.map((e) => [e.n, e.url])),
-    // 源 weight＋probe 測速（KB/s）— 開場自動選線用（快源排前）
+    // 源 weight＋probe 測速（KB/s）／TTFB（ms）／健康狀態 — 開場自動選線用
     weight: (l as { weight?: number }).weight,
     speed: (l as { speed?: number }).speed,
+    latency: (l as { latency?: number }).latency,
+    health: l.health,
   }))
 );
 ---
@@ -135,7 +137,7 @@ const payload = JSON.stringify(
   import { track } from '../lib/track';
   import { vpnHintOffer } from '../data/ads';
 
-  type LineInfo = { name: string; url: string; eps?: Record<string, string>; weight?: number; speed?: number };
+  type LineInfo = { name: string; url: string; eps?: Record<string, string>; weight?: number; speed?: number; latency?: number; health?: string };
 
   const stage = document.querySelector<HTMLElement>('.stage');
   const video = document.getElementById('v') as HTMLVideoElement | null;
@@ -166,6 +168,7 @@ const payload = JSON.stringify(
     const st = document.getElementById('st');
     // 分組容器：prefRow（官方无广告）＋ altRow（含广告·备用摺疊內）
     const btns = [...document.querySelectorAll<HTMLButtonElement>('.lines .row button[data-i]')];
+    const btnOf = (i: number) => btns.find((b) => Number(b.dataset.i) === i);
     const lineRow = document.getElementById('lineRow');
     const prefRow = document.getElementById('prefRow');
     const altRow = document.getElementById('altRow');
@@ -245,13 +248,16 @@ const payload = JSON.stringify(
       }
     })();
 
-    const proxied = (u: string) => (/^https?:/i.test(u) ? `/m3u8?u=${encodeURIComponent(u)}` : u);
-    const candidates = (u: string) => (useProxy ? [proxied(u), u] : [u, proxied(u)]);
+    const proxied = (u: string, tsProxy = false) =>
+      /^https?:/i.test(u) ? `/m3u8?u=${encodeURIComponent(u)}${tsProxy ? '&ts=proxy' : ''}` : u;
+    // 順序：proxy（whitelist TS 直連）→ proxy 全 TS（directTs 失敗 fallback）→ 原 URL 直連
+    const candidates = (u: string) => (useProxy ? [proxied(u), proxied(u, true), u] : [u, proxied(u, true), proxied(u)]);
 
     let hls: Hls | null = null;
     let idx = 0;
     let cand = 0;
     let triedLines = new Set<number>();
+    let liveMs: Record<number, number> = {};
 
     /* ---- 怠惰：記住上次線路＋播放速度（localStorage，免登入） ---- */
     const LASTLINE_KEY = 'juhui_lastline';
@@ -375,6 +381,8 @@ const payload = JSON.stringify(
     };
     let vpnHintShown = false;
     let stallTimer: ReturnType<typeof setTimeout> | undefined;
+    let stallRecoverTimer: ReturnType<typeof setTimeout> | undefined;
+    let currentRecover: (() => void) | null = null;
     const showVpnHint = () => {
       if (vpnHintShown || document.getElementById('vpnHint')) return;
       vpnHintShown = true;
@@ -394,6 +402,11 @@ const payload = JSON.stringify(
       d.querySelector('.vh-x')?.addEventListener('click', () => d.remove());
     };
     video.addEventListener('waiting', () => {
+      // 卡頓 10 秒仍未恢復 → 自動試同一線路另一來源，再換下一條 ranked 線路
+      if (stallRecoverTimer) clearTimeout(stallRecoverTimer);
+      stallRecoverTimer = setTimeout(() => {
+        if (!video!.paused && video!.readyState < 3) currentRecover?.();
+      }, 10000);
       if (vpnHintShown) return;
       clearTimeout(stallTimer);
       stallTimer = setTimeout(showVpnHint, 5000);
@@ -403,13 +416,102 @@ const payload = JSON.stringify(
         clearTimeout(stallTimer);
         stallTimer = undefined;
       }
+      if (stallRecoverTimer) {
+        clearTimeout(stallRecoverTimer);
+        stallRecoverTimer = undefined;
+      }
     };
     video.addEventListener('playing', clearStall);
+    video.addEventListener('canplay', clearStall);
+
+    /** 揀選集 URL：?ep= 優先，冇就返 build 時嗰集 */
+    function pickUrl(l: LineInfo) {
+      return l.eps?.[ep] || l.url;
+    }
+
+    const clampHealth = (u: string) => Math.max(-3, Math.min(3, health[u] ?? 0));
+
+    // 線路分數：開場用 probe 測速／TTFB／源 weight／歷史健康度；speedTest 後再用本機實測 ms 重排。
+    const lineScore = (i: number) => {
+      const l = lines[i];
+      if (!l) return -1e9;
+      const w = Number(l.weight ?? 5);
+      const h = clampHealth(l.url ?? '');
+      const sp = Number(l.speed ?? 0);
+      const lat = Number(l.latency ?? 0);
+      const live = liveMs[i];
+      const liveScore = live === undefined ? 0 : live >= 9999 ? -1200 : Math.max(0, 1500 - Math.min(live, 1500));
+      const probeScore = sp > 0 ? Math.min(2000, sp * 2) : 0;
+      const ttfbScore = lat > 0 ? Math.max(0, 300 - Math.min(lat, 300)) : 0;
+      const deadPenalty = l.health === 'dead' ? -1500 : 0;
+      return liveScore + probeScore + ttfbScore + h * 100 + w * 30 + deadPenalty;
+    };
+
+    let currentOrder: number[] = [];
+    const refreshOrder = () => {
+      currentOrder = btns.map((b) => Number(b.dataset.i)).sort((a, b) => lineScore(b) - lineScore(a));
+      return currentOrder;
+    };
+    refreshOrder();
+
+    function failLine(i: number, text = '線路失敗，切換備用') {
+      const line = lines[i];
+      if (line) {
+        health[line.url] = -Math.abs(health[line.url] ?? 1) - 1;
+        saveHealth();
+        track('line_fail', { slug, line: line.name });
+      }
+      triedLines.add(i);
+      setStatus(text);
+      const next = refreshOrder().find((k) => !triedLines.has(k));
+      if (next !== undefined) {
+        track('line_switch', { slug, line: lines[next]?.name ?? '' });
+        play(next, true);
+      } else {
+        closeScan();
+        setStatus('全部線路失敗');
+        showMsg('全部線路失敗，請稍後再試');
+        showVpnHint();
+      }
+    }
+
+    let mountSeq = 0;
 
     function mount(i: number, url: string, resume: number) {
       hls?.destroy();
       hls = null;
+      const token = ++mountSeq;
       setStatus('連線中…');
+      let connectTimer: ReturnType<typeof setTimeout> | undefined;
+      const clearConnect = () => {
+        if (connectTimer) {
+          clearTimeout(connectTimer);
+          connectTimer = undefined;
+        }
+      };
+
+      const recover = () => {
+        if (token !== mountSeq) return;
+        clearConnect();
+        hls?.destroy();
+        hls = null;
+        // 1. 先試同一條線路下一個來源：proxy → 全 TS proxy（directTs fallback）→ 原 URL 直連
+        const list = candidates(pickUrl(lines[i]));
+        if (cand + 1 < list.length) {
+          cand += 1;
+          mount(i, list[cand], video!.currentTime);
+          return;
+        }
+        // 2. 呢條線路失敗，按 currentOrder（speed/health ranking）跳下一條
+        failLine(i);
+      };
+      currentRecover = recover;
+
+      // 連線 9 秒都未有任何可播資料 → 自動換來源／換線，唔使用戶自己撳
+      connectTimer = setTimeout(() => {
+        if (token !== mountSeq) return;
+        if (video!.readyState < 2) recover();
+      }, 9000);
 
       if (Hls.isSupported()) {
         hls = new Hls({ maxBufferLength: 30, maxMaxBufferLength: 60, lowLatencyMode: false });
@@ -417,6 +519,8 @@ const payload = JSON.stringify(
         hls.attachMedia(video!);
 
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (token !== mountSeq) return;
+          clearConnect();
           if (hls) setupQuality(hls);
           setStatus('線路正常', true);
           hideMsg();
@@ -445,47 +549,19 @@ const payload = JSON.stringify(
 
         hls.on(Hls.Events.ERROR, (_e, data) => {
           if (!data.fatal) return;
-          hls?.destroy();
-          hls = null;
-
-          // 1. 先試同一條線路嘅另一個來源（代理 vs 直連）
-          const list = candidates(pickUrl(lines[i]));
-          if (cand + 1 < list.length) {
-            cand += 1;
-            mount(i, list[cand], video!.currentTime);
-            return;
-          }
-
-          // 2. 呢條線路死，記低再跳去下一條
-          health[lines[i].url] = -Math.abs(health[lines[i].url] ?? 1) - 1;
-          saveHealth();
-          track('line_fail', { slug, line: lines[i].name });
-          triedLines.add(i);
-          setStatus('線路失敗，切換備用');
-
-          const next = btns.findIndex((_, k) => !triedLines.has(k));
-          if (next > -1) {
-            track('line_switch', { slug, line: lines[i].name });
-            play(next, true);
-          } else {
-            closeScan();
-            setStatus('全部線路失敗');
-            showMsg('全部線路失敗，請稍後再試');
-            showVpnHint();
-          }
+          recover();
         });
       } else if (video!.canPlayType('application/vnd.apple.mpegurl')) {
+        clearConnect();
         video!.src = url;
         video!.play().catch(() => {});
         setStatus('原生 HLS', true);
       } else {
+        clearConnect();
         setStatus('瀏覽器不支援 HLS');
         showMsg('瀏覽器不支援 HLS 播放');
       }
     }
-
-    /** 揀選集 URL：?ep= 優先，冇就返 build 時嗰集 */
-    const pickUrl = (l: LineInfo) => l.eps?.[ep] || l.url;
 
     function play(i: number, keepTime = true) {
       const line = lines[i];
@@ -494,7 +570,7 @@ const payload = JSON.stringify(
       idx = i;
       cand = 0;
       saveLastLine(line.name);
-      btns.forEach((b, k) => b.classList.toggle('on', Number(b.dataset.i) === i));
+      btns.forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === i));
       // 當前線路卡同步（iKanPP 式「当前线路」頭頂資訊）
       updateCurLine(i);
 
@@ -512,23 +588,10 @@ const payload = JSON.stringify(
       const l = lines[i];
       curName.textContent = l?.name ?? '—';
       // badge 語義：分組已定，優選組條線先出「官方直连」；備用組照實話「采集源」
-      const b = btns.find((x) => Number(x.dataset.i) === i);
+      const b = btnOf(i);
       if (curBadge) curBadge.textContent = b?.dataset.group === 'pref' ? '官方直连' : '采集备用';
       if (curMs) curMs.textContent = '';
     }
-    // 開場排序：實測速度（probe 嘅 KB/s）主導、源 weight＋歷史健康度 tie-break。
-    //   以前 health×10000 主導 — 成功過一次嘅慢線永遠壓住快線，「窒」就係咁解。
-    //   line.weight 由 sync 採集時寫入（源嘅 weight），line.speed 由 probe SPEED_TEST 寫入（KB/s）。
-    const lineScore = (i: number) => {
-      const l = lines[i];
-      const w = Number(l?.weight ?? 5);
-      const h = Math.max(-3, Math.min(3, health[l?.url ?? ''] ?? 0)); // clamp ±3 免爆分
-      const sp = l?.speed ?? 0;
-      return sp > 0 ? sp * 10 + h * 100 + w * 30 : h * 100 + w * 30;
-    };
-    const sorted = btns
-      .map((b, i) => ({ b, i, s: lineScore(i) }))
-      .sort((a, b) => b.s - a.s);
 
     /** 並行測速：HEAD 每條線路，最快嘅排前。
      *  「智能自愈」核心 — mount 前已知邊條線快，唔使靠 user 撞板。
@@ -586,7 +649,8 @@ const payload = JSON.stringify(
       // 測速結果寫落線路 chip（ms 標籤）＋掃描 overlay 同步點亮
       for (const k of Object.keys(probeMs)) {
         const i = Number(k);
-        const btn = btns[i];
+        liveMs[i] = probeMs[i];
+        const btn = btnOf(i);
         const msEl = document.getElementById(`ms${i}`);
         if (msEl) {
           const ms = probeMs[i];
@@ -617,33 +681,28 @@ const payload = JSON.stringify(
         setScanChip(i, probeMs[i] < 9999 ? probeMs[i] : null);
       }
 
-      // 按「實測速度為主，健康度 tie-break」重排按鈕 DOM（分組內各自排；唔好跨組調 — 保持 iKanPP 兩組結構）
-      const reSorted = [...btns]
-        .map((b) => {
-          const i = Number(b.dataset.i);
-          const ms = probeMs[i] ?? 5000;
-          // 快線得高分；死線(9999)沉底。health 只做小量 tie-break
-          return { b, i, s: -ms + (health[lines[i]?.url ?? ''] ?? 0) * 50 };
-        })
-        .sort((a, b) => b.s - a.s);
+      // 用本機實測 ms 更新 ranking；只喺所屬 group 內重排 DOM（保持 iKanPP 兩組結構）
+      refreshOrder();
       for (const row of [prefRow, altRow]) {
         if (!row) continue;
-        reSorted
-          .filter(({ b }) => b.closest('.row') === row)
-          .forEach(({ b }) => row.appendChild(b));
+        currentOrder
+          .map((i) => btnOf(i))
+          .filter((b): b is HTMLButtonElement => !!b && b.closest('.row') === row)
+          .forEach((b) => row.appendChild(b));
       }
 
-      const best = reSorted[0];
-      if (best && Number(best.b.dataset.i) !== idx && probeMs[best.i] < 9999 && probeMs[best.i] < (probeMs[idx] ?? 9999) - 150) {
+      const bestI = currentOrder[0];
+      if (bestI !== undefined && bestI !== idx && liveMs[bestI] < 9999 && liveMs[bestI] < (liveMs[idx] ?? 9999) - 150) {
         // 測到明顯更快（>150ms 差距）而影片未播太耐就切（15 秒內 — 開場體驗最重要）
         if (video.currentTime < 15) {
-          setStatus(`已切換至最快線路（${probeMs[best.i]}ms）`, true);
-          play(best.i, false);
+          setStatus(`已切換至最快線路（${liveMs[bestI]}ms）`, true);
+          play(bestI, false);
         }
       }
     };
 
-    sorted.forEach(({ b, i }) => {
+    btns.forEach((b) => {
+      const i = Number(b.dataset.i);
       b.addEventListener('click', () => {
         triedLines = new Set();
         play(i);
@@ -728,10 +787,10 @@ const payload = JSON.stringify(
     });
 
     if (btns.length) {
-      // 記住上次用過嘅線路（如果仲喺 lines 入面）；冇就用速度排序第一條
+      // 記住上次用過嘅線路（如果仲喺 lines 入面且未標死）；冇就用 speed/health ranking 第一條
       const last = readLastLine();
       const lastIdx = last ? lines.findIndex((l) => l.name === last) : -1;
-      const first = lastIdx >= 0 ? lastIdx : sorted[0] ? Number(sorted[0].b.dataset.i) : 0;
+      const first = lastIdx >= 0 && lines[lastIdx]?.health !== 'dead' ? lastIdx : (currentOrder[0] ?? 0);
       play(first, false);
       // 並行測速喺背景跑 — mount 完第一條線之後，靜靜地測晒其他線
       // 如果發現明現更快嘅線路而影片未播過 5 秒，就自動切過去
@@ -751,9 +810,12 @@ const payload = JSON.stringify(
     document.getElementById('switchBtn')?.addEventListener('click', () => {
       if (!btns.length) return;
       triedLines.clear();
-      // 找一條唔係目前呢條、而且測速冇標 bad 嘅
-      const next = btns.findIndex((b, k) => k !== idx && !b.classList.contains('bad'));
-      if (next < 0) { setStatus('冇其他可用線路'); return; }
+      triedLines.add(idx);
+      // 找 ranking 入面下一條唔係目前、而且測速冇標 bad 嘅；冇就試下一條 ranked
+      const next =
+        currentOrder.find((k) => k !== idx && !btnOf(k)?.classList.contains('bad')) ??
+        currentOrder.find((k) => k !== idx);
+      if (next === undefined) { setStatus('冇其他可用線路'); return; }
       track('line_switch', { slug, line: lines[idx]?.name ?? '' });
       play(next, true);
     });

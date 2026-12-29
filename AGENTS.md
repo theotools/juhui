@@ -6,6 +6,18 @@
 
 ---
 
+## 🆕 2026-12-30 最新接手修正（取代下面 12-26 舊數字）
+
+- **live 片庫**：~147,491 部（`/lib/idx-meta.json` total）；本地 `library-seed.json.gz` 146,027 部（~80.5 MiB，貼近 GitHub 100 MiB 單檔上限）。
+- **Deploy 失敗根因已修**：`postbuild.mjs` 以前固定 500 部一塊，full sync 後 `lib/chunk-0.json` 27.4 MiB 超過 CF Pages 25 MiB 上限。已改 **byte-bounded 8 MiB／塊**＋dist 單檔 >24 MiB 直接 fail 早提示；sync-auto／sync-fast／deploy 加 deploy retry，cache save 改 `always()` 唔會 deploy fail 就丟片庫。
+- **主站源 30 個**：新增 `ruyi` 如意（`rym3u8` 直連；backup `cj.rytvapi.com`／`bycj.rytvapi.com`；`onlyLines:['rym3u8']`）。`npm run check:sources` 見全部源；ruyi `ac=list` 93,359 部。
+- **directTs whitelist**：`functions/m3u8.ts` 對已驗 CORS/Range host（`bfikuncdn.com`、`lzcdn*`／`lz-cdn*`、`ryiplay*`／`ryplay*`、`gs.gszyi.com`、`*.baisiweiting.com`）直接輸出 TS URL；playlist／key 仍 proxy；Player 可用 `&ts=proxy` fallback。`npm run check:direct-ts` 逐 host 驗 206＋ACAO。
+- **Probe／speed-health ranking**：`probe.mjs` 抽樣改全庫平均分佈（可 `ONLY_IDS`、`PROBE_LINES`），寫 `line.speed`／`latency`／`health`，並生成 `lib/source-health.json` 源排名；Player 修正 pref/alt DOM index bug、按 speed/health ranking 選線、fatal error／9s 連線 timeout／10s 卡頓自動 failover（proxy→全 TS proxy→直連）。
+- **iKanPP pilot**：`scripts/ikanpp-pilot.mjs` 用 Playwright 量 top 50（2024+ views 最高）official 覆蓋／解流成功率／TTFB／速度／成本；每週 workflow 追加 `research/ikanpp-pilot/history.jsonl`，4 週後再決定。
+- `npm run test:sync` 會覆寫本地 `library.json` 做 mock 20 部；跑完要由 gzip seed 或 cache 還原先好 build。
+
+---
+
 ## ⭐ 接手狀態（handoff 時睇呢段先）
 
 **更新日期：2026-12-26（repo 已轉 public；Actions 免費 unlimited；已加新源＋深庫 backfill）。**

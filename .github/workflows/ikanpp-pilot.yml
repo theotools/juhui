@@ -1,0 +1,38 @@
+name: ikanpp-pilot
+
+# 每週量度 iKanPP official fallback pilot（top 50 熱門片）：覆蓋率／解流成功率／TTFB／速度／成本
+# 結果只追加去 research/ikanpp-pilot/history.jsonl + latest.json；連續 4 週後檢視再決定係唔係接入。
+on:
+  schedule:
+    - cron: '30 3 * * 1'
+  workflow_dispatch:
+
+concurrency: { group: ikanpp-pilot, cancel-in-progress: false }
+
+permissions:
+  contents: write
+
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - name: 安裝 Playwright Chromium（iKanPP 有 Cloudflare WAF，要真瀏覽器同源 fetch）
+        run: npx playwright install --with-deps chromium
+      - name: 跑 top 50 pilot（append 每週紀錄）
+        run: npm run pilot:ikanpp -- --append
+      - name: Commit 報告
+        run: |
+          git config user.name "juhui-pilot-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add research/ikanpp-pilot/latest.json research/ikanpp-pilot/history.jsonl
+          if git diff --cached --quiet; then
+            echo "報告冇變，唔 commit"
+          else
+            git commit -m "chore(pilot): iKanPP official top50 weekly snapshot"
+            git push
+          fi

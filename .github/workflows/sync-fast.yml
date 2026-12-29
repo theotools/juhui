@@ -66,6 +66,16 @@ jobs:
           NODE_OPTIONS: '--max-old-space-size=6144'
 
       - name: 部署 Cloudflare Pages
+        id: deploy1
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=juhui --commit-dirty=true
+
+      - name: 部署 Cloudflare Pages（第一次失敗自動重試）
+        if: steps.deploy1.outcome == 'failure'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -74,7 +84,7 @@ jobs:
 
       # library.json 唔再入 git（126MB 爆限）— 存入 actions/cache 留俾下輪 merge
       - uses: actions/cache/save@v4
-        if: success()
+        if: always() && hashFiles('src/data/generated/library.json') != ''
         with:
           path: src/data/generated/library.json
           key: library-${{ runner.os }}-${{ github.run_id }}

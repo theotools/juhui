@@ -31,6 +31,8 @@ const PRETTY: Record<string, string> = {
   feifan: '海外专线',
   bfzym3u8: '蓝光备用',
   baofeng: '蓝光备用',
+  rym3u8: '如意线路',
+  ruyi: '如意线路',
 };
 
 /** 包裝線路顯示名：hym3u8 → 4K极速、1080zyk → 1080zyk（冇 mapping 就去尾巴名） */

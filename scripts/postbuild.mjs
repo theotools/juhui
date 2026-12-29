@@ -13,6 +13,7 @@
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
+import { computeSourceHealth, writeSourceHealth } from './source-health.mjs';
 
 const LIB = 'src/data/generated/library.json';
 const PUB = 'public/lib';
@@ -20,8 +21,9 @@ const DIST_LIB = 'dist/lib';
 const DIST_WATCH = 'dist/watch';
 const SEED_SLUGS = 'src/data/generated/static-watch.json';
 
-/** 每個分塊幾多部片（≈600KB 一塊，edge cache 甜區） */
-const CHUNK_SIZE = 500;
+/** 每個分塊目標大小：CF Pages 單檔硬上限 25 MiB；用 8 MiB 留位俾未來片庫增長。
+ *  以前固定 500 部／塊，但每部可以好大（長簡介＋多線多集），full sync 後 chunk-0 會爆 27 MiB。 */
+const CHUNK_BYTES = Math.max(1, Number(process.env.LIB_CHUNK_BYTES ?? 8 * 1024 * 1024) || 8 * 1024 * 1024);
 
 const run = async () => {
   // ── 1. 讀採集庫 ──────────────────────────────────────────────
@@ -50,18 +52,35 @@ const run = async () => {
   /** slug → chunk id 映射（index.json，Function 常駐 bundle 外、經 ASSETS 拎） */
   const index = {};
   let nChunks = 0;
-  for (let i = 0; i < rows.length; i += CHUNK_SIZE) {
-    const slice = rows.slice(i, i + CHUNK_SIZE);
-    for (const t of slice) if (t?.slug) index[t.slug] = nChunks;
-    const body = JSON.stringify(slice);
+  let maxChunkBytes = 0;
+  let cur = [];
+  let curBytes = 2; // "[]"
+  const flush = async () => {
+    if (!cur.length) return;
+    for (const t of cur) if (t?.slug) index[t.slug] = nChunks;
+    const body = JSON.stringify(cur);
     const name = `chunk-${nChunks}.json`;
     await writeFile(path.join(PUB, name), body);
     await writeFile(path.join(DIST_LIB, name), body);
+    maxChunkBytes = Math.max(maxChunkBytes, Buffer.byteLength(body));
     nChunks++;
+    cur = [];
+    curBytes = 2;
+  };
+  for (const row of rows) {
+    const rowBytes = Buffer.byteLength(JSON.stringify(row));
+    if (cur.length && curBytes + rowBytes + 1 > CHUNK_BYTES) await flush();
+    cur.push(row);
+    curBytes += rowBytes + 1;
   }
+  await flush();
+  console.log(`postbuild: 片庫分塊 ${rows.length} 部 → ${nChunks} 塊（最大 ${(maxChunkBytes / 1048576).toFixed(2)} MiB）`);
   const idxBody = JSON.stringify(index);
   await writeFile(path.join(PUB, 'index.json'), idxBody);
   await writeFile(path.join(DIST_LIB, 'index.json'), idxBody);
+
+  // 源 speed/health ranking（每次 build 都由 library 現有 probe 資料重算）
+  await writeSourceHealth(computeSourceHealth(rows), { publicLib: PUB, distLib: DIST_LIB });
 
   // ── 3. 列出 static watch slugs（astro build 已預渲染嗰啲）─────
   let staticSlugs = [];
@@ -423,6 +442,34 @@ const run = async () => {
     idx = idx.replace('</sitemapindex>', `${add}</sitemapindex>`);
     await writeFile(idxPath, idx);
   } catch {}
+
+  // ── 6. CF Pages 單檔 25 MiB 保險（以前 chunk-0 27.4 MiB 要 deploy 到一半先爆）──
+  const { stat } = await import('node:fs/promises');
+  const LIMIT = 24 * 1024 * 1024;
+  const oversized = [];
+  const stack = ['dist'];
+  while (stack.length) {
+    const dir = stack.pop();
+    let ents = [];
+    try {
+      ents = await readdir(dir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const e of ents) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) stack.push(p);
+      else {
+        try {
+          const st = await stat(p);
+          if (st.size > LIMIT) oversized.push(`${p} (${(st.size / 1048576).toFixed(1)} MiB)`);
+        } catch {}
+      }
+    }
+  }
+  if (oversized.length) {
+    throw new Error(`dist 有檔案超過 24 MiB（CF Pages 上限 25 MiB）：\n  ${oversized.join('\n  ')}`);
+  }
 
   console.log(
     `postbuild: ${rows.length} 部 → ${nChunks} 個分塊 · static watch 頁 ${staticSlugs.length} 部 · sitemap-tail ${tail.length} 條 URL（${nFiles} 檔）· 演員 sitemap ${starNames.length}/${starAll} 名（≥2 部；${starChunks.length} 塊 / ${nStarFiles} 檔）`

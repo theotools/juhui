@@ -23,6 +23,8 @@ interface Line {
   name: string;
   weight?: number;
   speed?: number;
+  latency?: number;
+  health?: 'ok' | 'dead';
   episodes: Episode[];
 }
 interface Title {
@@ -158,6 +160,7 @@ const PRETTY_LINE: Record<string, string> = {
   hnm3u8: '蓝光专线', hongniu: '蓝光专线',
   ffm3u8: '海外专线', feifan: '海外专线',
   bfzym3u8: '蓝光备用', baofeng: '蓝光备用',
+  rym3u8: '如意线路', ruyi: '如意线路',
 };
 const prettyLine = (raw: string) => {
   const k = String(raw ?? '').trim();
@@ -195,9 +198,11 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
       name: prettyLine(l.name),
       url: l.episodes[0]?.url ?? '',
       eps: Object.fromEntries(l.episodes.map((e) => [e.n, e.url])),
-      // 源 weight＋probe 測速（KB/s）— 同 static 頁一致
+      // 源 weight＋probe 測速（KB/s）／TTFB／health — 同 static 頁一致
       weight: (l as { weight?: number }).weight,
       speed: (l as { speed?: number }).speed,
+      latency: (l as { latency?: number }).latency,
+      health: (l as { health?: string }).health,
     }))
   ).replace(/</g, '\\u003c');
 
