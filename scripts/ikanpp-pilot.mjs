@@ -127,8 +127,9 @@ async function main() {
   const titles = await loadTopTitles();
   if (!titles.length) throw new Error(`library.json 冇 ${MIN_YEAR}+ 片，pilot 中止`);
 
+  // iKanPP fortress 會拒 HeadlessChrome / datacenter scanner；本地預設開有頭 Chromium（Windows 直開／Linux 用 xvfb-run）
   const browser = await chromium.launch({
-    headless: process.env.PILOT_HEADFUL !== '1',
+    headless: process.env.PILOT_HEADLESS === '1',
     args: ['--disable-blink-features=AutomationControlled'],
   });
   // ⚠️ 唔好硬套 Windows UA：Linux CI 上 navigator.platform 同 UA 唔夾會被 iKanPP fortress 當 scanner

@@ -1,10 +1,9 @@
 name: ikanpp-pilot
 
-# 每週量度 iKanPP official fallback pilot（top 50 熱門片）：覆蓋率／解流成功率／TTFB／速度／成本
-# 結果只追加去 research/ikanpp-pilot/history.jsonl + latest.json；連續 4 週後檢視再決定係唔係接入。
+# workflow_dispatch 手動備用（GitHub runner datacenter IP 會被 iKanPP fortress 當 scanner → session 403/scanner_rejected）。
+# 4 週量測實際由 OpenCode automation 每週一喺本地（住宅 IP）跑 `node scripts/ikanpp-pilot.mjs --append` 再 push；
+# 結果只追加去 research/ikanpp-pilot/history.jsonl + latest.json；4 週後檢視再決定係唔係接入。
 on:
-  schedule:
-    - cron: '30 3 * * 1'
   workflow_dispatch:
     inputs:
       top:
@@ -30,8 +29,6 @@ jobs:
       - name: 跑 top 50 pilot（append 每週紀錄）
         env:
           PILOT_TOP: ${{ github.event.inputs.top || '50' }}
-          # Data-center headless 會被 iKanPP CF 當 bot（encyclopediaOnly）→ 用 xvfb 開 headful Chromium
-          PILOT_HEADFUL: '1'
         run: xvfb-run -a npm run pilot:ikanpp -- --append
       - name: Commit 報告
         run: |

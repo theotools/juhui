@@ -1,6 +1,7 @@
 # iKanPP official top-50 fallback pilot
 
-> 由 2026-12-30 開始，每週一 GitHub Actions `.github/workflows/ikanpp-pilot.yml` 跑一次，結果追加去 `history.jsonl`。連續 4 週後再決定要唔要接入 fallback。
+> 由 2026-12-30 開始，每週一由 OpenCode automation 喺本地（住宅 IP）跑一次，結果追加去 `history.jsonl`。連續 4 週後再決定要唔要接入 fallback。
+> 手動備用：`.github/workflows/ikanpp-pilot.yml`（workflow_dispatch）。⚠️ GitHub runner datacenter IP 會被 iKanPP fortress 當 scanner（`scanner_rejected`），只做覆蓋率檢查會得 0，所以唔用 GitHub schedule 做正式量測。
 
 ## 取樣
 
@@ -19,10 +20,10 @@
 ## 2026-12-30 baseline（top 50）
 
 - matched：50/50（100%）
-- official 覆蓋：34/50（68%），official 線合共 127 條（有覆蓋片平均 3.74 條）
-- official 解流：43/52（82.7%）
-- 2 MiB 樣本成功率：43/52（82.7%）
-- 解流延遲 p50：1,962 ms；TTFB p50：260 ms；速度 p50：735 KB/s
+- official 覆蓋：33/50（66%），official 線合共 128 條（有覆蓋片平均 3.88 條）
+- official 解流：44/53（83%）
+- 2 MiB 樣本成功率：44/53（83%）
+- 解流延遲 p50：1,305 ms；TTFB p50：297 ms；速度 p50：1,200 KB/s
 - 估算成本：US$0（direct signed CDN；未計開發／營運）
 
 ## 備註
