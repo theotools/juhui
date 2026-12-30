@@ -1,22 +1,6 @@
 {
-  "updatedAt": "2026-12-30T17:17:33.060Z",
+  "updatedAt": "2026-12-30T17:26:36.213Z",
   "candidates": {
-    "api.apibdzy.com/api.php/provide/vod": {
-      "name": "百度云资源站",
-      "api": "https://api.apibdzy.com/api.php/provide/vod",
-      "apiNorm": "api.apibdzy.com/api.php/provide/vod",
-      "firstSeenAt": "2026-12-30T17:09:42.778Z",
-      "lastSeenAt": "2026-12-30T17:17:33.060Z",
-      "lastCheckedAt": "2026-12-30T17:17:33.060Z",
-      "lastPassAt": "2026-12-30T17:17:33.060Z",
-      "passes": 2,
-      "lastScore": 1137,
-      "lastPassed": true,
-      "lastReasons": [],
-      "promoted": true,
-      "promotedAt": "2026-12-30T17:17:33.060Z",
-      "sourceId": "auto_api_apibdzy_com"
-    },
     "jingpinx.com/api.php/provide/vod": {
       "name": "精品X资源站",
       "api": "https://www.jingpinx.com/api.php/provide/vod",
