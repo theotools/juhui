@@ -157,13 +157,13 @@ const STATES = ['全部', '连载中', '已完结'];
     )}
     <div class="frow" id="resultBar" style="border-top:1px solid var(--line);padding-top:9px;margin-top:2px">
       <span class="lab">結果</span>
-      <span style="font-size:12px;color:rgba(255,255,255,.75)">全庫共有 <b id="hitsAll" data-total={all.length} style="color:var(--acc)">{all.length.toLocaleString()}</b> 部作品</span>
+      <span style="font-size: 14px;color:rgba(255,255,255,.75)">全庫共有 <b id="hitsAll" data-total={all.length} style="color:var(--acc)">{all.length.toLocaleString()}</b> 部作品</span>
     </div>
   </div>
 
   <div class="sortbar">
     <span id="cntLabel">本頁顯示 <b id="cnt">{slice.length}</b> 部</span>
-    <span id="crossHint" style="margin-left:10px;font-size:11px;color:var(--acc);display:none"></span>
+    <span id="crossHint" style="margin-left:10px;font-size: 13px;color:var(--acc);display:none"></span>
     <span style="margin-left:auto;display:flex;gap:5px" id="sorts">
       {SORTS.map((s, i) => <button class={i ? '' : 'on'} data-sort={s}>{s}</button>)}
     </span>
@@ -356,7 +356,7 @@ const STATES = ['全部', '连载中', '已完结'];
             .join(' + ');
           emptyEl.innerHTML =
             `<p style="margin:0 0 8px">搵唔到「${q}」嘅作品。</p>` +
-            `<p style="margin:0;font-size:12px;color:rgba(255,255,255,.45)">試下放寬條件，或者 <a href="/search" style="color:var(--acc)">去搜尋頁搵</a>。</p>`;
+            `<p style="margin:0;font-size: 14px;color:rgba(255,255,255,.45)">試下放寬條件，或者 <a href="/search" style="color:var(--acc)">去搜尋頁搵</a>。</p>`;
           emptyEl.style.display = '';
         }
         return;

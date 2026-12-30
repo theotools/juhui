@@ -90,14 +90,14 @@ const kindLabel = (k: string) =>
   ))}
 
   <div class="gbox" style="margin-top:20px">
-    <p style="font-size:11.5px;color:rgba(255,255,255,.55);line-height:1.9">
+    <p style="font-size: 13px;color:rgba(255,255,255,.55);line-height:1.9">
       所有更新集数与日期均以本站入库巡检记录为准；数据喺每次片庫同步後自動生成，約每六小時更新一次。
     </p>
   </div>
 
   <style>
-    .schd { font-size: 15px; font-weight: 800; margin: 20px 16px 10px; }
-    .schd small { font-weight: 500; font-size: 11px; color: rgba(255,255,255,.45); margin-left: 8px; }
+    .schd { font-size: 17px; font-weight: 800; margin: 20px 16px 10px; }
+    .schd small { font-weight: 500; font-size: 13px; color: rgba(255,255,255,.45); margin-left: 8px; }
     .schgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 0 16px; }
     .sccard {
       position: relative; border-radius: 12px; overflow: hidden;
@@ -107,27 +107,27 @@ const kindLabel = (k: string) =>
     .sccard img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; }
     .sccard .tag {
       position: absolute; top: 8px; left: 8px; z-index: 1;
-      font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
       background: rgba(0,0,0,.72); color: var(--acc); backdrop-filter: blur(6px);
       max-width: calc(100% - 16px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .sccard .m { display: block; padding: 8px 9px; }
     .sccard .m b {
-      font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden;
+      font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden;
       text-overflow: ellipsis; display: block;
     }
-    .sccard .m i { font-style: normal; font-size: 10px; color: rgba(255,255,255,.42); margin-top: 2px; display: block; }
+    .sccard .m i { font-style: normal; font-size: 12px; color: rgba(255,255,255,.42); margin-top: 2px; display: block; }
     .schday { margin: 0 16px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.02); padding: 12px; }
-    .schday h3 { font-size: 12.5px; font-weight: 700; margin-bottom: 9px; color: rgba(255,255,255,.85); }
+    .schday h3 { font-size: 14px; font-weight: 700; margin-bottom: 9px; color: rgba(255,255,255,.85); }
     .schtags { display: flex; flex-wrap: wrap; gap: 6px; }
     .schtags a {
-      font-size: 11px; padding: 5px 10px; border-radius: 999px;
+      font-size: 13px; padding: 5px 10px; border-radius: 999px;
       border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.04);
       color: rgba(255,255,255,.75);
     }
     .schtags a:hover { border-color: var(--ring); color: #fff; }
     .schtags a b { font-weight: 600; }
-    .schtags a em { font-style: normal; color: var(--acc); font-size: 10px; margin-left: 4px; }
+    .schtags a em { font-style: normal; color: var(--acc); font-size: 12px; margin-left: 4px; }
     @media (min-width: 700px) { .schgrid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); } }
   </style>
 </Base>

@@ -24,7 +24,7 @@ const initialEpDisplay = buildEpisodeDisplays(lines, meta.kind ?? '', maxEp)[ep]
 const payload = JSON.stringify(
   grouped.map((l) => ({
     name: l.disp,
-    url: l.episodes.find((e) => e.n === ep)?.url ?? l.episodes[0]?.url ?? '',
+    url: l.episodes.find((e) => e.n === ep)?.url ?? '',
     eps: Object.fromEntries(l.episodes.map((e) => [e.n, e.url])),
     // 源 weight＋probe 測速（KB/s）／TTFB（ms）／健康狀態 — 開場自動選線用
     weight: (l as { weight?: number }).weight,
@@ -425,10 +425,40 @@ const payload = JSON.stringify(
     // ⚠️ 唔好喺 canplay 清 stall timer：測試／真實緩衝時 canplay 可能先於 playing，
     //    會令 waiting 5 秒嘅 VPN 提示被提早清走。
 
-    /** 揀選集 URL：?ep= 優先，冇就返 build 時嗰集 */
+    /** 揀當前集 URL：只認該線 eps 入面真正有嘅集數，冇就係空（絕對唔可以 fallback 去第 1 集） */
     function pickUrl(l: LineInfo) {
-      return l.eps?.[ep] || l.url;
+      return l.eps?.[ep] || '';
     }
+    const hasEp = (i: number) => !!pickUrl(lines[i]);
+    const epLabel = () => epDisplay(ep).full;
+
+    /** 當前集數唔齊線：灰／禁用冇當前集嘅線路，避免用戶／自動選線播錯第 1 集 */
+    const syncLineAvailability = () => {
+      let missing = 0;
+      btns.forEach((b) => {
+        const i = Number(b.dataset.i);
+        const ok = hasEp(i);
+        b.disabled = !ok;
+        b.classList.toggle('noep', !ok);
+        if (!ok) {
+          missing++;
+          b.title = `此線路未提供${epLabel()}`;
+          b.setAttribute('aria-disabled', 'true');
+          const msEl = document.getElementById(`ms${i}`);
+          if (msEl) {
+            msEl.textContent = '未更新';
+            msEl.className = 'ms bad';
+          }
+        } else {
+          b.removeAttribute('aria-disabled');
+        }
+      });
+      if (missing) {
+        const cnt = document.querySelector('.lbcnt');
+        if (cnt) cnt.textContent = `${lines.length - missing} / ${lines.length} 條有${epLabel()}`;
+      }
+    };
+    syncLineAvailability();
 
     const clampHealth = (u: string) => Math.max(-3, Math.min(3, health[u] ?? 0));
 
@@ -453,6 +483,7 @@ const payload = JSON.stringify(
       currentOrder = btns.map((b) => Number(b.dataset.i)).sort((a, b) => lineScore(b) - lineScore(a));
       return currentOrder;
     };
+    const availableOrder = () => refreshOrder().filter((i) => hasEp(i));
     refreshOrder();
 
     function failLine(i: number, text = '線路失敗，切換備用') {
@@ -464,7 +495,7 @@ const payload = JSON.stringify(
       }
       triedLines.add(i);
       setStatus(text);
-      const next = refreshOrder().find((k) => !triedLines.has(k));
+      const next = refreshOrder().find((k) => hasEp(k) && !triedLines.has(k));
       if (next !== undefined) {
         track('line_switch', { slug, line: lines[next]?.name ?? '' });
         play(next, true);
@@ -497,7 +528,8 @@ const payload = JSON.stringify(
         hls?.destroy();
         hls = null;
         // 1. 先試同一條線路下一個來源：proxy → 全 TS proxy（directTs fallback）→ 原 URL 直連
-        const list = candidates(pickUrl(lines[i]));
+        const curUrl = pickUrl(lines[i]);
+        const list = curUrl ? candidates(curUrl) : [];
         if (cand + 1 < list.length) {
           cand += 1;
           mount(i, list[cand], video!.currentTime);
@@ -566,7 +598,21 @@ const payload = JSON.stringify(
 
     function play(i: number, keepTime = true) {
       const line = lines[i];
-      if (!line?.url) return;
+      const currentUrl = pickUrl(line);
+      if (!line || !currentUrl) {
+        // 手動撳到／上次記住咗一條冇當前集嘅線：自動轉去有當前集嘅 ranked 線，唔好靜靜播第 1 集
+        const fallback =
+          availableOrder().find((k) => k !== i && !triedLines.has(k)) ?? availableOrder().find((k) => k !== i);
+        if (fallback !== undefined) {
+          setStatus(`此線路未提供${epLabel()}，已轉用其他線路`, true);
+          play(fallback, keepTime);
+          return;
+        }
+        closeScan();
+        setStatus(`此線路未提供${epLabel()}`);
+        showMsg('呢條線路未有當前集數，請揀其他線路');
+        return;
+      }
 
       idx = i;
       cand = 0;
@@ -576,7 +622,7 @@ const payload = JSON.stringify(
       updateCurLine(i);
 
       const resume = keepTime ? video!.currentTime : 0;
-      const list = candidates(pickUrl(line));
+      const list = candidates(currentUrl);
       mount(i, list[0], resume);
     }
 
@@ -605,11 +651,12 @@ const payload = JSON.stringify(
     const scanChips = document.getElementById('scanChips');
     const buildScanChips = () => {
       if (!scanChips) return;
+      const top = refreshOrder().filter(hasEp);
       scanChips.innerHTML =
-        lines
+        top
           .slice(0, 5)
-          .map((l) => `<span class="chip" data-i="${lines.indexOf(l)}">${l.name}</span>`)
-          .join('') + (lines.length > 5 ? `<span class="chip more">+${lines.length - 5} 條</span>` : '');
+          .map((i) => `<span class="chip" data-i="${i}">${lines[i]?.name ?? ''}</span>`)
+          .join('') + (top.length > 5 ? `<span class="chip more">+${top.length - 5} 條</span>` : '');
     };
     const setScanChip = (i: number, ms: number | null) => {
       const chip = scanChips?.querySelector<HTMLSpanElement>(`.chip[data-i="${i}"]`);
@@ -632,7 +679,7 @@ const payload = JSON.stringify(
       const t0 = performance.now();
       const ping = async (i: number) => {
         const line = lines[i];
-        if (!line?.url) return;
+        if (!line || !hasEp(i)) return;
         try {
           const r = await fetch(probeUrl(pickUrl(line)), {
             method: 'HEAD',
@@ -692,7 +739,7 @@ const payload = JSON.stringify(
           .forEach((b) => row.appendChild(b));
       }
 
-      const bestI = currentOrder[0];
+      const bestI = availableOrder()[0] ?? currentOrder[0];
       if (bestI !== undefined && bestI !== idx && liveMs[bestI] < 9999 && liveMs[bestI] < (liveMs[idx] ?? 9999) - 150) {
         // 測到明顯更快（>150ms 差距）而影片未播太耐就切（15 秒內 — 開場體驗最重要）
         if (video.currentTime < 15) {
@@ -788,10 +835,13 @@ const payload = JSON.stringify(
     });
 
     if (btns.length) {
-      // 記住上次用過嘅線路（如果仲喺 lines 入面且未標死）；冇就用 speed/health ranking 第一條
+      // 記住上次用過嘅線路：一定要有當前集而且未標死；冇就用當前集可用線入面 ranking 第一條
       const last = readLastLine();
       const lastIdx = last ? lines.findIndex((l) => l.name === last) : -1;
-      const first = lastIdx >= 0 && lines[lastIdx]?.health !== 'dead' ? lastIdx : (currentOrder[0] ?? 0);
+      const first =
+        lastIdx >= 0 && hasEp(lastIdx) && lines[lastIdx]?.health !== 'dead'
+          ? lastIdx
+          : (availableOrder()[0] ?? 0);
       play(first, false);
       // 並行測速喺背景跑 — mount 完第一條線之後，靜靜地測晒其他線
       // 如果發現明現更快嘅線路而影片未播過 5 秒，就自動切過去
@@ -812,10 +862,10 @@ const payload = JSON.stringify(
       if (!btns.length) return;
       triedLines.clear();
       triedLines.add(idx);
-      // 找 ranking 入面下一條唔係目前、而且測速冇標 bad 嘅；冇就試下一條 ranked
+      // 找當前集 available ranking 入面下一條唔係目前、而且測速冇標 bad 嘅；冇就試下一條 ranked
       const next =
-        currentOrder.find((k) => k !== idx && !btnOf(k)?.classList.contains('bad')) ??
-        currentOrder.find((k) => k !== idx);
+        availableOrder().find((k) => k !== idx && !btnOf(k)?.classList.contains('bad')) ??
+        availableOrder().find((k) => k !== idx);
       if (next === undefined) { setStatus('冇其他可用線路'); return; }
       track('line_switch', { slug, line: lines[idx]?.name ?? '' });
       play(next, true);

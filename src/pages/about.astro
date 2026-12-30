@@ -14,7 +14,7 @@ const total = s.total;
 
   <div class="gbox" style="line-height:1.95">
     <h3>呢個站係咩</h3>
-    <p style="font-size:12.5px;color:rgba(255,255,255,.72)">
+    <p style="font-size: 14px;color:rgba(255,255,255,.72)">
       劇匯係一個繁體影視<b>索引</b>站。我哋唔存片，只整理第三方來源嘅播放連結，做成可以搜、可以篩、可以追劇嘅介面。
       對象係香港／台灣想睇華語同亞洲內容、又頂唔順滿版彈窗同插播廣告嘅人。
     </p>
@@ -26,12 +26,12 @@ const total = s.total;
         <div><b>{x.n.toLocaleString()}</b><span>{x.label}</span></div>
       ))}
     </div>
-    <p style="font-size:11.5px;color:rgba(255,255,255,.45);margin-top:8px">
+    <p style="font-size: 13px;color:rgba(255,255,255,.45);margin-top:8px">
       每晚自動同步同巡檢，死線自動剔走。數字每次 build 更新，唔係寫死嘅宣傳數。
     </p>
 
     <h3 style="margin-top:18px">同其他聚合站有咩分別</h3>
-    <ul style="font-size:12.5px;color:rgba(255,255,255,.7);padding-left:20px;line-height:2">
+    <ul style="font-size: 14px;color:rgba(255,255,255,.7);padding-left:20px;line-height:2">
       <li><b>零彈窗、零插播</b>：只有靜態贊助卡，冇聲、冇自動播、冇蓋住播放器。</li>
       <li><b>免登入都有續播</b>：追劇清單、進度、更新提醒全部存本機，唔使交 email。</li>
       <li><b>繁簡雙軌</b>：站名、片名有官方繁體譯名就用官方的，冇先用詞庫轉，唔會出「泥麵人」。</li>
@@ -40,21 +40,21 @@ const total = s.total;
     </ul>
 
     <h3 style="margin-top:18px">技術（想知就講）</h3>
-    <p style="font-size:12.5px;color:rgba(255,255,255,.66)">
+    <p style="font-size: 14px;color:rgba(255,255,255,.66)">
       Astro 靜態站 + Cloudflare Pages Functions。熱門 600 部預先 build，其餘由邊緣即時 render，
       所以 {total.toLocaleString()} 部都開得，唔會爆 Pages 頁數上限。搜尋索引切成細塊由瀏覽器串流掃，
       首屏唔使等全庫。整站冇資料庫都行得（有就用，冇就 fallback）。
     </p>
 
     <h3 style="margin-top:18px">錢從何來</h3>
-    <p style="font-size:12.5px;color:rgba(255,255,255,.66)">
+    <p style="font-size: 14px;color:rgba(255,255,255,.66)">
       兩條：<b>贊助卡</b>（VPN／App，撳出去有佣金）同<b>自願打賞</b>。
       唔賣會員、唔鎖內容、唔賣資料。伺服器同頻寬有實際開支，所以有廣告；
       但廣告位數量刻意壓住，寧願賺少啲都唔想變成另一個彈窗站。
     </p>
 
     <h3 style="margin-top:18px">限制（唔想隱瞞）</h3>
-    <ul style="font-size:12.5px;color:rgba(255,255,255,.6);padding-left:20px;line-height:2">
+    <ul style="font-size: 14px;color:rgba(255,255,255,.6);padding-left:20px;line-height:2">
       <li>片源係第三方，畫質同廣告水印由來源決定，我哋控制唔到。</li>
       <li>部分片會突然失效，靠自動巡檢清理，但唔可能零死線。</li>
       <li>冇帳號，所以換機／清 cache 就冇咗追劇清單。</li>
@@ -62,7 +62,7 @@ const total = s.total;
     </ul>
 
     <h3 style="margin-top:18px">一齊做嘢</h3>
-    <p style="font-size:12.5px;color:rgba(255,255,255,.66)">
+    <p style="font-size: 14px;color:rgba(255,255,255,.66)">
       想買版位、想用片庫 API、想我幫你起一個同款站 → <a href="/advertise" style="color:var(--acc)">合作頁</a>。
       一般查詢：<b style="color:var(--acc)">hello [at] juhuitv [dot] app</b>。
       常見問題可以睇 <a href="/faq" style="color:var(--acc)">FAQ</a>。
@@ -79,7 +79,7 @@ const total = s.total;
       border: 1px solid var(--line); border-radius: 10px; padding: 10px;
       background: rgba(255, 255, 255, .03);
     }
-    .aboutstat b { display: block; font-size: 17px; font-weight: 800; color: var(--acc); font-variant-numeric: tabular-nums; }
-    .aboutstat span { font-size: 10px; color: rgba(255, 255, 255, .45); }
+    .aboutstat b { display: block; font-size: 20px; font-weight: 800; color: var(--acc); font-variant-numeric: tabular-nums; }
+    .aboutstat span { font-size: 12px; color: rgba(255, 255, 255, .45); }
   </style>
 </Base>

@@ -196,7 +196,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
   const payload = JSON.stringify(
     lines.map((l) => ({
       name: prettyLine(l.name),
-      url: l.episodes[0]?.url ?? '',
+      url: l.episodes.find((e) => e.n === 1)?.url ?? '',
       eps: Object.fromEntries(l.episodes.map((e) => [e.n, e.url])),
       // 源 weight＋probe 測速（KB/s）／TTFB／health — 同 static 頁一致
       weight: (l as { weight?: number }).weight,
@@ -444,12 +444,33 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
 
       if (q && q !== '1') {
         var data = JSON.parse((document.getElementById('lineData') || {}).textContent || '[]');
+        var fullQ = epFull(currentEp);
         for (var i = 0; i < data.length; i++) {
           var u = data[i].eps && data[i].eps[q];
-          if (u) data[i].url = u;
+          data[i].url = u || '';
         }
         document.getElementById('lineData').textContent = JSON.stringify(data);
-        var fullQ = epFull(currentEp);
+        // 冇當前集嘅線路 disable＋灰，唔好俾 Player fallback 去第 1 集
+        var noep = 0;
+        document.querySelectorAll('.lines button[data-i]').forEach(function (btn) {
+          var bi = Number(btn.dataset.i);
+          var ok = !!(data[bi] && data[bi].eps && data[bi].eps[q]);
+          btn.disabled = !ok;
+          btn.classList.toggle('noep', !ok);
+          if (!ok) {
+            noep++;
+            btn.title = '此線路未提供' + fullQ;
+            btn.setAttribute('aria-disabled', 'true');
+            var ms = document.getElementById('ms' + bi);
+            if (ms) { ms.textContent = '未更新'; ms.className = 'ms bad'; }
+          } else {
+            btn.removeAttribute('aria-disabled');
+          }
+        });
+        if (noep) {
+          var cnt = document.querySelector('.lbcnt');
+          if (cnt) cnt.textContent = (data.length - noep) + ' / ' + data.length + ' 條有' + fullQ;
+        }
         var now = document.getElementById('epNow');
         if (now) now.textContent = '正片 · ' + fullQ;
         // tab title 同步（同 static 頁 Player 邏輯一致）

@@ -41,13 +41,13 @@ const withLines = catalog.filter((t) => t.lines?.length).length;
     ></textarea>
     <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
       <button class="b2" id="impGo">匯入</button>
-      <span id="impMsg" style="font-size:11px;color:rgba(255,255,255,.5)"></span>
+      <span id="impMsg" style="font-size: 13px;color:rgba(255,255,255,.5)"></span>
     </div>
   </div>
 
   <div class="sortbar">
     顯示 <b id="shown">0</b> 部
-    <span style="margin-left:auto;font-size:10.5px;color:rgba(255,255,255,.35)">置頂數字越大越前</span>
+    <span style="margin-left:auto;font-size: 13px;color:rgba(255,255,255,.35)">置頂數字越大越前</span>
   </div>
 
   <div id="rows" class="alist"></div>
@@ -110,7 +110,7 @@ const withLines = catalog.filter((t) => t.lines?.length).length;
       if (list.length > 200) {
         rowsEl.insertAdjacentHTML(
           'beforeend',
-          `<div style="padding:10px;font-size:10.5px;color:rgba(255,255,255,.4)">只顯示前 200 部，用搜尋收窄範圍。</div>`
+          `<div style="padding:10px;font-size: 13px;color:rgba(255,255,255,.4)">只顯示前 200 部，用搜尋收窄範圍。</div>`
         );
       }
     }

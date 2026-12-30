@@ -25,7 +25,7 @@ const desc = `劇匯片庫 API：${totalText} 部已去重、已清死線、繁�
 
   <div class="gbox" style="line-height:1.95">
     <h3>賣緊咩</h3>
-    <ul style="font-size:12.5px;color:rgba(255,255,255,.7);padding-left:18px;display:grid;gap:6px">
+    <ul style="font-size: 14px;color:rgba(255,255,255,.7);padding-left:18px;display:grid;gap:6px">
       <li><b>{totalText} 部</b>影視索引：劇集／電影／動漫／綜藝／短劇，已去重、已按 probe 清死線。</li>
       <li><b>繁簡雙軌</b>：官方繁體譯名（<code>nameTw</code>）＋ OpenCC 詞庫轉換，唔會出「泥麵人」。</li>
       <li><b>結構化欄位</b>：slug、年份、地區、題材、評分、狀態、海報、語言、畫質、集數、播放線路。</li>
@@ -67,14 +67,14 @@ const desc = `劇匯片庫 API：${totalText} 部已去重、已清死線、繁�
         <a class="tbtn" href="#lead">傾需求 ↓</a>
       </div>
     </div>
-    <p style="font-size:11px;color:rgba(255,255,255,.4);margin-top:10px">
+    <p style="font-size: 13px;color:rgba(255,255,255,.4);margin-top:10px">
       付款：PayPal 或 USDT，先付後開通。試用同標準都係人手開 key，24 小時內回覆。
     </p>
   </div>
 
   <div class="gbox" id="demo" style="margin-top:14px">
     <h3>即場試用（免登記，真資料）</h3>
-    <p style="font-size:11.5px;color:rgba(255,255,255,.55);margin-bottom:10px">
+    <p style="font-size: 13px;color:rgba(255,255,255,.55);margin-bottom:10px">
       <code>GET /api/demo?kind=tv&amp;limit=5&amp;q=</code> — 下面係即時打返本站 Function 嘅結果（邊緣快取 1 小時）。
     </p>
     <div class="democtl">
@@ -101,7 +101,7 @@ const desc = `劇匯片庫 API：${totalText} 部已去重、已清死線、繁�
       <button class="b2" id="dGo" type="button">試打 API</button>
     </div>
     <pre class="democode" id="dOut" aria-live="polite">撳「試打 API」就會喺度出 JSON…</pre>
-    <p style="font-size:10.5px;color:rgba(255,255,255,.35);margin-top:8px">
+    <p style="font-size: 13px;color:rgba(255,255,255,.35);margin-top:8px">
       試用版只讀每個類型頭 500 部；標準 plan 先回全庫。可以直接喺瀏覽器開 <a href="/api/demo?kind=tv&amp;limit=5" style="color:var(--acc)">/api/demo?kind=tv&amp;limit=5</a> 睇原始 JSON。
     </p>
   </div>
@@ -160,9 +160,9 @@ const desc = `劇匯片庫 API：${totalText} 部已去重、已清死線、繁�
       <input name="hp" id="lHp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <div class="lfoot">
         <button class="b2" id="lGo" type="submit">送出查詢</button>
-        <span id="lMsgOut" role="status" aria-live="polite" style="font-size:11.5px;color:rgba(255,255,255,.55)"></span>
+        <span id="lMsgOut" role="status" aria-live="polite" style="font-size: 13px;color:rgba(255,255,255,.55)"></span>
       </div>
-      <p style="font-size:10.5px;color:rgba(255,255,255,.35);line-height:1.8">
+      <p style="font-size: 13px;color:rgba(255,255,255,.35);line-height:1.8">
         送出即同意我哋用你嘅 email 回覆呢次查詢（唔會加入任何 mailing list）。或者直接 email：
         <b style="color:var(--acc)">ads [at] juhuitv [dot] app</b>。每人每日最多 5 條。
       </p>
@@ -246,33 +246,33 @@ const desc = `劇匯片庫 API：${totalText} 部已去重、已清死線、繁�
       background: rgba(255, 255, 255, .025); display: flex; flex-direction: column; gap: 8px;
     }
     .tier.hot { border-color: var(--ring); background: linear-gradient(160deg, var(--soft), rgba(255, 255, 255, .02)); }
-    .tier .tn { font-size: 10px; font-weight: 800; letter-spacing: .12em; color: var(--acc); }
-    .tier .tp { font-size: 26px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; line-height: 1.1; }
-    .tier .tp i { font-style: normal; font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, .45); margin-left: 3px; }
-    .tier ul { list-style: none; display: grid; gap: 5px; font-size: 11.5px; line-height: 1.7; color: rgba(255, 255, 255, .62); flex: 1; }
+    .tier .tn { font-size: 12px; font-weight: 800; letter-spacing: .12em; color: var(--acc); }
+    .tier .tp { font-size: 28px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .tier .tp i { font-style: normal; font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, .45); margin-left: 3px; }
+    .tier ul { list-style: none; display: grid; gap: 5px; font-size: 13px; line-height: 1.7; color: rgba(255, 255, 255, .62); flex: 1; }
     .tier li::before { content: '· '; color: var(--acc); font-weight: 800; }
     .tbtn {
       display: inline-flex; justify-content: center; padding: 8px 12px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 700; border: 1px solid var(--ring); color: var(--acc); background: var(--soft);
+      font-size: 13px; font-weight: 700; border: 1px solid var(--ring); color: var(--acc); background: var(--soft);
     }
     .tbtn:hover { background: var(--acc); color: #0a0a0a; }
     .democtl { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
-    .democtl label { display: grid; gap: 4px; font-size: 10.5px; color: rgba(255, 255, 255, .5); }
+    .democtl label { display: grid; gap: 4px; font-size: 13px; color: rgba(255, 255, 255, .5); }
     .democtl select, .democtl input, .lform input, .lform select, .lform textarea {
       background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12);
-      border-radius: 8px; padding: 7px 10px; color: #fff; font-size: 12px; font-family: inherit;
+      border-radius: 8px; padding: 7px 10px; color: #fff; font-size: 14px; font-family: inherit;
     }
     .democtl input { width: 150px; }
     .democode {
       margin-top: 10px; padding: 12px; border-radius: 10px; max-height: 320px; overflow: auto;
       background: rgba(0, 0, 0, .42); border: 1px solid rgba(255, 255, 255, .08);
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10.5px; line-height: 1.6;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; line-height: 1.6;
       color: rgba(255, 255, 255, .78); white-space: pre-wrap; word-break: break-word;
     }
     .lform { display: grid; gap: 10px; }
     .lform .lrow { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
     @media (max-width: 620px) { .lform .lrow { grid-template-columns: 1fr; } }
-    .lform label { display: grid; gap: 4px; font-size: 10.5px; color: rgba(255, 255, 255, .55); }
+    .lform label { display: grid; gap: 4px; font-size: 13px; color: rgba(255, 255, 255, .55); }
     .lform label b { color: var(--acc); }
     .lform textarea { resize: vertical; min-height: 84px; }
     .lform .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }

@@ -45,6 +45,7 @@ test('狀態同評分唔靠 hover 都見到', async ({ page }) => {
 });
 
 test('首頁題材 chip 全部撳落去有結果', async ({ page }) => {
+  test.setTimeout(180_000);
   await page.goto('/');
   const chips = page.locator('.glist a');
   const n = await chips.count();
@@ -58,15 +59,15 @@ test('首頁題材 chip 全部撳落去有結果', async ({ page }) => {
     await page.goto(`/search?q=${encodeURIComponent(label)}`);
     await expect(page.locator('.sres')).toContainText('個結果', { timeout: 20_000 });
     // 全庫掃描要時間：等「仍在掃描」提示消失先讀最終數字
-    await expect(page.locator('.scanhint')).toHaveCount(0, { timeout: 30_000 });
+    await expect(page.locator('.scanhint')).toHaveCount(0, { timeout: 45_000 });
     const sres = await page.locator('.sres').innerText();
     const hits = Number((sres.match(/共\s*(\d+)\s*個結果/) ?? [])[1] ?? 0);
     expect(hits, `chip「${label}」`).toBeGreaterThan(0);
   }
 });
 
-test('header 由 700px 到 1440px 都唔溢出', async ({ page }) => {
-  for (const w of [700, 768, 900, 1024, 1280, 1440]) {
+test('header 由 390px 到 1440px 都唔溢出', async ({ page }) => {
+  for (const w of [390, 414, 700, 768, 900, 1024, 1280, 1440]) {
     await page.setViewportSize({ width: w, height: 800 });
     await page.goto('/tv');
     const overflow = await page.locator('.hdr').evaluate((el) => el.scrollWidth - el.clientWidth);

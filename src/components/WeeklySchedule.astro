@@ -184,9 +184,9 @@ const range = `${days[0].month}月${days[0].date}日 - ${days[6].month}月${days
     background: var(--soft); border: 1px solid var(--ring); color: var(--acc);
   }
   .wk-ico svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .wk-title h2 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
-  .wk-title p { font-size: 11px; color: rgba(255, 255, 255, .45); margin-top: 3px; }
-  .wk-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 8px; font-size: 11.5px; }
+  .wk-title h2 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+  .wk-title p { font-size: 13px; color: rgba(255, 255, 255, .45); margin-top: 3px; }
+  .wk-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 8px; font-size: 13px; }
   .wk-all { color: var(--acc); font-weight: 700; white-space: nowrap; }
   .wk-all:hover { text-decoration: underline; }
   .wk-range { color: rgba(255, 255, 255, .45); font-variant-numeric: tabular-nums; }
@@ -204,20 +204,20 @@ const range = `${days[0].month}月${days[0].date}日 - ${days[6].month}月${days
     box-shadow: 0 0 0 1px var(--ring), 0 8px 24px rgba(0, 0, 0, .28);
   }
   .wk-day.today:not(.on) { border-color: var(--ring); }
-  .wk-day .wk-dow { font-size: 10.5px; opacity: .65; white-space: nowrap; }
+  .wk-day .wk-dow { font-size: 13px; opacity: .65; white-space: nowrap; }
   .wk-day.on .wk-dow { color: var(--acc); opacity: 1; font-weight: 700; }
-  .wk-day b { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .wk-day .wk-cnt { font-size: 10px; opacity: .55; font-variant-numeric: tabular-nums; }
+  .wk-day b { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .wk-day .wk-cnt { font-size: 12px; opacity: .55; font-variant-numeric: tabular-nums; }
 
   .wk-body { display: none; margin-top: 16px; }
   .wk-body.on { display: block; }
   .wk-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .wk-col { min-width: 0; }
   .wk-col + .wk-col { border-left: 1px solid rgba(255, 255, 255, .07); padding-left: 12px; }
-  .wk-colhd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; }
+  .wk-colhd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 14px; font-weight: 700; }
   .wk-colhd a { color: #fff; }
   .wk-colhd a:hover { color: var(--acc); }
-  .wk-colhd span { font-size: 10.5px; color: rgba(255, 255, 255, .42); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .wk-colhd span { font-size: 13px; color: rgba(255, 255, 255, .42); font-weight: 500; font-variant-numeric: tabular-nums; }
   .wk-list { display: flex; flex-direction: column; gap: 6px; }
   .wk-item { display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: 10px; min-width: 0; }
   .wk-item:hover { background: rgba(255, 255, 255, .05); }
@@ -228,19 +228,19 @@ const range = `${days[0].month}月${days[0].date}日 - ${days[6].month}月${days
   .wk-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .wk-rate {
     position: absolute; top: 2px; left: 2px; z-index: 1; font-style: normal;
-    font-size: 8px; font-weight: 800; padding: 1px 3px; border-radius: 4px;
+    font-size: 12px; font-weight: 800; padding: 1px 3px; border-radius: 4px;
     background: rgba(0, 0, 0, .75); color: var(--acc);
   }
   .wk-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .wk-info b {
-    font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .9);
+    font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, .9);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .wk-info i {
-    font-style: normal; font-size: 10px; color: rgba(255, 255, 255, .42);
+    font-style: normal; font-size: 12px; color: rgba(255, 255, 255, .42);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .wk-empty { font-size: 10.5px; color: rgba(255, 255, 255, .35); padding: 6px 4px; }
+  .wk-empty { font-size: 13px; color: rgba(255, 255, 255, .35); padding: 6px 4px; }
 
   @media (max-width: 900px) {
     .wk-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }

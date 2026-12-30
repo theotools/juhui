@@ -35,13 +35,13 @@ const totalLines = lines.length;
 
   <div class="gbox">
     <h3>即時探活（站長瀏覽器實測）</h3>
-    <p style="font-size:11.5px;color:rgba(255,255,255,.55);margin-bottom:10px">
+    <p style="font-size: 13px;color:rgba(255,255,255,.55);margin-bottom:10px">
       撳「開始探活」會逐個源抽樣 HEAD 條 m3u8（每源最多 3 條），
       測出嚟嘅延遲就係真實用戶體感。結果只存本機，唔會影響正式線路排序。
     </p>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <button class="b2" id="probeGo">開始探活</button>
-      <span id="probeMsg" style="font-size:11px;color:rgba(255,255,255,.5)"></span>
+      <span id="probeMsg" style="font-size: 13px;color:rgba(255,255,255,.5)"></span>
     </div>
     <div id="probeRows" class="plist" style="margin-top:12px">
       {stat.map((s) => (
@@ -127,9 +127,9 @@ const totalLines = lines.length;
     border: 1px solid rgba(255, 255, 255, .08); border-radius: 10px;
     background: rgba(255, 255, 255, .03);
   }
-  .prow .pn { font-size: 12.5px; font-weight: 600; min-width: 130px; }
-  .prow .pc { font-size: 11px; color: rgba(255, 255, 255, .5); white-space: nowrap; }
-  .prow .pr { font-size: 11px; margin-left: auto; }
+  .prow .pn { font-size: 14px; font-weight: 600; min-width: 130px; }
+  .prow .pc { font-size: 13px; color: rgba(255, 255, 255, .5); white-space: nowrap; }
+  .prow .pr { font-size: 13px; margin-left: auto; }
   .prow .pb {
     flex: 1; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .07);
     overflow: hidden;
