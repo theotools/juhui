@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T17:38:14.315Z",
+  "generatedAt": "2026-12-30T17:40:09.086Z",
   "feeds": [
     "https://www.ziyuanzu.com/download/ziyuanzu-cms-interfaces.json"
   ],
@@ -14,7 +14,7 @@
   "snapshotFeeds": 1,
   "libraryTitles": 146027,
   "existingMainSources": 30,
-  "autoSources": 0,
+  "autoSources": 1,
   "thresholds": {
     "apiMsMax": 5000,
     "minTotal": 5000,
@@ -32,8 +32,25 @@
     "tested": 20,
     "passed": 1,
     "passRate": 5,
-    "recommended": [],
-    "promoted": null
+    "recommended": [
+      {
+        "name": "爱奇艺资源站",
+        "api": "https://iqiyizyapi.com/api.php/provide/vod",
+        "score": 2300,
+        "passes": 2,
+        "playableRate": 0.875,
+        "medianSpeed": 23029,
+        "uniqueSamples": 1,
+        "duplicateRate": 0.95
+      }
+    ],
+    "promoted": {
+      "sourceId": "auto_iqiyizyapi_com",
+      "name": "爱奇艺资源站",
+      "api": "https://iqiyizyapi.com/api.php/provide/vod",
+      "score": 2300,
+      "passes": 2
+    }
   },
   "candidates": [
     {
@@ -41,9 +58,9 @@
       "api": "https://iqiyizyapi.com/api.php/provide/vod",
       "apiNorm": "iqiyizyapi.com/api.php/provide/vod",
       "passed": true,
-      "score": 2050,
+      "score": 2300,
       "reasons": [],
-      "apiMs": 781,
+      "apiMs": 1080,
       "total": 73143,
       "pages": 3658,
       "sampleAll": 20,
@@ -56,14 +73,14 @@
       "newHostCount": 1,
       "duplicateRate": 0.95,
       "checked": 8,
-      "playable": 5,
-      "playableRate": 0.625,
-      "speedSamples": 5,
-      "medianSpeed": 2201,
-      "medianLatency": 147,
-      "passes": 1,
-      "promoted": false,
-      "sourceId": null,
+      "playable": 7,
+      "playableRate": 0.875,
+      "speedSamples": 6,
+      "medianSpeed": 23029,
+      "medianLatency": 20,
+      "passes": 2,
+      "promoted": true,
+      "sourceId": "auto_iqiyizyapi_com",
       "feedTotal": 66282
     },
     {
@@ -75,7 +92,7 @@
       "reasons": [
         "似成人源（70% 成人關鍵字）"
       ],
-      "apiMs": 1153,
+      "apiMs": 1119,
       "total": 160027,
       "pages": 8002,
       "sampleAll": 20,
@@ -91,8 +108,8 @@
       "playable": 8,
       "playableRate": 1,
       "speedSamples": 6,
-      "medianSpeed": 7042,
-      "medianLatency": 47,
+      "medianSpeed": 39735,
+      "medianLatency": 9,
       "passes": 0,
       "promoted": false,
       "sourceId": null,
@@ -107,7 +124,7 @@
       "reasons": [
         "似成人源（65% 成人關鍵字）"
       ],
-      "apiMs": 1074,
+      "apiMs": 1033,
       "total": 129393,
       "pages": 6470,
       "sampleAll": 20,
@@ -123,8 +140,8 @@
       "playable": 8,
       "playableRate": 1,
       "speedSamples": 6,
-      "medianSpeed": 7132,
-      "medianLatency": 47,
+      "medianSpeed": 39735,
+      "medianLatency": 9,
       "passes": 0,
       "promoted": false,
       "sourceId": null,
@@ -139,7 +156,7 @@
       "reasons": [
         "似成人源（70% 成人關鍵字）"
       ],
-      "apiMs": 1033,
+      "apiMs": 954,
       "total": 74604,
       "pages": 3731,
       "sampleAll": 20,
@@ -155,8 +172,8 @@
       "playable": 8,
       "playableRate": 1,
       "speedSamples": 6,
-      "medianSpeed": 7726,
-      "medianLatency": 47,
+      "medianSpeed": 46358,
+      "medianLatency": 9,
       "passes": 0,
       "promoted": false,
       "sourceId": null,

@@ -2,3 +2,4 @@
 {"runAt":"2026-12-30T17:32:18.734Z","candidatesAfterExclude":20,"tested":20,"passed":0,"feedLive":0,"feedSnapshot":1,"recommended":[],"promoted":null}
 {"runAt":"2026-12-30T17:35:34.141Z","candidatesAfterExclude":20,"tested":20,"passed":0,"feedLive":0,"feedSnapshot":1,"recommended":[],"promoted":null}
 {"runAt":"2026-12-30T17:38:14.315Z","candidatesAfterExclude":20,"tested":20,"passed":1,"feedLive":0,"feedSnapshot":1,"recommended":[],"promoted":null}
+{"runAt":"2026-12-30T17:40:09.086Z","candidatesAfterExclude":20,"tested":20,"passed":1,"feedLive":0,"feedSnapshot":1,"recommended":["爱奇艺资源站"],"promoted":{"sourceId":"auto_iqiyizyapi_com","name":"爱奇艺资源站","api":"https://iqiyizyapi.com/api.php/provide/vod","score":2300,"passes":2}}
