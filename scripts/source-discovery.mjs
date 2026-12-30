@@ -19,6 +19,7 @@ import { loadLibrary } from './library-load.mjs';
 import { checkPlaylist, measureSpeed } from './media-probe.mjs';
 
 const OUT_DIR = 'research/source-candidates';
+const FEED_SNAPSHOT = `${OUT_DIR}/feed-snapshot.json`;
 const SOURCES_FILE = 'scripts/sources.mjs';
 const DEFAULT_FEED = 'https://www.ziyuanzu.com/download/ziyuanzu-cms-interfaces.json';
 const FEEDS = String(process.env.DISCOVERY_FEED || DEFAULT_FEED)
@@ -328,14 +329,36 @@ async function main() {
   const autoCount = mainSources.filter((s) => String(s.id).startsWith('auto_')).length;
 
   const feedItems = [];
+  const feedStatus = {};
+  let liveFeeds = 0;
+  let snapshotFeeds = 0;
   for (const feed of FEEDS) {
     try {
       const items = await fetchFeed(feed);
-      console.log(`feed ${feed}: ${items.length} 個`);
+      if (!items.length) throw new Error('empty feed');
+      console.log(`feed ${feed}: ${items.length} 個 (live)`);
       feedItems.push(...items);
+      feedStatus[feed] = { source: 'live', count: items.length };
+      liveFeeds++;
     } catch (e) {
-      console.warn(`feed ${feed} 失敗：${e.message}`);
+      console.warn(`feed ${feed} 失敗：${e.message} → 試本地 snapshot`);
+      try {
+        const snap = JSON.parse(await readFile(FEED_SNAPSHOT, 'utf8'));
+        const arr = Array.isArray(snap) ? snap : [];
+        if (!arr.length) throw new Error('empty snapshot');
+        console.log(`feed ${feed}: ${arr.length} 個 (snapshot fallback)`);
+        feedItems.push(...arr);
+        feedStatus[feed] = { source: 'snapshot', count: arr.length, liveError: e.message };
+        snapshotFeeds++;
+      } catch (e2) {
+        console.warn(`feed ${feed} snapshot 都冇：${e2.message}`);
+        feedStatus[feed] = { source: 'failed', count: 0, liveError: e.message, snapshotError: e2.message };
+      }
     }
+  }
+  if (liveFeeds) {
+    await mkdir(OUT_DIR, { recursive: true });
+    await writeFile(FEED_SNAPSHOT, JSON.stringify(feedItems, null, 2));
   }
   const seenCandidate = new Set();
   let skippedBrand = 0;
@@ -464,6 +487,9 @@ async function main() {
   const latest = {
     generatedAt: nowIso,
     feeds: FEEDS,
+    feedStatus,
+    liveFeeds,
+    snapshotFeeds,
     libraryTitles: lib.length,
     existingMainSources: mainSources.length,
     autoSources: autoCount + (promoted ? 1 : 0),
@@ -529,6 +555,8 @@ async function main() {
       candidatesAfterExclude: candidates.length,
       tested: results.length,
       passed: passing.length,
+      feedLive: liveFeeds,
+      feedSnapshot: snapshotFeeds,
       recommended: latest.summary.recommended.map((x) => x.name).slice(0, 5),
       promoted,
     }) + '\n'

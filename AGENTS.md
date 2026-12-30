@@ -19,7 +19,7 @@
   - `probe.mjs` 熱門優先抽樣：`SAMPLE=800` 時 `HOT_SAMPLE=600`（static 600／高熱度片）＋其餘全庫平均；`sync-auto` 用 1200/900。
   - `sync.mjs` 寫 `src/data/generated/source-status.json`（actions/cache 同 library 一齊傳；gitignore）；連續 3 次源失敗 quarantine 24h；成功記住 workingApi（backup API 優先）。
   - `check-sources.mjs --json` 會驗埋 `apis` backup 域；`source-health.yml` 每週一 04:00 HKT 出 `research/ops/source-health/` 週報（API、backup、熱門 600 健康、quarantine）。
-  - `source-discovery.yml` 每週一 03:00 HKT 掃 ziyuanzu CMS feed：API／m3u8／TS 速度／重複率／成人 keyword 過濾；連續 2 週達標先自動升 1 個上 `sources.mjs`（`auto_` 上限 5；現已自動加 `auto_api_apibdzy_com` 百度雲，主源 31 個）；報告 `research/source-candidates/`。
+  - `source-discovery.yml` 每週一 03:00 HKT 掃 ziyuanzu CMS feed（feed 失敗會 fallback `research/source-candidates/feed-snapshot.json`）：API／m3u8／TS 速度／重複率／成人 keyword 過濾；連續 2 週達標先自動升 1 個上 `sources.mjs`（`auto_` 上限 5；主源現時 30 個，未加 auto）；報告 `research/source-candidates/`。
   - `marketing-weekly.yml` 每週一 09:00 HKT 出 `research/marketing/weekly/latest.md`（本週新片／更新、TG＋社群 UTM 文案、熱門 top100 內容待辦）；e2e workflow 已 paths-ignore `research/**`，bot report commit 唔會再 trigger 20 分鐘 build。
 
 ---
