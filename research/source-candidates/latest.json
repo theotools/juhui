@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T17:32:18.734Z",
+  "generatedAt": "2026-12-30T17:35:34.141Z",
   "feeds": [
     "https://www.ziyuanzu.com/download/ziyuanzu-cms-interfaces.json"
   ],
@@ -19,7 +19,7 @@
     "apiMsMax": 5000,
     "minTotal": 5000,
     "minTitlesChecked": 4,
-    "minPlayableRate": 0.75,
+    "minPlayableRate": 0.6,
     "minMedianSpeed": 150,
     "minKeepRatio": 0.7,
     "maxAdultNameRate": 0.3,
@@ -43,17 +43,17 @@
       "passed": false,
       "score": 2406,
       "reasons": [
-        "似成人源（75% 成人關鍵字）"
+        "似成人源（70% 成人關鍵字）"
       ],
-      "apiMs": 912,
+      "apiMs": 1068,
       "total": 160027,
       "pages": 8002,
       "sampleAll": 20,
-      "usableSamples": 15,
+      "usableSamples": 16,
       "keepRatio": 1,
-      "adultNameHits": 15,
-      "adultNameRate": 0.75,
-      "dupChecked": 15,
+      "adultNameHits": 14,
+      "adultNameRate": 0.7,
+      "dupChecked": 16,
       "uniqueSamples": 0,
       "newHostCount": 1,
       "duplicateRate": 1,
@@ -61,8 +61,8 @@
       "playable": 8,
       "playableRate": 1,
       "speedSamples": 6,
-      "medianSpeed": 5918,
-      "medianLatency": 56,
+      "medianSpeed": 6954,
+      "medianLatency": 51,
       "passes": 0,
       "promoted": false,
       "sourceId": null,
@@ -77,7 +77,7 @@
       "reasons": [
         "似成人源（65% 成人關鍵字）"
       ],
-      "apiMs": 855,
+      "apiMs": 1011,
       "total": 129393,
       "pages": 6470,
       "sampleAll": 20,
@@ -93,8 +93,8 @@
       "playable": 8,
       "playableRate": 1,
       "speedSamples": 6,
-      "medianSpeed": 5982,
-      "medianLatency": 56,
+      "medianSpeed": 7947,
+      "medianLatency": 42,
       "passes": 0,
       "promoted": false,
       "sourceId": null,
@@ -107,17 +107,17 @@
       "passed": false,
       "score": 2397,
       "reasons": [
-        "似成人源（75% 成人關鍵字）"
+        "似成人源（70% 成人關鍵字）"
       ],
-      "apiMs": 746,
+      "apiMs": 986,
       "total": 74604,
       "pages": 3731,
       "sampleAll": 20,
-      "usableSamples": 15,
+      "usableSamples": 16,
       "keepRatio": 1,
-      "adultNameHits": 15,
-      "adultNameRate": 0.75,
-      "dupChecked": 15,
+      "adultNameHits": 14,
+      "adultNameRate": 0.7,
+      "dupChecked": 16,
       "uniqueSamples": 0,
       "newHostCount": 1,
       "duplicateRate": 1,
@@ -125,8 +125,8 @@
       "playable": 8,
       "playableRate": 1,
       "speedSamples": 6,
-      "medianSpeed": 6394,
-      "medianLatency": 56,
+      "medianSpeed": 8692,
+      "medianLatency": 50,
       "passes": 0,
       "promoted": false,
       "sourceId": null,
@@ -137,11 +137,11 @@
       "api": "https://iqiyizyapi.com/api.php/provide/vod",
       "apiNorm": "iqiyizyapi.com/api.php/provide/vod",
       "passed": false,
-      "score": 2050,
+      "score": 1925,
       "reasons": [
-        "可播率低 63%（5/8）"
+        "可播率低 50%（4/8）"
       ],
-      "apiMs": 1672,
+      "apiMs": 1567,
       "total": 73143,
       "pages": 3658,
       "sampleAll": 20,
@@ -154,47 +154,15 @@
       "newHostCount": 1,
       "duplicateRate": 0.95,
       "checked": 8,
-      "playable": 5,
-      "playableRate": 0.625,
-      "speedSamples": 5,
-      "medianSpeed": 1856,
-      "medianLatency": 203,
+      "playable": 4,
+      "playableRate": 0.5,
+      "speedSamples": 4,
+      "medianSpeed": 2123,
+      "medianLatency": 186,
       "passes": 0,
       "promoted": false,
       "sourceId": null,
       "feedTotal": 66282
-    },
-    {
-      "name": "湿乐园资源站",
-      "api": "https://xxavs.com/api.php/provide/vod/",
-      "apiNorm": "xxavs.com/api.php/provide/vod",
-      "passed": false,
-      "score": 0,
-      "reasons": [
-        "list API: HTTP 403"
-      ],
-      "apiMs": null,
-      "total": null,
-      "pages": null,
-      "sampleAll": 0,
-      "usableSamples": 0,
-      "keepRatio": 0,
-      "adultNameHits": 0,
-      "adultNameRate": 0,
-      "dupChecked": 0,
-      "uniqueSamples": 0,
-      "newHostCount": 0,
-      "duplicateRate": 0,
-      "checked": 0,
-      "playable": 0,
-      "playableRate": 0,
-      "speedSamples": 0,
-      "medianSpeed": 0,
-      "medianLatency": 0,
-      "passes": 0,
-      "promoted": false,
-      "sourceId": null,
-      "feedTotal": 220137
     },
     {
       "name": "豆瓣资源站",
@@ -227,6 +195,38 @@
       "promoted": false,
       "sourceId": null,
       "feedTotal": 139495
+    },
+    {
+      "name": "湿乐园资源站",
+      "api": "https://xxavs.com/api.php/provide/vod/",
+      "apiNorm": "xxavs.com/api.php/provide/vod",
+      "passed": false,
+      "score": 0,
+      "reasons": [
+        "list API: HTTP 403"
+      ],
+      "apiMs": null,
+      "total": null,
+      "pages": null,
+      "sampleAll": 0,
+      "usableSamples": 0,
+      "keepRatio": 0,
+      "adultNameHits": 0,
+      "adultNameRate": 0,
+      "dupChecked": 0,
+      "uniqueSamples": 0,
+      "newHostCount": 0,
+      "duplicateRate": 0,
+      "checked": 0,
+      "playable": 0,
+      "playableRate": 0,
+      "speedSamples": 0,
+      "medianSpeed": 0,
+      "medianLatency": 0,
+      "passes": 0,
+      "promoted": false,
+      "sourceId": null,
+      "feedTotal": 220137
     },
     {
       "name": "搜A-V资源站",
@@ -389,6 +389,38 @@
       "feedTotal": 48097
     },
     {
+      "name": "猫眼资源",
+      "api": "https://api.maoyanapi.top/api.php/provide/vod",
+      "apiNorm": "api.maoyanapi.top/api.php/provide/vod",
+      "passed": false,
+      "score": 0,
+      "reasons": [
+        "list API: HTTP 500"
+      ],
+      "apiMs": null,
+      "total": null,
+      "pages": null,
+      "sampleAll": 0,
+      "usableSamples": 0,
+      "keepRatio": 0,
+      "adultNameHits": 0,
+      "adultNameRate": 0,
+      "dupChecked": 0,
+      "uniqueSamples": 0,
+      "newHostCount": 0,
+      "duplicateRate": 0,
+      "checked": 0,
+      "playable": 0,
+      "playableRate": 0,
+      "speedSamples": 0,
+      "medianSpeed": 0,
+      "medianLatency": 0,
+      "passes": 0,
+      "promoted": false,
+      "sourceId": null,
+      "feedTotal": 33816
+    },
+    {
       "name": "细胞网资源站",
       "api": "https://www.xxibaozyw.com/api.php/provide/vod",
       "apiNorm": "xxibaozyw.com/api.php/provide/vod",
@@ -453,13 +485,13 @@
       "feedTotal": 0
     },
     {
-      "name": "香蕉资源站",
-      "api": "https://www.xiangjiaozyw.com/api.php/provide/vod/",
-      "apiNorm": "xiangjiaozyw.com/api.php/provide/vod",
+      "name": "u酷资源站",
+      "api": "https://api.ukuzy.com/api.php/provide/vod",
+      "apiNorm": "api.ukuzy.com/api.php/provide/vod",
       "passed": false,
       "score": 0,
       "reasons": [
-        "list API: Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+        "list API: fetch failed"
       ],
       "apiMs": null,
       "total": null,
@@ -482,7 +514,7 @@
       "passes": 0,
       "promoted": false,
       "sourceId": null,
-      "feedTotal": 12468
+      "feedTotal": 0
     },
     {
       "name": "ok资源站",
@@ -517,13 +549,13 @@
       "feedTotal": 0
     },
     {
-      "name": "u酷资源站",
-      "api": "https://api.ukuzy.com/api.php/provide/vod",
-      "apiNorm": "api.ukuzy.com/api.php/provide/vod",
+      "name": "香蕉资源站",
+      "api": "https://www.xiangjiaozyw.com/api.php/provide/vod/",
+      "apiNorm": "xiangjiaozyw.com/api.php/provide/vod",
       "passed": false,
       "score": 0,
       "reasons": [
-        "list API: fetch failed"
+        "list API: Expected property name or '}' in JSON at position 1 (line 1 column 2)"
       ],
       "apiMs": null,
       "total": null,
@@ -546,7 +578,7 @@
       "passes": 0,
       "promoted": false,
       "sourceId": null,
-      "feedTotal": 0
+      "feedTotal": 12468
     },
     {
       "name": "快车资源站",
@@ -579,38 +611,6 @@
       "promoted": false,
       "sourceId": null,
       "feedTotal": 0
-    },
-    {
-      "name": "猫眼资源",
-      "api": "https://api.maoyanapi.top/api.php/provide/vod",
-      "apiNorm": "api.maoyanapi.top/api.php/provide/vod",
-      "passed": false,
-      "score": 0,
-      "reasons": [
-        "list API: HTTP 500"
-      ],
-      "apiMs": null,
-      "total": null,
-      "pages": null,
-      "sampleAll": 0,
-      "usableSamples": 0,
-      "keepRatio": 0,
-      "adultNameHits": 0,
-      "adultNameRate": 0,
-      "dupChecked": 0,
-      "uniqueSamples": 0,
-      "newHostCount": 0,
-      "duplicateRate": 0,
-      "checked": 0,
-      "playable": 0,
-      "playableRate": 0,
-      "speedSamples": 0,
-      "medianSpeed": 0,
-      "medianLatency": 0,
-      "passes": 0,
-      "promoted": false,
-      "sourceId": null,
-      "feedTotal": 33816
     },
     {
       "name": "雅集资源站",
