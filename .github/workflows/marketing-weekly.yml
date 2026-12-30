@@ -1,0 +1,46 @@
+name: marketing-weekly
+
+# 每週一 09:00 HKT：由最新片庫產生本週新片／更新、TG＋社群 UTM 文案、熱門片內容待辦。
+# 只 commit research/marketing/weekly/，唔會觸發 deploy。
+on:
+  schedule:
+    - cron: '0 1 * * 1' # Monday 01:00 UTC = Monday 09:00 HKT
+  workflow_dispatch:
+
+concurrency: { group: marketing-weekly, cancel-in-progress: false }
+
+permissions:
+  contents: write
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: src/data/generated/library.json
+          key: library-marketing-${{ github.run_id }}
+          restore-keys: |
+            library-${{ runner.os }}-
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: 片庫保險（cache miss 時由 gzip 種子還原）
+        run: |
+          if [ ! -s src/data/generated/library.json ]; then
+            node -e "const z=require('zlib'),f=require('fs');f.writeFileSync('src/data/generated/library.json', z.gunzipSync(f.readFileSync('src/data/generated/library-seed.json.gz')))"
+          fi
+      - name: 產生每週 Marketing Pack
+        run: node scripts/marketing-weekly.mjs
+      - name: Commit Marketing Pack
+        run: |
+          git config user.name 'juhui-bot'
+          git config user.email 'bot@users.noreply.github.com'
+          git add research/marketing/weekly
+          if git diff --cached --quiet; then
+            echo '冇變化，唔 commit'
+          else
+            git commit -m "chore(marketing): weekly pack $(date -u +%F)"
+            git push
+          fi

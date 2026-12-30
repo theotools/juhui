@@ -50,6 +50,7 @@ const ARCHIVE_YEARS = (() => {
   return [...new Set(out)].sort((a, b) => b - a);
 })();
 const OUT = 'src/data/generated/library.json';
+const STATUS = 'src/data/generated/source-status.json';
 const CONCURRENCY = Math.max(1, Math.min(8, Number(process.env.CONCURRENCY ?? 3) || 3));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -411,9 +412,25 @@ const deepIds = new Set(
 
 const archivedSlugs = new Set();
 
+// 源健康狀態（actions/cache 會同 library.json 一齊傳）：backup API 記住上次成功域，連續 3 次失敗 quarantine 24h
+let sourceStatus = {};
+try {
+  sourceStatus = JSON.parse(await readFile(STATUS, 'utf8')) || {};
+} catch {}
+for (const [id, st] of Object.entries(sourceStatus)) {
+  if (st?.workingApi) workingApi.set(id, st.workingApi);
+}
+
 for (const src of sources) {
   if (ONLY_IDS.size && !ONLY_IDS.has(src.id)) continue;
+  const prevSt = sourceStatus[src.id] ?? {};
+  if (!ONLY_IDS.size && !ARCHIVE_IDS.size && (prevSt.failCount ?? 0) >= 3 && Date.now() < (prevSt.quarantinedUntil ?? 0)) {
+    console.log(`[${src.id}] quarantine 中（連續失敗 ${prevSt.failCount} 次：${prevSt.lastError || 'unknown'}）— 今輪略過`);
+    continue;
+  }
   let ok = 0;
+  let srcPagesOk = 0;
+  let srcErr = '';
   // deep 源：嗰條 job 打 keep 旗，佢啲片唔受 STALE_DAYS 誤殺（舊片採集首頁見唔到）
   if (deepIds.has(src.id)) src.deep = true;
   const typeKinds = await fetchTypeKinds(src);
@@ -452,12 +469,18 @@ for (const src of sources) {
           break;
         }
         fetchedList.push(first);
+        srcPagesOk++;
         const pc = Math.min(Number(first.pagecount) || 1, 5000);
         for (let p = 2; p <= pc; p += CONCURRENCY) {
           const slice = [];
           for (let q = p; q < p + CONCURRENCY && q <= pc; q++) slice.push(q);
           const results = await Promise.allSettled(slice.map((pg) => fetchPage(job, pg, job.catId, y)));
-          for (const r of results) if (r.status === 'fulfilled' && r.value?.list?.length) fetchedList.push(r.value);
+          for (const r of results) {
+            if (r.status === 'fulfilled' && r.value?.list?.length) {
+              fetchedList.push(r.value);
+              srcPagesOk++;
+            }
+          }
           await sleep(80);
         }
         if (pc > 20) console.log(`  … ${job.id} year ${y}: ${pc} 頁`);
@@ -473,7 +496,9 @@ for (const src of sources) {
         results.forEach((r, k) => {
           const pg = slice[k];
           if (r.status === 'rejected') {
-            if (pg === 1) deadSources.push(`${job.id}/${job.label}: ${r.reason?.message ?? r.reason}`);
+            const reason = String(r.reason?.message ?? r.reason ?? 'page error');
+            if (!srcErr) srcErr = reason;
+            if (pg === 1) deadSources.push(`${job.id}/${job.label}: ${reason}`);
             stop = true;
             return;
           }
@@ -482,6 +507,7 @@ for (const src of sources) {
             return;
           }
           fetched.set(pg, r.value);
+          srcPagesOk++;
         });
 
         if (stop) break;
@@ -613,6 +639,27 @@ for (const src of sources) {
     console.log(`[${job.id}/${job.label}] +${ok} 條 · 累計 ${lib.size}`);
     ok = 0;
   }
+  if (srcPagesOk > 0) {
+    sourceStatus[src.id] = {
+      failCount: 0,
+      lastOkAt: now,
+      lastError: '',
+      quarantinedUntil: 0,
+      workingApi: workingApi.get(src.id) || prevSt.workingApi || src.api,
+    };
+  } else {
+    const failCount = (prevSt.failCount ?? 0) + 1;
+    const err = srcErr || deadSources.filter((x) => x.startsWith(`${src.id}/`)).slice(-1)[0] || 'no pages';
+    sourceStatus[src.id] = {
+      ...prevSt,
+      failCount,
+      lastFailAt: now,
+      lastError: err,
+      quarantinedUntil: failCount >= 3 ? now + 24 * 3600_000 : 0,
+      workingApi: workingApi.get(src.id) || '',
+    };
+    console.log(`⚠️ 源失敗 ${src.id} (${failCount}/3)：${err}${failCount >= 3 ? ' → quarantine 24h' : ''}`);
+  }
 }
 
 // 併入舊資料（保留 lastSeen，令 STALE_DAYS 有意義）
@@ -693,6 +740,7 @@ const cutoff = STALE_DAYS > 0 ? now - STALE_DAYS * 86400_000 : 0;
 const rows = [...lib.values()].filter((t) => t.keep || !cutoff || !t.lastSeen || t.lastSeen >= cutoff);
 
 await mkdir('src/data/generated', { recursive: true });
+await writeFile(STATUS, JSON.stringify(sourceStatus, null, 2));
 // 原子寫入：先寫 .tmp 再 rename — 直接 writeFile 中途炸（斷網/kill）會留低 0 bytes library.json
 // （2026-12-14 就中過招：本地 build 全部 404，要 git checkout 救返）
 await writeFile(OUT + '.tmp', JSON.stringify(rows, null, 0));

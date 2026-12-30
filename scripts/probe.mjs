@@ -1,5 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { computeSourceHealth } from './source-health.mjs';
+import { checkPlaylist, measureSpeed } from './media-probe.mjs';
+import { loadStaticSlugs, pickHotTitles } from './hot-pool.mjs';
 
 /**
  * 死鏈探測＋測速：抽驗每條線路嘅第一集 / 最後一集 m3u8。
@@ -15,6 +17,10 @@ const OUT = 'public/lib/source-health.json';
 const FAIL_LIMIT = Number(process.env.FAIL_LIMIT ?? 3);
 const CONC = Number(process.env.CONC ?? 12);
 const SAMPLE = Number(process.env.SAMPLE ?? 0);
+const HOT_SAMPLE = Number(
+  process.env.HOT_SAMPLE ??
+    (SAMPLE > 0 ? Math.min(1200, Math.max(200, Math.round(SAMPLE * 0.75))) : 0)
+);
 const ONLY_IDS = new Set(
   String(process.env.ONLY_IDS ?? '')
     .split(',')
@@ -54,75 +60,29 @@ if (!pool.length) {
   process.exit(0);
 }
 
-/** 全庫平均抽樣：以前 slice(0, SAMPLE) 永遠只測最舊 archive，新源／熱門片永遠冇 speed。 */
-const targets =
-  SAMPLE > 0 && SAMPLE < pool.length
-    ? Array.from({ length: SAMPLE }, (_, k) => pool[Math.floor((k * pool.length) / SAMPLE)])
-    : pool;
+/** 熱門優先 + 全庫平均抽樣：75% quota 留俾 static 600／高熱度片，其餘平均掃全庫。
+ *  以前全庫平均抽 800，熱門片好耐先 probe 一次；而家最常被搜到嘅 page 每輪都檢查。 */
+let targets;
+if (SAMPLE > 0 && SAMPLE < pool.length) {
+  const staticSlugs = ONLY_IDS.size || PROBE_LINES.size ? [] : await loadStaticSlugs();
+  const hotAll = pickHotTitles(pool, { limit: Math.max(HOT_SAMPLE, 600), staticSlugs });
+  const hot = hotAll.slice(0, Math.max(0, Math.min(HOT_SAMPLE, SAMPLE)));
+  const hotSet = new Set(hot.map((t) => t.slug));
+  const rest = pool.filter((t) => !hotSet.has(t.slug));
+  const uniformN = Math.max(0, SAMPLE - hot.length);
+  const uniform =
+    uniformN > 0 && rest.length
+      ? uniformN >= rest.length
+        ? rest
+        : Array.from({ length: uniformN }, (_, k) => rest[Math.floor((k * rest.length) / uniformN)])
+      : [];
+  targets = [...hot, ...uniform];
+  console.log(`probe 抽樣：熱門 ${hot.length} 部 + 全庫平均 ${uniform.length} 部 = ${targets.length} 部`);
+} else {
+  targets = pool;
+}
 
 const now = Date.now();
-
-async function check(url) {
-  try {
-    // 同 functions/m3u8.ts 一樣帶 Referer／Origin，否則有防盜鏈嘅源會誤判死
-    const origin = new URL(url).origin;
-    const t0 = Date.now();
-    const r = await fetch(url, {
-      headers: { 'User-Agent': 'Mozilla/5.0', Referer: `${origin}/`, Origin: origin, Range: 'bytes=0-2047' },
-      signal: AbortSignal.timeout(9000),
-    });
-    if (!r.ok && r.status !== 206) return { ok: false };
-    const text = await r.text();
-    return { ok: text.includes('#EXTM3U'), latency: Date.now() - t0 };
-  } catch {
-    return { ok: false };
-  }
-}
-
-/** 測速：拎 m3u8（含嵌套一層）第一個 ts segment 計下載速度 → { speed: KB/s, latency: m3u8 TTFB ms } */
-async function measureSpeed(firstEpUrl) {
-  try {
-    let target = firstEpUrl;
-    const t0 = Date.now();
-    let firstTtfb = null;
-    // 最多解兩層：master playlist → media playlist → ts segment
-    for (let depth = 0; depth < 2; depth++) {
-      const r = await fetch(target, {
-        headers: { 'User-Agent': 'Mozilla/5.0', Referer: `${new URL(target).origin}/` },
-        signal: AbortSignal.timeout(8000),
-      });
-      if (firstTtfb === null) firstTtfb = Date.now() - t0;
-      if (!r.ok) return null;
-      const text = await r.text();
-      if (!text.includes('#EXTM3U')) return null;
-      const segLine = text
-        .split(/\r?\n/)
-        .map((s) => s.trim())
-        .find((l) => l && !l.startsWith('#'));
-      if (!segLine) return null;
-      const next = new URL(segLine, target).href;
-      if (/\.m3u8(\?|$)/i.test(next)) {
-        target = next; // master → media，再解一層
-        continue;
-      }
-      const t1 = Date.now();
-      const tr = await fetch(next, {
-        headers: { 'User-Agent': 'Mozilla/5.0', Referer: `${new URL(next).origin}/` },
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!tr.ok) return null;
-      const buf = await tr.arrayBuffer();
-      if (!buf.byteLength) return null;
-      return {
-        speed: Math.round(buf.byteLength / Math.max(1, Date.now() - t1)), // bytes per ms ≈ KB/s
-        latency: firstTtfb ?? 0,
-      };
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
 
 let i = 0;
 let deadLines = 0;
@@ -142,7 +102,7 @@ async function worker() {
       let latency = null;
       for (const ep of probes) {
         checked++;
-        const r = await check(ep.url);
+        const r = await checkPlaylist(ep.url);
         ok = r.ok;
         if (ok) latency = r.latency ?? null;
         if (ok) break;
@@ -184,7 +144,8 @@ const ranked = health.sources;
 
 try {
   await mkdir('public/lib', { recursive: true });
-  await writeFile(OUT, JSON.stringify(health));
+  const healthWithSample = { ...health, hotSample: HOT_SAMPLE };
+  await writeFile(OUT, JSON.stringify(healthWithSample));
 } catch (e) {
   console.warn(`寫入 ${OUT} 失敗：${e.message}`);
 }

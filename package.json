@@ -35,7 +35,10 @@
     "seed-merge": "node scripts/seed-merge.mjs",
     "check:sources": "node scripts/check-sources.mjs",
     "check:direct-ts": "node scripts/check-direct-ts.mjs",
-    "pilot:ikanpp": "node scripts/ikanpp-pilot.mjs"
+    "pilot:ikanpp": "node scripts/ikanpp-pilot.mjs",
+    "source:discover": "node scripts/source-discovery.mjs",
+    "source:health": "node scripts/source-health-report.mjs",
+    "marketing:weekly": "node scripts/marketing-weekly.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",

@@ -9,6 +9,7 @@ playwright-report/
 test-results/
 # library.json 已 126MB 爆 GitHub 100MB 限制（2026-12-16）— 改用 actions/cache 傳遞（sync 每 2-6 小時跑，cache 唔會 7 日 miss）
 src/data/generated/db.json
+src/data/generated/source-status.json
 .DS_Store
 wrangler.log
 .wrangler/

@@ -35,7 +35,9 @@ jobs:
       # restore-keys 兜底：攞最近一版 library cache（sync 每 2-6 小時跑，唔會撞 7 日清理期）
       - uses: actions/cache/restore@v4
         with:
-          path: src/data/generated/library.json
+          path: |
+            src/data/generated/library.json
+            src/data/generated/source-status.json
           key: library-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
             library-${{ runner.os }}-
@@ -86,7 +88,9 @@ jobs:
       - uses: actions/cache/save@v4
         if: always() && hashFiles('src/data/generated/library.json') != ''
         with:
-          path: src/data/generated/library.json
+          path: |
+            src/data/generated/library.json
+            src/data/generated/source-status.json
           key: library-${{ runner.os }}-${{ github.run_id }}
 
       - name: IndexNow ping

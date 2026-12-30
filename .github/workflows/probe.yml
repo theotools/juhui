@@ -17,8 +17,10 @@ jobs:
       # library.json 唔入 git — probe 要喺全庫上做（之前空轉）
       - uses: actions/cache/restore@v4
         with:
-          path: src/data/generated/library.json
-          key: library-probe-${{ github.run_id }}
+          path: |
+            src/data/generated/library.json
+            src/data/generated/source-status.json
+          key: library-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
             library-${{ runner.os }}-
       - uses: actions/setup-node@v4
@@ -33,14 +35,16 @@ jobs:
 
       - name: 探測死鏈
         run: npm run probe
-        env: { CONC: '16', SAMPLE: '800' }
+        env: { CONC: '16', SAMPLE: '800', HOT_SAMPLE: '600' }
 
       - name: 存返 cache（畀下輪 sync/probe 用）
         if: success()
         uses: actions/cache/save@v4
         with:
-          path: src/data/generated/library.json
-          key: library-probe-${{ github.run_id }}
+          path: |
+            src/data/generated/library.json
+            src/data/generated/source-status.json
+          key: library-${{ runner.os }}-${{ github.run_id }}
 
       - name: Commit
         run: |

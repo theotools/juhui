@@ -15,6 +15,12 @@
 - **Probe／speed-health ranking**：`probe.mjs` 抽樣改全庫平均分佈（可 `ONLY_IDS`、`PROBE_LINES`），寫 `line.speed`／`latency`／`health`，並生成 `lib/source-health.json` 源排名；Player 修正 pref/alt DOM index bug、按 speed/health ranking 選線、fatal error／9s 連線 timeout／10s 卡頓自動 failover（proxy→全 TS proxy→直連）。
 - **iKanPP pilot**：`scripts/ikanpp-pilot.mjs` 用 Playwright 量 top 50（2024+ views 最高）official 覆蓋／解流成功率／TTFB／速度／成本；每週 workflow 追加 `research/ikanpp-pilot/history.jsonl`，4 週後再決定。
 - `npm run test:sync` 會覆寫本地 `library.json` 做 mock 20 部；跑完要由 gzip seed 或 cache 還原先好 build。
+- **每週片源維護（2026-12-31 新增）**：
+  - `probe.mjs` 熱門優先抽樣：`SAMPLE=800` 時 `HOT_SAMPLE=600`（static 600／高熱度片）＋其餘全庫平均；`sync-auto` 用 1200/900。
+  - `sync.mjs` 寫 `src/data/generated/source-status.json`（actions/cache 同 library 一齊傳；gitignore）；連續 3 次源失敗 quarantine 24h；成功記住 workingApi（backup API 優先）。
+  - `check-sources.mjs --json` 會驗埋 `apis` backup 域；`source-health.yml` 每週一 04:00 HKT 出 `research/ops/source-health/` 週報（API、backup、熱門 600 健康、quarantine）。
+  - `source-discovery.yml` 每週一 03:00 HKT 掃 ziyuanzu CMS feed：API／m3u8／TS 速度／重複率／成人 keyword 過濾；連續 2 週達標先自動升 1 個上 `sources.mjs`（`auto_` 上限 5；現已自動加 `auto_api_apibdzy_com` 百度雲，主源 31 個）；報告 `research/source-candidates/`。
+  - `marketing-weekly.yml` 每週一 09:00 HKT 出 `research/marketing/weekly/latest.md`（本週新片／更新、TG＋社群 UTM 文案、熱門 top100 內容待辦）；e2e workflow 已 paths-ignore `research/**`，bot report commit 唔會再 trigger 20 分鐘 build。
 
 ---
 

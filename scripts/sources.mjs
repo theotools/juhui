@@ -373,6 +373,15 @@ export const sources = [
     keep: true,
     onlyLines: ['rym3u8'],
   },
+  /** 自動發現（2026-12-30，連續 2 週達標，score 1137） */
+  {
+    id: 'auto_api_apibdzy_com',
+    name: '百度云资源站',
+    api: 'https://api.apibdzy.com/api.php/provide/vod',
+    weight: 6,
+    pages: 60,
+    keep: true,
+  },
 ];
 
 /** 只保留呢幾類，其餘丟棄（對應 macCMS 的 type_name） */

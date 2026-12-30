@@ -1,0 +1,49 @@
+name: source-discovery
+
+# 每週一 03:00 HKT 自動掃公開 CMS 接口 feed，驗證新源（API／m3u8／TS 速度／重複率）。
+# 連續兩週達標先會自動升 1 個上 scripts/sources.mjs（auto_ 上限 5 個）；報告 commit 去 research/source-candidates/。
+on:
+  schedule:
+    - cron: '0 19 * * 0' # Sunday 19:00 UTC = Monday 03:00 HKT
+  workflow_dispatch:
+
+concurrency: { group: source-discovery, cancel-in-progress: false }
+
+permissions:
+  contents: write
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            src/data/generated/library.json
+            src/data/generated/source-status.json
+          key: library-discovery-${{ github.run_id }}
+          restore-keys: |
+            library-${{ runner.os }}-
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - name: 片庫保險（cache miss 時由 gzip 種子還原）
+        run: |
+          if [ ! -s src/data/generated/library.json ]; then
+            node -e "const z=require('zlib'),f=require('fs');f.writeFileSync('src/data/generated/library.json', z.gunzipSync(f.readFileSync('src/data/generated/library-seed.json.gz')))"
+          fi
+      - name: 掃新源候選＋連續兩週達標自動升正選
+        run: node scripts/source-discovery.mjs --promote
+      - name: Commit 報告／新源
+        run: |
+          git config user.name 'juhui-bot'
+          git config user.email 'bot@users.noreply.github.com'
+          git add scripts/sources.mjs research/source-candidates
+          if git diff --cached --quiet; then
+            echo '冇變化，唔 commit'
+          else
+            git commit -m "chore(sources): weekly discovery $(date -u +%F)"
+            git push
+          fi

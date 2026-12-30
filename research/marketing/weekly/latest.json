@@ -1,0 +1,356 @@
+{
+  "generatedAt": "2026-12-30T17:05:45.959Z",
+  "site": "https://juhuitv.app",
+  "campaign": "weekly_20261230",
+  "counts": {
+    "library": 146027,
+    "withLines": 146027,
+    "fresh7d": 4309,
+    "backlog": {
+      "genres": 12,
+      "rating": 88,
+      "synopsis": 7,
+      "nameTw": 100
+    }
+  },
+  "fresh": [
+    {
+      "slug": "凡人修仙传-2020",
+      "name": "凡人修仙传",
+      "year": 2020,
+      "kind": "anime",
+      "status": "更新第206集",
+      "updatedAt": 1798294667935,
+      "link": "https://juhuitv.app/watch/%E5%87%A1%E4%BA%BA%E4%BF%AE%E4%BB%99%E4%BC%A0-2020?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+    },
+    {
+      "slug": "仙逆-2023",
+      "name": "仙逆",
+      "year": 2023,
+      "kind": "anime",
+      "status": "更新第172集",
+      "updatedAt": 1798294667935,
+      "link": "https://juhuitv.app/watch/%E4%BB%99%E9%80%86-2023?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+    },
+    {
+      "slug": "现在就出发第4季-2026",
+      "name": "现在就出发第4季",
+      "year": 2026,
+      "kind": "variety",
+      "status": "更新至20261220期",
+      "updatedAt": 1798294667935,
+      "link": "https://juhuitv.app/watch/%E7%8E%B0%E5%9C%A8%E5%B0%B1%E5%87%BA%E5%8F%91%E7%AC%AC4%E5%AD%A3-2026?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+    },
+    {
+      "slug": "斗罗大陆2-绝世唐门-2023",
+      "name": "斗罗大陆2：绝世唐门",
+      "year": 2023,
+      "kind": "anime",
+      "status": "更新至第185集",
+      "updatedAt": 1798294667935,
+      "link": "https://juhuitv.app/watch/%E6%96%97%E7%BD%97%E5%A4%A7%E9%99%862-%E7%BB%9D%E4%B8%96%E5%94%90%E9%97%A8-2023?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+    },
+    {
+      "slug": "凡人修仙传2020-2020",
+      "name": "凡人修仙传2020",
+      "year": 2020,
+      "kind": "anime",
+      "status": "更新至第206集",
+      "updatedAt": 1798294667935,
+      "link": "https://juhuitv.app/watch/%E5%87%A1%E4%BA%BA%E4%BF%AE%E4%BB%99%E4%BC%A02020-2020?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+    },
+    {
+      "slug": "吞噬星空-2020",
+      "name": "吞噬星空",
+      "year": 2020,
+      "kind": "anime",
+      "status": "更新第255集",
+      "updatedAt": 1798294667935,
+      "link": "https://juhuitv.app/watch/%E5%90%9E%E5%99%AC%E6%98%9F%E7%A9%BA-2020?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+    },
+    {
+      "slug": "牧神记-2024",
+      "name": "牧神记",
+      "year": 2024,
+      "kind": "anime",
+      "status": "更新第114集",
+      "updatedAt": 1798294667935,
+      "link": "https://juhuitv.app/watch/%E7%89%A7%E7%A5%9E%E8%AE%B0-2024?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+    },
+    {
+      "slug": "遮天-2023",
+      "name": "遮天",
+      "year": 2023,
+      "kind": "anime",
+      "status": "第195集",
+      "updatedAt": 1798294667935,
+      "link": "https://juhuitv.app/watch/%E9%81%AE%E5%A4%A9-2023?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+    },
+    {
+      "slug": "女人我最大2022-2020",
+      "name": "女人我最大2022",
+      "year": 2020,
+      "kind": "variety",
+      "status": "更新至20261224期",
+      "updatedAt": 1798294667935,
+      "link": "https://juhuitv.app/watch/%E5%A5%B3%E4%BA%BA%E6%88%91%E6%9C%80%E5%A4%A72022-2020?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+    },
+    {
+      "slug": "后会友期-2026",
+      "name": "后会友期",
+      "year": 2026,
+      "kind": "variety",
+      "status": "更新20261225沉浸版第11期上",
+      "updatedAt": 1798294667935,
+      "link": "https://juhuitv.app/watch/%E5%90%8E%E4%BC%9A%E5%8F%8B%E6%9C%9F-2026?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+    },
+    {
+      "slug": "11点热吵店-2020",
+      "name": "11点热吵店",
+      "year": 2020,
+      "kind": "variety",
+      "status": "更新202512225",
+      "updatedAt": 1798294667935,
+      "link": "https://juhuitv.app/watch/11%E7%82%B9%E7%83%AD%E5%90%B5%E5%BA%97-2020?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+    },
+    {
+      "slug": "你好星期六-2022",
+      "name": "你好星期六",
+      "year": 2022,
+      "kind": "variety",
+      "status": "更新20261226",
+      "updatedAt": 1798294667935,
+      "link": "https://juhuitv.app/watch/%E4%BD%A0%E5%A5%BD%E6%98%9F%E6%9C%9F%E5%85%AD-2022?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+    }
+  ],
+  "picks": [
+    {
+      "slug": "凡人修仙传-2020",
+      "name": "凡人修仙传",
+      "year": 2020,
+      "kind": "anime",
+      "status": "更新第206集",
+      "telegram": "https://juhuitv.app/watch/%E5%87%A1%E4%BA%BA%E4%BF%AE%E4%BB%99%E4%BC%A0-2020?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230",
+      "social": "https://juhuitv.app/watch/%E5%87%A1%E4%BA%BA%E4%BF%AE%E4%BB%99%E4%BC%A0-2020?utm_source=social&utm_medium=social&utm_campaign=weekly_20261230"
+    },
+    {
+      "slug": "仙逆-2023",
+      "name": "仙逆",
+      "year": 2023,
+      "kind": "anime",
+      "status": "更新第172集",
+      "telegram": "https://juhuitv.app/watch/%E4%BB%99%E9%80%86-2023?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230",
+      "social": "https://juhuitv.app/watch/%E4%BB%99%E9%80%86-2023?utm_source=social&utm_medium=social&utm_campaign=weekly_20261230"
+    },
+    {
+      "slug": "现在就出发第4季-2026",
+      "name": "现在就出发第4季",
+      "year": 2026,
+      "kind": "variety",
+      "status": "更新至20261220期",
+      "telegram": "https://juhuitv.app/watch/%E7%8E%B0%E5%9C%A8%E5%B0%B1%E5%87%BA%E5%8F%91%E7%AC%AC4%E5%AD%A3-2026?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230",
+      "social": "https://juhuitv.app/watch/%E7%8E%B0%E5%9C%A8%E5%B0%B1%E5%87%BA%E5%8F%91%E7%AC%AC4%E5%AD%A3-2026?utm_source=social&utm_medium=social&utm_campaign=weekly_20261230"
+    },
+    {
+      "slug": "斗罗大陆2-绝世唐门-2023",
+      "name": "斗罗大陆2：绝世唐门",
+      "year": 2023,
+      "kind": "anime",
+      "status": "更新至第185集",
+      "telegram": "https://juhuitv.app/watch/%E6%96%97%E7%BD%97%E5%A4%A7%E9%99%862-%E7%BB%9D%E4%B8%96%E5%94%90%E9%97%A8-2023?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230",
+      "social": "https://juhuitv.app/watch/%E6%96%97%E7%BD%97%E5%A4%A7%E9%99%862-%E7%BB%9D%E4%B8%96%E5%94%90%E9%97%A8-2023?utm_source=social&utm_medium=social&utm_campaign=weekly_20261230"
+    },
+    {
+      "slug": "凡人修仙传2020-2020",
+      "name": "凡人修仙传2020",
+      "year": 2020,
+      "kind": "anime",
+      "status": "更新至第206集",
+      "telegram": "https://juhuitv.app/watch/%E5%87%A1%E4%BA%BA%E4%BF%AE%E4%BB%99%E4%BC%A02020-2020?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230",
+      "social": "https://juhuitv.app/watch/%E5%87%A1%E4%BA%BA%E4%BF%AE%E4%BB%99%E4%BC%A02020-2020?utm_source=social&utm_medium=social&utm_campaign=weekly_20261230"
+    },
+    {
+      "slug": "吞噬星空-2020",
+      "name": "吞噬星空",
+      "year": 2020,
+      "kind": "anime",
+      "status": "更新第255集",
+      "telegram": "https://juhuitv.app/watch/%E5%90%9E%E5%99%AC%E6%98%9F%E7%A9%BA-2020?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230",
+      "social": "https://juhuitv.app/watch/%E5%90%9E%E5%99%AC%E6%98%9F%E7%A9%BA-2020?utm_source=social&utm_medium=social&utm_campaign=weekly_20261230"
+    }
+  ],
+  "drafts": {
+    "telegram": "🎬 本週劇匯新片／更新（2026-12-30）\n\n1. 凡人修仙传（更新第206集）\n2. 仙逆（更新第172集）\n3. 现在就出发第4季（更新至20261220期）\n4. 斗罗大陆2：绝世唐门（更新至第185集）\n5. 凡人修仙传2020（更新至第206集）\n\n👉 全部線上看：https://juhuitv.app/?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230\n#劇匯 #JUHUI #本週新片",
+    "social": "本週精選｜凡人修仙传／仙逆／现在就出发第4季 已經上線！\n完整片庫＋繁英搜尋：https://juhuitv.app/?utm_source=social&utm_medium=social&utm_campaign=weekly_20261230"
+  },
+  "backlog": [
+    {
+      "slug": "两天一夜第四季-2019",
+      "name": "两天一夜第四季",
+      "year": 2019,
+      "kind": "variety",
+      "missing": [
+        "nameTw"
+      ],
+      "views": 877530
+    },
+    {
+      "slug": "凡人修仙传-2020",
+      "name": "凡人修仙传",
+      "year": 2020,
+      "kind": "anime",
+      "missing": [
+        "genres",
+        "rating",
+        "nameTw"
+      ],
+      "views": 381163
+    },
+    {
+      "slug": "仙逆-2023",
+      "name": "仙逆",
+      "year": 2023,
+      "kind": "anime",
+      "missing": [
+        "nameTw"
+      ],
+      "views": 368977
+    },
+    {
+      "slug": "现在就出发第4季-2026",
+      "name": "现在就出发第4季",
+      "year": 2026,
+      "kind": "variety",
+      "missing": [
+        "rating",
+        "nameTw"
+      ],
+      "views": 311801
+    },
+    {
+      "slug": "斗罗大陆2-绝世唐门-2023",
+      "name": "斗罗大陆2：绝世唐门",
+      "year": 2023,
+      "kind": "anime",
+      "missing": [
+        "rating",
+        "nameTw"
+      ],
+      "views": 187927
+    },
+    {
+      "slug": "凡人修仙传2020-2020",
+      "name": "凡人修仙传2020",
+      "year": 2020,
+      "kind": "anime",
+      "missing": [
+        "rating",
+        "nameTw"
+      ],
+      "views": 180679
+    },
+    {
+      "slug": "吞噬星空-2020",
+      "name": "吞噬星空",
+      "year": 2020,
+      "kind": "anime",
+      "missing": [
+        "genres",
+        "rating",
+        "nameTw"
+      ],
+      "views": 174692
+    },
+    {
+      "slug": "牧神记-2024",
+      "name": "牧神记",
+      "year": 2024,
+      "kind": "anime",
+      "missing": [
+        "nameTw"
+      ],
+      "views": 172960
+    },
+    {
+      "slug": "遮天-2023",
+      "name": "遮天",
+      "year": 2023,
+      "kind": "anime",
+      "missing": [
+        "genres",
+        "rating",
+        "nameTw"
+      ],
+      "views": 163181
+    },
+    {
+      "slug": "后会友期-2026",
+      "name": "后会友期",
+      "year": 2026,
+      "kind": "variety",
+      "missing": [
+        "rating",
+        "synopsis",
+        "nameTw"
+      ],
+      "views": 129937
+    },
+    {
+      "slug": "11点热吵店-2020",
+      "name": "11点热吵店",
+      "year": 2020,
+      "kind": "variety",
+      "missing": [
+        "nameTw"
+      ],
+      "views": 111385
+    },
+    {
+      "slug": "女人我最大2022-2020",
+      "name": "女人我最大2022",
+      "year": 2020,
+      "kind": "variety",
+      "missing": [
+        "rating",
+        "synopsis",
+        "nameTw"
+      ],
+      "views": 136014
+    },
+    {
+      "slug": "喜人奇妙夜3-2026",
+      "name": "喜人奇妙夜3",
+      "year": 2026,
+      "kind": "variety",
+      "missing": [
+        "rating",
+        "synopsis",
+        "nameTw"
+      ],
+      "views": 95871
+    },
+    {
+      "slug": "沧元图-2023",
+      "name": "沧元图",
+      "year": 2023,
+      "kind": "anime",
+      "missing": [
+        "rating",
+        "nameTw"
+      ],
+      "views": 93448
+    },
+    {
+      "slug": "开心锤锤世界-2025",
+      "name": "开心锤锤世界",
+      "year": 2025,
+      "kind": "anime",
+      "missing": [
+        "genres",
+        "rating",
+        "nameTw"
+      ],
+      "views": 92362
+    }
+  ]
+}
