@@ -37,7 +37,7 @@ const THRESHOLDS = {
   apiMsMax: 5000,
   minTotal: 5000,
   minTitlesChecked: 4,
-  minPlayableRate: 0.6, // GitHub runner 打中國 CDN 會有地域死線，60% 先算合格；probe 之後會再清死線
+  minPlayableRate: 0.5, // GitHub runner 打中國 CDN 約 50–65% 可播；probe 之後會再清死線，先容許 backup 源入 pool
   minMedianSpeed: 150,
   minKeepRatio: 0.7,
   maxAdultNameRate: 0.3,
