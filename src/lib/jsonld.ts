@@ -113,3 +113,15 @@ export const faqPage = (site: string, items: { q: string; a: string }[]) => ({
     acceptedAnswer: { '@type': 'Answer', text: x.a },
   })),
 });
+
+/** 片名頁 FAQPage（URL 用該片 title 頁） */
+export const titleFaqLd = (url: string, items: { q: string; a: string }[]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  url,
+  mainEntity: items.map((x) => ({
+    '@type': 'Question',
+    name: x.q,
+    acceptedAnswer: { '@type': 'Answer', text: x.a },
+  })),
+});

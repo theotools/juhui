@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import WatchButton from '../../components/WatchButton.astro';
 import PosterCard from '../../components/PosterCard.astro';
 import { catalog, bySlug, related, posterUrl, KINDS, linesOf } from '../../data/library';
-import { ld, titleLd, videoLd, breadcrumb } from '../../lib/jsonld';
+import { ld, titleLd, videoLd, breadcrumb, titleFaqLd } from '../../lib/jsonld';
 import { buildEpisodeDisplays } from '../../lib/episode-label';
 
 // 詳情頁（iKanPP 式 title 型頁）— SEO 收錄主力：
@@ -58,6 +58,12 @@ const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `�
         ])
       )}
     />
+    {item.faq?.length ? (
+      <script
+        type="application/ld+json"
+        set:html={ld(titleFaqLd(`${site}/title/${encodeURIComponent(item.slug)}`, item.faq))}
+      />
+    ) : null}
   </Fragment>
 
   <div class="crumb">
@@ -83,6 +89,25 @@ const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `�
       </div>
 
       <p class="syn">{item.synopsis || `${item.name} 高清线上看。`}</p>
+
+      {item.introTw && (
+        <div class="guidebox">
+          <h3>廣東話導睇</h3>
+          <p>{item.introTw}</p>
+        </div>
+      )}
+
+      {item.faq?.length ? (
+        <div class="faqbox">
+          <h3>常見問題</h3>
+          {item.faq.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      ) : null}
 
       {(item.director?.length || item.actors?.length) && (
         <div class="castbox">

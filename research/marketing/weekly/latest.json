@@ -1,309 +1,208 @@
 {
-  "generatedAt": "2026-12-30T17:21:52.303Z",
+  "generatedAt": "2026-12-31T14:37:06.068Z",
   "site": "https://juhuitv.app",
-  "campaign": "weekly_20261230",
+  "campaign": "weekly_20261231",
   "counts": {
-    "library": 147471,
-    "withLines": 147471,
-    "fresh7d": 25715,
+    "library": 146027,
+    "withLines": 146027,
+    "fresh7d": 36550,
     "backlog": {
-      "genres": 9,
-      "rating": 90,
-      "synopsis": 4,
-      "nameTw": 100
+      "genres": 0,
+      "rating": 10,
+      "synopsis": 0,
+      "nameTw": 0
     }
   },
   "fresh": [
     {
-      "slug": "两天一夜4-2019",
-      "name": "两天一夜4",
-      "year": 2019,
-      "kind": "variety",
-      "status": "更新至20261227期",
-      "updatedAt": 1798639126238,
-      "link": "https://juhuitv.app/watch/%E4%B8%A4%E5%A4%A9%E4%B8%80%E5%A4%9C4-2019?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
-    },
-    {
-      "slug": "遮天-2023",
-      "name": "遮天",
-      "year": 2023,
+      "slug": "海贼王-1999",
+      "name": "海贼王",
+      "year": 1999,
       "kind": "anime",
-      "status": "更新至196集",
-      "updatedAt": 1798639126238,
-      "link": "https://juhuitv.app/watch/%E9%81%AE%E5%A4%A9-2023?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+      "status": "更新至第1180集",
+      "updatedAt": 1798311663251,
+      "link": "https://juhuitv.app/watch/%E6%B5%B7%E8%B4%BC%E7%8E%8B-1999?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231"
     },
     {
-      "slug": "后会友期-2026",
-      "name": "后会友期",
-      "year": 2026,
-      "kind": "variety",
-      "status": "更新至20261224期",
-      "updatedAt": 1798639126238,
-      "link": "https://juhuitv.app/watch/%E5%90%8E%E4%BC%9A%E5%8F%8B%E6%9C%9F-2026?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+      "slug": "蝙蝠侠-黑暗骑士崛起-原声版-2012",
+      "name": "蝙蝠侠：黑暗骑士崛起(原声版)",
+      "year": 2012,
+      "kind": "movie",
+      "status": "HD中字",
+      "updatedAt": 1798311663251,
+      "link": "https://juhuitv.app/watch/%E8%9D%99%E8%9D%A0%E4%BE%A0-%E9%BB%91%E6%9A%97%E9%AA%91%E5%A3%AB%E5%B4%9B%E8%B5%B7-%E5%8E%9F%E5%A3%B0%E7%89%88-2012?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231"
     },
     {
-      "slug": "心诉-2026",
-      "name": "心诉",
-      "year": 2026,
+      "slug": "对换冤家-2009",
+      "name": "对换冤家",
+      "year": 2009,
+      "kind": "movie",
+      "status": "HD中字",
+      "updatedAt": 1798311663251,
+      "link": "https://juhuitv.app/watch/%E5%AF%B9%E6%8D%A2%E5%86%A4%E5%AE%B6-2009?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231"
+    },
+    {
+      "slug": "名侦探柯南-普通话版-1996",
+      "name": "名侦探柯南[普通话版]",
+      "year": 1996,
+      "kind": "anime",
+      "status": "更新至第1285集",
+      "updatedAt": 1798311663251,
+      "link": "https://juhuitv.app/watch/%E5%90%8D%E4%BE%A6%E6%8E%A2%E6%9F%AF%E5%8D%97-%E6%99%AE%E9%80%9A%E8%AF%9D%E7%89%88-1996?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231"
+    },
+    {
+      "slug": "幻影车神3-2014",
+      "name": "幻影车神3",
+      "year": 2014,
+      "kind": "movie",
+      "status": "HD中字|国语",
+      "updatedAt": 1798311663251,
+      "link": "https://juhuitv.app/watch/%E5%B9%BB%E5%BD%B1%E8%BD%A6%E7%A5%9E3-2014?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231"
+    },
+    {
+      "slug": "成龙历险记-2000",
+      "name": "成龙历险记",
+      "year": 2000,
       "kind": "tv",
       "status": "已完结",
-      "updatedAt": 1798639126238,
-      "link": "https://juhuitv.app/watch/%E5%BF%83%E8%AF%89-2026?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+      "updatedAt": 1798311663251,
+      "link": "https://juhuitv.app/watch/%E6%88%90%E9%BE%99%E5%8E%86%E9%99%A9%E8%AE%B0-2000?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231"
     },
     {
-      "slug": "炼气十万年-2023",
-      "name": "炼气十万年",
-      "year": 2023,
-      "kind": "anime",
-      "status": "更新至第407集",
-      "updatedAt": 1798639126238,
-      "link": "https://juhuitv.app/watch/%E7%82%BC%E6%B0%94%E5%8D%81%E4%B8%87%E5%B9%B4-2023?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+      "slug": "大内密探灵灵狗-2009",
+      "name": "大内密探灵灵狗",
+      "year": 2009,
+      "kind": "movie",
+      "status": "HD国语",
+      "updatedAt": 1798311663251,
+      "link": "https://juhuitv.app/watch/%E5%A4%A7%E5%86%85%E5%AF%86%E6%8E%A2%E7%81%B5%E7%81%B5%E7%8B%97-2009?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231"
     },
     {
-      "slug": "武神主宰-2020",
-      "name": "武神主宰",
-      "year": 2020,
-      "kind": "anime",
-      "status": "更新至722集",
-      "updatedAt": 1798639126238,
-      "link": "https://juhuitv.app/watch/%E6%AD%A6%E7%A5%9E%E4%B8%BB%E5%AE%B0-2020?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+      "slug": "超人归来-2006",
+      "name": "超人归来",
+      "year": 2006,
+      "kind": "movie",
+      "status": "HD中字|国语",
+      "updatedAt": 1798311663251,
+      "link": "https://juhuitv.app/watch/%E8%B6%85%E4%BA%BA%E5%BD%92%E6%9D%A5-2006?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231"
     },
     {
-      "slug": "万界独尊-2021",
-      "name": "万界独尊",
-      "year": 2021,
-      "kind": "anime",
-      "status": "更新至513集",
-      "updatedAt": 1798639126238,
-      "link": "https://juhuitv.app/watch/%E4%B8%87%E7%95%8C%E7%8B%AC%E5%B0%8A-2021?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+      "slug": "刀锋战士2-2002",
+      "name": "刀锋战士2",
+      "year": 2002,
+      "kind": "movie",
+      "status": "HD中字",
+      "updatedAt": 1798311663251,
+      "link": "https://juhuitv.app/watch/%E5%88%80%E9%94%8B%E6%88%98%E5%A3%AB2-2002?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231"
     },
     {
-      "slug": "无上神帝-2020",
-      "name": "无上神帝",
-      "year": 2020,
-      "kind": "anime",
-      "status": "更新至第670集",
-      "updatedAt": 1798639126238,
-      "link": "https://juhuitv.app/watch/%E6%97%A0%E4%B8%8A%E7%A5%9E%E5%B8%9D-2020?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
-    },
-    {
-      "slug": "音乐缘计划3-2026",
-      "name": "音乐缘计划3",
-      "year": 2026,
-      "kind": "variety",
-      "status": "更新至20261225期",
-      "updatedAt": 1798639126238,
-      "link": "https://juhuitv.app/watch/%E9%9F%B3%E4%B9%90%E7%BC%98%E8%AE%A1%E5%88%923-2026?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
-    },
-    {
-      "slug": "都市古仙医-2024",
-      "name": "都市古仙医",
-      "year": 2024,
-      "kind": "anime",
-      "status": "更新至第242集",
-      "updatedAt": 1798639126238,
-      "link": "https://juhuitv.app/watch/%E9%83%BD%E5%B8%82%E5%8F%A4%E4%BB%99%E5%8C%BB-2024?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
-    },
-    {
-      "slug": "男生女生向前冲-2010",
-      "name": "男生女生向前冲",
+      "slug": "七小罗汉-2010",
+      "name": "七小罗汉",
       "year": 2010,
-      "kind": "variety",
-      "status": "更新20261126",
-      "updatedAt": 1798639126238,
-      "link": "https://juhuitv.app/watch/%E7%94%B7%E7%94%9F%E5%A5%B3%E7%94%9F%E5%90%91%E5%89%8D%E5%86%B2-2010?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+      "kind": "movie",
+      "status": "HD国语",
+      "updatedAt": 1798311663251,
+      "link": "https://juhuitv.app/watch/%E4%B8%83%E5%B0%8F%E7%BD%97%E6%B1%89-2010?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231"
     },
     {
-      "slug": "日落时分说爱你2-2026",
-      "name": "日落时分说爱你2",
-      "year": 2026,
-      "kind": "variety",
-      "status": "更新至20261229期",
-      "updatedAt": 1798639126238,
-      "link": "https://juhuitv.app/watch/%E6%97%A5%E8%90%BD%E6%97%B6%E5%88%86%E8%AF%B4%E7%88%B1%E4%BD%A02-2026?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230"
+      "slug": "终结者2018-2009",
+      "name": "终结者2018",
+      "year": 2009,
+      "kind": "movie",
+      "status": "HD国语",
+      "updatedAt": 1798311663251,
+      "link": "https://juhuitv.app/watch/%E7%BB%88%E7%BB%93%E8%80%852018-2009?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231"
+    },
+    {
+      "slug": "八脚怪-2002",
+      "name": "八脚怪",
+      "year": 2002,
+      "kind": "movie",
+      "status": "正片",
+      "updatedAt": 1798311663251,
+      "link": "https://juhuitv.app/watch/%E5%85%AB%E8%84%9A%E6%80%AA-2002?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231"
     }
   ],
   "picks": [
     {
-      "slug": "两天一夜4-2019",
-      "name": "两天一夜4",
-      "year": 2019,
-      "kind": "variety",
-      "status": "更新至20261227期",
-      "telegram": "https://juhuitv.app/watch/%E4%B8%A4%E5%A4%A9%E4%B8%80%E5%A4%9C4-2019?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230",
-      "social": "https://juhuitv.app/watch/%E4%B8%A4%E5%A4%A9%E4%B8%80%E5%A4%9C4-2019?utm_source=social&utm_medium=social&utm_campaign=weekly_20261230"
-    },
-    {
-      "slug": "遮天-2023",
-      "name": "遮天",
-      "year": 2023,
+      "slug": "海贼王-1999",
+      "name": "海贼王",
+      "year": 1999,
       "kind": "anime",
-      "status": "更新至196集",
-      "telegram": "https://juhuitv.app/watch/%E9%81%AE%E5%A4%A9-2023?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230",
-      "social": "https://juhuitv.app/watch/%E9%81%AE%E5%A4%A9-2023?utm_source=social&utm_medium=social&utm_campaign=weekly_20261230"
+      "status": "更新至第1180集",
+      "telegram": "https://juhuitv.app/watch/%E6%B5%B7%E8%B4%BC%E7%8E%8B-1999?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231",
+      "social": "https://juhuitv.app/watch/%E6%B5%B7%E8%B4%BC%E7%8E%8B-1999?utm_source=social&utm_medium=social&utm_campaign=weekly_20261231"
     },
     {
-      "slug": "后会友期-2026",
-      "name": "后会友期",
-      "year": 2026,
-      "kind": "variety",
-      "status": "更新至20261224期",
-      "telegram": "https://juhuitv.app/watch/%E5%90%8E%E4%BC%9A%E5%8F%8B%E6%9C%9F-2026?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230",
-      "social": "https://juhuitv.app/watch/%E5%90%8E%E4%BC%9A%E5%8F%8B%E6%9C%9F-2026?utm_source=social&utm_medium=social&utm_campaign=weekly_20261230"
+      "slug": "蝙蝠侠-黑暗骑士崛起-原声版-2012",
+      "name": "蝙蝠侠：黑暗骑士崛起(原声版)",
+      "year": 2012,
+      "kind": "movie",
+      "status": "HD中字",
+      "telegram": "https://juhuitv.app/watch/%E8%9D%99%E8%9D%A0%E4%BE%A0-%E9%BB%91%E6%9A%97%E9%AA%91%E5%A3%AB%E5%B4%9B%E8%B5%B7-%E5%8E%9F%E5%A3%B0%E7%89%88-2012?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231",
+      "social": "https://juhuitv.app/watch/%E8%9D%99%E8%9D%A0%E4%BE%A0-%E9%BB%91%E6%9A%97%E9%AA%91%E5%A3%AB%E5%B4%9B%E8%B5%B7-%E5%8E%9F%E5%A3%B0%E7%89%88-2012?utm_source=social&utm_medium=social&utm_campaign=weekly_20261231"
     },
     {
-      "slug": "心诉-2026",
-      "name": "心诉",
-      "year": 2026,
+      "slug": "对换冤家-2009",
+      "name": "对换冤家",
+      "year": 2009,
+      "kind": "movie",
+      "status": "HD中字",
+      "telegram": "https://juhuitv.app/watch/%E5%AF%B9%E6%8D%A2%E5%86%A4%E5%AE%B6-2009?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231",
+      "social": "https://juhuitv.app/watch/%E5%AF%B9%E6%8D%A2%E5%86%A4%E5%AE%B6-2009?utm_source=social&utm_medium=social&utm_campaign=weekly_20261231"
+    },
+    {
+      "slug": "名侦探柯南-普通话版-1996",
+      "name": "名侦探柯南[普通话版]",
+      "year": 1996,
+      "kind": "anime",
+      "status": "更新至第1285集",
+      "telegram": "https://juhuitv.app/watch/%E5%90%8D%E4%BE%A6%E6%8E%A2%E6%9F%AF%E5%8D%97-%E6%99%AE%E9%80%9A%E8%AF%9D%E7%89%88-1996?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231",
+      "social": "https://juhuitv.app/watch/%E5%90%8D%E4%BE%A6%E6%8E%A2%E6%9F%AF%E5%8D%97-%E6%99%AE%E9%80%9A%E8%AF%9D%E7%89%88-1996?utm_source=social&utm_medium=social&utm_campaign=weekly_20261231"
+    },
+    {
+      "slug": "幻影车神3-2014",
+      "name": "幻影车神3",
+      "year": 2014,
+      "kind": "movie",
+      "status": "HD中字|国语",
+      "telegram": "https://juhuitv.app/watch/%E5%B9%BB%E5%BD%B1%E8%BD%A6%E7%A5%9E3-2014?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231",
+      "social": "https://juhuitv.app/watch/%E5%B9%BB%E5%BD%B1%E8%BD%A6%E7%A5%9E3-2014?utm_source=social&utm_medium=social&utm_campaign=weekly_20261231"
+    },
+    {
+      "slug": "成龙历险记-2000",
+      "name": "成龙历险记",
+      "year": 2000,
       "kind": "tv",
       "status": "已完结",
-      "telegram": "https://juhuitv.app/watch/%E5%BF%83%E8%AF%89-2026?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230",
-      "social": "https://juhuitv.app/watch/%E5%BF%83%E8%AF%89-2026?utm_source=social&utm_medium=social&utm_campaign=weekly_20261230"
-    },
-    {
-      "slug": "炼气十万年-2023",
-      "name": "炼气十万年",
-      "year": 2023,
-      "kind": "anime",
-      "status": "更新至第407集",
-      "telegram": "https://juhuitv.app/watch/%E7%82%BC%E6%B0%94%E5%8D%81%E4%B8%87%E5%B9%B4-2023?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230",
-      "social": "https://juhuitv.app/watch/%E7%82%BC%E6%B0%94%E5%8D%81%E4%B8%87%E5%B9%B4-2023?utm_source=social&utm_medium=social&utm_campaign=weekly_20261230"
-    },
-    {
-      "slug": "武神主宰-2020",
-      "name": "武神主宰",
-      "year": 2020,
-      "kind": "anime",
-      "status": "更新至722集",
-      "telegram": "https://juhuitv.app/watch/%E6%AD%A6%E7%A5%9E%E4%B8%BB%E5%AE%B0-2020?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230",
-      "social": "https://juhuitv.app/watch/%E6%AD%A6%E7%A5%9E%E4%B8%BB%E5%AE%B0-2020?utm_source=social&utm_medium=social&utm_campaign=weekly_20261230"
+      "telegram": "https://juhuitv.app/watch/%E6%88%90%E9%BE%99%E5%8E%86%E9%99%A9%E8%AE%B0-2000?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231",
+      "social": "https://juhuitv.app/watch/%E6%88%90%E9%BE%99%E5%8E%86%E9%99%A9%E8%AE%B0-2000?utm_source=social&utm_medium=social&utm_campaign=weekly_20261231"
     }
   ],
   "drafts": {
-    "telegram": "🎬 本週劇匯新片／更新（2026-12-30）\n\n1. 两天一夜4（更新至20261227期）\n2. 遮天（更新至196集）\n3. 后会友期（更新至20261224期）\n4. 心诉（已完结）\n5. 炼气十万年（更新至第407集）\n\n👉 全部線上看：https://juhuitv.app/?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261230\n#劇匯 #JUHUI #本週新片",
-    "social": "本週精選｜两天一夜4／遮天／后会友期 已經上線！\n完整片庫＋繁英搜尋：https://juhuitv.app/?utm_source=social&utm_medium=social&utm_campaign=weekly_20261230"
+    "telegram": "🎬 本週劇匯新片／更新（2026-12-31）\n\n1. 海贼王（更新至第1180集）\n2. 蝙蝠侠：黑暗骑士崛起(原声版)（HD中字）\n3. 对换冤家（HD中字）\n4. 名侦探柯南[普通话版]（更新至第1285集）\n5. 幻影车神3（HD中字|国语）\n\n👉 全部線上看：https://juhuitv.app/?utm_source=telegram&utm_medium=social&utm_campaign=weekly_20261231\n#劇匯 #JUHUI #本週新片",
+    "social": "本週精選｜海贼王／蝙蝠侠：黑暗骑士崛起(原声版)／对换冤家 已經上線！\n完整片庫＋繁英搜尋：https://juhuitv.app/?utm_source=social&utm_medium=social&utm_campaign=weekly_20261231"
   },
   "backlog": [
     {
-      "slug": "两天一夜4-2019",
-      "name": "两天一夜4",
-      "year": 2019,
-      "kind": "variety",
-      "missing": [
-        "nameTw"
-      ],
-      "views": 877530
-    },
-    {
-      "slug": "凡人修仙传-2020",
-      "name": "凡人修仙传",
-      "year": 2020,
-      "kind": "anime",
-      "missing": [
-        "genres",
-        "rating",
-        "nameTw"
-      ],
-      "views": 389593
-    },
-    {
-      "slug": "仙逆-2023",
-      "name": "仙逆",
-      "year": 2023,
-      "kind": "anime",
-      "missing": [
-        "rating",
-        "nameTw"
-      ],
-      "views": 373077
-    },
-    {
-      "slug": "现在就出发第4季-2026",
-      "name": "现在就出发第4季",
-      "year": 2026,
-      "kind": "variety",
-      "missing": [
-        "rating",
-        "nameTw"
-      ],
-      "views": 327139
-    },
-    {
-      "slug": "Running-Man-2010",
-      "name": "Running Man",
-      "year": 2010,
-      "kind": "variety",
-      "missing": [
-        "nameTw"
-      ],
-      "views": 334601
-    },
-    {
-      "slug": "斗罗大陆2-绝世唐门-2023",
-      "name": "斗罗大陆2：绝世唐门",
-      "year": 2023,
-      "kind": "anime",
-      "missing": [
-        "genres",
-        "rating",
-        "nameTw"
-      ],
-      "views": 188757
-    },
-    {
-      "slug": "吞噬星空-2020",
-      "name": "吞噬星空",
-      "year": 2020,
-      "kind": "anime",
-      "missing": [
-        "nameTw"
-      ],
-      "views": 176474
-    },
-    {
-      "slug": "牧神记-2024",
-      "name": "牧神记",
-      "year": 2024,
-      "kind": "anime",
-      "missing": [
-        "rating",
-        "nameTw"
-      ],
-      "views": 174694
-    },
-    {
-      "slug": "遮天-2023",
-      "name": "遮天",
-      "year": 2023,
-      "kind": "anime",
-      "missing": [
-        "genres",
-        "rating",
-        "nameTw"
-      ],
-      "views": 164704
-    },
-    {
-      "slug": "后会友期-2026",
-      "name": "后会友期",
-      "year": 2026,
-      "kind": "variety",
-      "missing": [
-        "rating",
-        "synopsis",
-        "nameTw"
-      ],
-      "views": 133043
-    },
-    {
-      "slug": "11点热吵店-2020",
-      "name": "11点热吵店",
+      "slug": "女人我最大2022-2020",
+      "name": "女人我最大2022",
       "year": 2020,
       "kind": "variety",
       "missing": [
-        "nameTw"
+        "rating"
       ],
-      "views": 111823
+      "views": 136014
+    },
+    {
+      "slug": "开心锤锤世界-2025",
+      "name": "开心锤锤世界",
+      "year": 2025,
+      "kind": "anime",
+      "missing": [
+        "rating"
+      ],
+      "views": 92362
     },
     {
       "slug": "新聊斋-2026",
@@ -311,34 +210,9 @@
       "year": 2026,
       "kind": "tv",
       "missing": [
-        "rating",
-        "nameTw"
+        "rating"
       ],
-      "views": 113469
-    },
-    {
-      "slug": "喜人奇妙夜3-2026",
-      "name": "喜人奇妙夜3",
-      "year": 2026,
-      "kind": "variety",
-      "missing": [
-        "rating",
-        "synopsis",
-        "nameTw"
-      ],
-      "views": 111538
-    },
-    {
-      "slug": "女人我最大2022-2020",
-      "name": "女人我最大2022",
-      "year": 2020,
-      "kind": "variety",
-      "missing": [
-        "rating",
-        "synopsis",
-        "nameTw"
-      ],
-      "views": 136649
+      "views": 81076
     },
     {
       "slug": "心诉-2026",
@@ -346,10 +220,69 @@
       "year": 2026,
       "kind": "tv",
       "missing": [
-        "rating",
-        "nameTw"
+        "rating"
       ],
-      "views": 98796
+      "views": 62154
+    },
+    {
+      "slug": "宝岛西米乐-2025",
+      "name": "宝岛西米乐",
+      "year": 2025,
+      "kind": "tv",
+      "missing": [
+        "rating"
+      ],
+      "views": 61297
+    },
+    {
+      "slug": "逆天至尊-2021",
+      "name": "逆天至尊",
+      "year": 2021,
+      "kind": "anime",
+      "missing": [
+        "rating"
+      ],
+      "views": 56893
+    },
+    {
+      "slug": "豆腐妈妈-2025",
+      "name": "豆腐妈妈",
+      "year": 2025,
+      "kind": "tv",
+      "missing": [
+        "rating"
+      ],
+      "views": 53815
+    },
+    {
+      "slug": "全民星攻略-2020",
+      "name": "全民星攻略",
+      "year": 2020,
+      "kind": "variety",
+      "missing": [
+        "rating"
+      ],
+      "views": 51399
+    },
+    {
+      "slug": "万界独尊-2021",
+      "name": "万界独尊",
+      "year": 2021,
+      "kind": "anime",
+      "missing": [
+        "rating"
+      ],
+      "views": 49525
+    },
+    {
+      "slug": "偏爱之恋2-2026",
+      "name": "偏爱之恋2",
+      "year": 2026,
+      "kind": "variety",
+      "missing": [
+        "rating"
+      ],
+      "views": 47073
     }
   ]
 }

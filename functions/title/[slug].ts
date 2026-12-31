@@ -36,6 +36,8 @@ interface Title {
   region?: string;
   poster: string;
   synopsis?: string;
+  introTw?: string;
+  faq?: { q: string; a: string }[];
   director?: string[];
   actors?: string[];
   lines?: Line[];
@@ -189,6 +191,19 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     ],
   }).replace(/</g, '\\u003c');
 
+  const faqLd = (t.faq ?? []).length
+    ? JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        url: `${site}/title/${encodeURIComponent(t.slug)}`,
+        mainEntity: (t.faq ?? []).map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      }).replace(/</g, '\\u003c')
+    : '';
+
   // VideoObject 放喺 indexable 嘅 title 頁（watch 頁係 noindex）
   const videoLd = JSON.stringify({
     '@context': 'https://schema.org',
@@ -238,6 +253,8 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
         <span class="pill">${maxEp > 1 ? `共 ${maxEp} 集` : '单集'}</span>
       </div>
       <p class="syn">${esc(t.synopsis || `${esc(t.name)} 高清线上看。`)}</p>
+      ${t.introTw ? `<div class="guidebox"><h3>廣東話導睇</h3><p>${esc(t.introTw)}</p></div>` : ''}
+      ${(t.faq ?? []).length ? `<div class="faqbox"><h3>常見問題</h3>${(t.faq ?? []).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>` : ''}
       ${((t.director ?? []).length || (t.actors ?? []).length) ? `<div class="castbox">
         ${(t.director ?? []).length ? `<p><span class="lab">导演</span>${(t.director ?? []).map((d) => `<a href="/star/${encodeURIComponent(d)}">${esc(d)}</a>`).join('<i> / </i>')}</p>` : ''}
         ${(t.actors ?? []).length ? `<p><span class="lab">主演</span>${(t.actors ?? []).slice(0, 8).map((a) => `<a href="/star/${encodeURIComponent(a)}">${esc(a)}</a>`).join('<i> / </i>')}</p>` : ''}
@@ -301,7 +318,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
 
   <script type="application/ld+json">${ld}</script>
   <script type="application/ld+json">${videoLd}</script>
-  <script type="application/ld+json">${breadcrumb}</script>`;
+  <script type="application/ld+json">${breadcrumb}</script>${faqLd ? `\n  <script type="application/ld+json">${faqLd}</script>` : ''}`;
 };
 
 export const onRequest: PagesFunction<Env> = async (context) => {

@@ -1,6 +1,18 @@
 ﻿import { KINDS, KIND_KEYS, posterUrl, seedCatalog } from './catalog';
 import type { Kind, Line, Title } from './catalog';
 import overrides from './overrides.json';
+import titleMeta from './title-meta.json';
+
+/** 熱門片內容補全（nameTw／rating／genres／synopsis／廣東話導睇＋FAQ） */
+type TitleMeta = {
+  nameTw?: string;
+  rating?: number;
+  genres?: string[];
+  synopsis?: string;
+  introTw?: string;
+  faq?: { q: string; a: string }[];
+};
+const metaBySlug = titleMeta as Record<string, TitleMeta>;
 
 export * from './catalog';
 
@@ -98,7 +110,22 @@ function normalize(t: Title): Title {
     lang: t.lang || inferLang(t.status ?? '', bucketRegion(t.region)),
     quality: t.quality || inferQuality(t.status ?? '', t.lines as { name: string }[] | undefined),
   };
-  return o ? { ...base, name: o.name ?? base.name, status: o.status ?? base.status } : base;
+  const tm = metaBySlug[t.slug];
+  const mergedMeta: Title = tm
+    ? {
+        ...base,
+        nameTw: base.nameTw || tm.nameTw,
+        rating: base.rating || tm.rating,
+        genres: base.genres?.length ? base.genres : (tm.genres ?? base.genres),
+        synopsis:
+          String(base.synopsis ?? '').replace(/\s+/g, '').length >= 20
+            ? base.synopsis
+            : (tm.synopsis ?? base.synopsis),
+        introTw: base.introTw || tm.introTw,
+        faq: base.faq ?? tm.faq,
+      }
+    : base;
+  return o ? { ...mergedMeta, name: o.name ?? mergedMeta.name, status: o.status ?? mergedMeta.status } : mergedMeta;
 }
 
 const merged = new Map<string, Title>();

@@ -40,6 +40,10 @@ export interface Title {
   lines?: Line[];
   /** 更新進度日誌（sync 偵測 status 變化寫入，最多 10 條）— iKanPP 式「更新進度」卡 */
   uplog?: { d: string; s: string }[];
+  /** 熱門片廣東話導睇（src/data/title-meta.json，build 時 merge） */
+  introTw?: string;
+  /** 熱門片 FAQ（同 title-meta，title 頁會出 FAQPage JSON-LD） */
+  faq?: { q: string; a: string }[];
   hidden?: boolean;
   source?: string;
 }

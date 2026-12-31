@@ -42,6 +42,8 @@ interface Title {
   region?: string;
   poster: string;
   synopsis?: string;
+  introTw?: string;
+  faq?: { q: string; a: string }[];
   director?: string[];
   actors?: string[];
   lines?: Line[];
@@ -342,6 +344,8 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
           <span class="pill">${lines.length || 1} 條線路</span>
         </div>
         <p class="syn">${esc(t.synopsis ?? '')}</p>
+        ${t.introTw ? `<div class="guidebox"><h3>廣東話導睇</h3><p>${esc(t.introTw)}</p></div>` : ''}
+        ${(t.faq ?? []).length ? `<div class="faqbox"><h3>常見問題</h3>${(t.faq ?? []).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>` : ''}
         <div class="wacts">
           <button class="watchbtn inline" aria-pressed="false" aria-label="追剧：${esc(t.name)}" title="加入追剧"
             data-entry="${esc(JSON.stringify({ slug: t.slug, name: t.name, nameTw: t.nameTw || '', kind: t.kind, year: t.year, poster: t.poster, status: t.status, ep: 1 }))}">

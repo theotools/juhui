@@ -8,6 +8,7 @@
  */
 import { appendFile, mkdir, writeFile } from 'node:fs/promises';
 import { loadLibrary } from './library-load.mjs';
+import { loadTitleMeta, applyTitleMeta } from './title-meta.mjs';
 import { loadStaticSlugs, pickHotTitles, hotScore } from './hot-pool.mjs';
 
 const OUT_DIR = 'research/marketing/weekly';
@@ -20,7 +21,7 @@ const ymd = stamp.replace(/-/g, '');
 const cutoff = nowMs - 7 * DAY;
 const KIND_LABEL = { tv: '劇集', movie: '電影', anime: '動漫', variety: '綜藝', short: '短劇' };
 
-const lib = await loadLibrary();
+const lib = applyTitleMeta(await loadLibrary(), await loadTitleMeta());
 const withLines = lib.filter((t) => t?.slug && t?.name && (t.lines?.length ?? 0) > 0);
 
 const encodeSlug = (slug) => encodeURIComponent(slug);

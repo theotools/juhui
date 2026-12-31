@@ -108,6 +108,25 @@ const sub = related(item, 6);
     </div>
     <p class="syn">{item.synopsis}</p>
 
+    {item.introTw && (
+      <div class="guidebox">
+        <h3>廣東話導睇</h3>
+        <p>{item.introTw}</p>
+      </div>
+    )}
+
+    {item.faq?.length ? (
+      <div class="faqbox">
+        <h3>常見問題</h3>
+        {item.faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    ) : null}
+
     <div class="wacts">
       <WatchButton item={item} variant="inline" />
       <button id="shareBtn">
