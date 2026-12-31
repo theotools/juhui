@@ -34,4 +34,5 @@ jobs:
       - name: 產生每週 Marketing Pack
         run: node scripts/marketing-weekly.mjs
       - name: Commit Marketing Pack
-        run: bash scripts/git-commit-push.sh "chore(marketing): weekly pack $(date -u +%F)" research/marketing/weekly
+        run: |
+          bash scripts/git-commit-push.sh "chore(marketing): weekly pack $(date -u +%F)" research/marketing/weekly

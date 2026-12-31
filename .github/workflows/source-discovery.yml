@@ -37,4 +37,5 @@ jobs:
       - name: 掃新源候選＋連續兩週達標自動升正選
         run: node scripts/source-discovery.mjs --promote
       - name: Commit 報告／新源
-        run: bash scripts/git-commit-push.sh "chore(sources): weekly discovery $(date -u +%F)" scripts/sources.mjs research/source-candidates
+        run: |
+          bash scripts/git-commit-push.sh "chore(sources): weekly discovery $(date -u +%F)" scripts/sources.mjs research/source-candidates

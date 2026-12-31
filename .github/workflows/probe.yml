@@ -47,4 +47,5 @@ jobs:
           key: library-${{ runner.os }}-${{ github.run_id }}
 
       - name: Commit
-        run: bash scripts/git-commit-push.sh "chore: probe $(date -u +%FT%TZ)" src/data/generated
+        run: |
+          bash scripts/git-commit-push.sh "chore: probe $(date -u +%FT%TZ)" src/data/generated

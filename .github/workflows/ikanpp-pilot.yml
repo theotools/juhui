@@ -31,4 +31,5 @@ jobs:
           PILOT_TOP: ${{ github.event.inputs.top || '50' }}
         run: xvfb-run -a npm run pilot:ikanpp -- --append
       - name: Commit 報告
-        run: bash scripts/git-commit-push.sh "chore(pilot): iKanPP official top50 weekly snapshot" research/ikanpp-pilot/latest.json research/ikanpp-pilot/history.jsonl
+        run: |
+          bash scripts/git-commit-push.sh "chore(pilot): iKanPP official top50 weekly snapshot" research/ikanpp-pilot/latest.json research/ikanpp-pilot/history.jsonl

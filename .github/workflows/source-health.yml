@@ -37,4 +37,5 @@ jobs:
       - name: 產生每週健康報告
         run: node scripts/source-health-report.mjs
       - name: Commit 報告
-        run: bash scripts/git-commit-push.sh "chore(sources): weekly health report $(date -u +%F)" research/ops/source-health
+        run: |
+          bash scripts/git-commit-push.sh "chore(sources): weekly health report $(date -u +%F)" research/ops/source-health

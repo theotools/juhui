@@ -48,4 +48,5 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL || 'https://juhuitv.app' }}
 
       - name: Commit banners
-        run: bash scripts/git-commit-push.sh "chore: hero banners 自動更新" public/hero src/data/hero-banners.json
+        run: |
+          bash scripts/git-commit-push.sh "chore: hero banners 自動更新" public/hero src/data/hero-banners.json
