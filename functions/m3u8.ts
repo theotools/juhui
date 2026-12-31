@@ -35,7 +35,7 @@ const CORS: Record<string, string> = {
  *   ffzy-bofang / ffzy-play 系列 → 要 www.ffzyplay.com（200 OK 實測）
  *   rstu6.com (索尼 4K) → 官網全套 referer 都 403，疑似 IP 白名單，先記低
  *   fengbao14 / bvvvvvvvvv1f / ddbbffcdn (暴風) → 直鏈已 404（鏈接過期）
- *   xluuss / jisuzyv (極速) → 444，疑 IP 白名單
+ *   xluuss / jisuzyv (極速) → proxy 對部分片 444；Player 已改 vv.jisuzyv.com 直連 playlist 優先，TS p.jisuts.com 直連
  *   ppqrrs.com (無盡) → 403
  *   bfikuncdn (iKun) → 唔設防，直連就得（proxy 冇必要過）
  */
@@ -113,6 +113,7 @@ const DIRECT_TS_PATTERNS: RegExp[] = [
   /(^|\.)ryplay\d+\.com$/i,
   /^gs\.gszyi\.com$/i, // 光速
   /(^|\.)baisiweiting\.com$/i, // 虎牙 CDN
+  /(^|\.)jisuts\.com$/i, // 極速 jisu（m3u8 由 Player 直連，TS 同樣 CORS * / 206）
 ];
 
 function isDirectTsHost(hostname: string): boolean {

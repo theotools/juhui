@@ -16,6 +16,7 @@ const CANDIDATES = [
   { name: 'ruyi-ryplay', re: /(^|\.)ryplay\d+\.com$/i, sample: /^rym3u8/i },
   { name: 'guangsu', re: /^gs\.gszyi\.com$/i, sample: /^gsyun$/i },
   { name: 'huya', re: /(^|\.)baisiweiting\.com$/i, sample: /^hym3u8$/i },
+  { name: 'jisu', re: /(^|\.)jisuts\.com$/i, sample: /^jsm3u8$/i },
 ];
 
 let lib = [];

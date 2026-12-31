@@ -250,8 +250,14 @@ const payload = JSON.stringify(
 
     const proxied = (u: string, tsProxy = false) =>
       /^https?:/i.test(u) ? `/m3u8?u=${encodeURIComponent(u)}${tsProxy ? '&ts=proxy' : ''}` : u;
+    // 極速 vv.jisuzyv.com：CF proxy 出口對部分片會回 444，但 browser 直連 m3u8＋p.jisuts.com TS 都 CORS * / Range OK，
+    // 所以呢個 host 直接排先，proxy 做 fallback（其他 host 維持 proxy 優先避防盜鏈）。
+    const preferDirectPlaylist = (u: string) => /^https?:\/\/(?:[^/]+\.)*jisuzyv\.com\//i.test(u);
     // 順序：proxy（whitelist TS 直連）→ proxy 全 TS（directTs 失敗 fallback）→ 原 URL 直連
-    const candidates = (u: string) => (useProxy ? [proxied(u), proxied(u, true), u] : [u, proxied(u, true), proxied(u)]);
+    const candidates = (u: string) =>
+      useProxy && !preferDirectPlaylist(u)
+        ? [proxied(u), proxied(u, true), u]
+        : [u, proxied(u, true), proxied(u)];
 
     let hls: Hls | null = null;
     let idx = 0;
