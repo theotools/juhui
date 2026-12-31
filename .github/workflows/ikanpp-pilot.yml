@@ -10,7 +10,7 @@ on:
         description: '抽幾多部熱門片（默認 50；試 workflow 可填 5）'
         default: '50'
 
-concurrency: { group: ikanpp-pilot, cancel-in-progress: false }
+concurrency: { group: ikanpp-pilot, cancel-in-progress: true }
 
 permissions:
   contents: write
@@ -31,13 +31,4 @@ jobs:
           PILOT_TOP: ${{ github.event.inputs.top || '50' }}
         run: xvfb-run -a npm run pilot:ikanpp -- --append
       - name: Commit 報告
-        run: |
-          git config user.name "juhui-pilot-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add research/ikanpp-pilot/latest.json research/ikanpp-pilot/history.jsonl
-          if git diff --cached --quiet; then
-            echo "報告冇變，唔 commit"
-          else
-            git commit -m "chore(pilot): iKanPP official top50 weekly snapshot"
-            git push
-          fi
+        run: bash scripts/git-commit-push.sh "chore(pilot): iKanPP official top50 weekly snapshot" research/ikanpp-pilot/latest.json research/ikanpp-pilot/history.jsonl

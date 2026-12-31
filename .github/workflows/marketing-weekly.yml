@@ -7,7 +7,7 @@ on:
     - cron: '0 1 * * 1' # Monday 01:00 UTC = Monday 09:00 HKT
   workflow_dispatch:
 
-concurrency: { group: marketing-weekly, cancel-in-progress: false }
+concurrency: { group: marketing-weekly, cancel-in-progress: true }
 
 permissions:
   contents: write
@@ -34,13 +34,4 @@ jobs:
       - name: 產生每週 Marketing Pack
         run: node scripts/marketing-weekly.mjs
       - name: Commit Marketing Pack
-        run: |
-          git config user.name 'juhui-bot'
-          git config user.email 'bot@users.noreply.github.com'
-          git add research/marketing/weekly
-          if git diff --cached --quiet; then
-            echo '冇變化，唔 commit'
-          else
-            git commit -m "chore(marketing): weekly pack $(date -u +%F)"
-            git push
-          fi
+        run: bash scripts/git-commit-push.sh "chore(marketing): weekly pack $(date -u +%F)" research/marketing/weekly

@@ -6,7 +6,7 @@ on:
     - cron: '0 20 * * 0' # Sunday 20:00 UTC = Monday 04:00 HKT
   workflow_dispatch:
 
-concurrency: { group: source-health, cancel-in-progress: false }
+concurrency: { group: source-health, cancel-in-progress: true }
 
 permissions:
   contents: write
@@ -37,13 +37,4 @@ jobs:
       - name: 產生每週健康報告
         run: node scripts/source-health-report.mjs
       - name: Commit 報告
-        run: |
-          git config user.name 'juhui-bot'
-          git config user.email 'bot@users.noreply.github.com'
-          git add research/ops/source-health
-          if git diff --cached --quiet; then
-            echo '冇變化，唔 commit'
-          else
-            git commit -m "chore(sources): weekly health report $(date -u +%F)"
-            git push
-          fi
+        run: bash scripts/git-commit-push.sh "chore(sources): weekly health report $(date -u +%F)" research/ops/source-health

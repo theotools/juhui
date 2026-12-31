@@ -7,7 +7,7 @@ on:
     - cron: '0 19 * * 0' # Sunday 19:00 UTC = Monday 03:00 HKT
   workflow_dispatch:
 
-concurrency: { group: source-discovery, cancel-in-progress: false }
+concurrency: { group: source-discovery, cancel-in-progress: true }
 
 permissions:
   contents: write
@@ -37,13 +37,4 @@ jobs:
       - name: 掃新源候選＋連續兩週達標自動升正選
         run: node scripts/source-discovery.mjs --promote
       - name: Commit 報告／新源
-        run: |
-          git config user.name 'juhui-bot'
-          git config user.email 'bot@users.noreply.github.com'
-          git add scripts/sources.mjs research/source-candidates
-          if git diff --cached --quiet; then
-            echo '冇變化，唔 commit'
-          else
-            git commit -m "chore(sources): weekly discovery $(date -u +%F)"
-            git push
-          fi
+        run: bash scripts/git-commit-push.sh "chore(sources): weekly discovery $(date -u +%F)" scripts/sources.mjs research/source-candidates

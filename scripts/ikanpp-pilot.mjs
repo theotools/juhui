@@ -329,6 +329,14 @@ async function main() {
   };
 
   const report = { summary, results };
+
+  // GitHub Actions runner（datacenter IP）會被 iKanPP fortress 當 scanner，matched = 0 係預期環境限制，
+  // 唔應該當 workflow failure 寄紅信，亦唔好覆寫／append 走本地正式量度數據。
+  if (process.env.CI && summary.matched === 0) {
+    console.log('CI runner IP 被 iKanPP 當 scanner（matched=0）— 手動備用完成，正式量度由本地住宅 IP automation 負責，graceful exit 0。');
+    return;
+  }
+
   await mkdir(OUT_DIR, { recursive: true });
   await writeFile(`${OUT_DIR}/latest.json`, JSON.stringify(report, null, 2));
   if (APPEND) {
