@@ -1,0 +1,415 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="訪客數據 — 后台" noindex>
+  <div class="cathead">
+    <h1>訪客數據總覽</h1>
+    <p>私用 · Cloudflare Access 保護 · 匿名匯總（UV／PV／播放／來源／內容／地區／裝置／廣告）</p>
+  </div>
+
+  <div class="gbox vcontrols">
+    <div class="rangebtns" role="group" aria-label="日期範圍">
+      <button data-d="7">近 7 日</button>
+      <button data-d="30" class="on">近 30 日</button>
+      <button data-d="90">近 90 日</button>
+    </div>
+    <span class="spacer"></span>
+    <button id="refreshBtn" class="b2">重新載入</button>
+    <button id="csvBtn" class="b2 ghost">匯出 CSV</button>
+    <span id="status" class="vstatus">載入中…</span>
+  </div>
+
+  <div id="notice" class="gbox vnotice" hidden></div>
+  <div id="dash" hidden>
+    <div class="vgrid kpis" id="kpis"></div>
+
+    <div class="gbox">
+      <div class="vhd">
+        <h3>每日趨勢</h3>
+        <span class="vlegend"><i class="lg-uv"></i>訪客 UV <i class="lg-pv"></i>瀏覽 PV <i class="lg-play"></i>播放</span>
+      </div>
+      <div id="chart" class="chart"></div>
+    </div>
+
+    <div class="vgrid two">
+      <div class="gbox">
+        <h3>流量來源（UTM／Referrer）</h3>
+        <div id="channels" class="vtable"></div>
+      </div>
+      <div class="gbox">
+        <h3>廣告成效</h3>
+        <div id="ads"></div>
+      </div>
+    </div>
+
+    <div class="vgrid two">
+      <div class="gbox">
+        <h3>熱門頁面</h3>
+        <div id="pages"></div>
+      </div>
+      <div class="gbox">
+        <h3>播放熱門片</h3>
+        <div id="titles"></div>
+      </div>
+    </div>
+
+    <div class="vgrid two">
+      <div class="gbox">
+        <h3>頁面分類</h3>
+        <div id="sections"></div>
+      </div>
+      <div class="gbox">
+        <h3>國家／地區</h3>
+        <div id="countries"></div>
+      </div>
+    </div>
+
+    <div class="vgrid three">
+      <div class="gbox"><h3>裝置</h3><div id="devices"></div></div>
+      <div class="gbox"><h3>Browser</h3><div id="browsers"></div></div>
+      <div class="gbox"><h3>OS</h3><div id="os"></div></div>
+    </div>
+
+    <div class="vgrid two">
+      <div class="gbox">
+        <h3>熱門搜尋</h3>
+        <div id="searches"></div>
+        <h4 class="vsub">無結果搜尋</h4>
+        <div id="searchEmpty"></div>
+      </div>
+      <div class="gbox">
+        <h3>事件</h3>
+        <div id="events"></div>
+        <h4 class="vsub">死線排行（line_fail）</h4>
+        <div id="linesFail"></div>
+        <h4 class="vsub">播放線路分佈</h4>
+        <div id="linesPlay"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pager"><a href="/admin">返回片庫後台</a> <a href="/admin-ads">廣告管理</a> <a href="/admin-health">線路健康</a></div>
+
+  <script>
+    type StatRow = { key: string; n: number };
+    type ChannelRow = { event: string; src: string; medium: string; campaign: string; content: string; ref: string; n: number };
+    type AdRow = { slot: string; imp: number; click: number; ctr: number };
+    type SeriesRow = { day: string; uv: number; pv: number; plays: number };
+    type Data = {
+      generatedAt: string;
+      days: number;
+      since: string;
+      today: string;
+      migrated: boolean;
+      hasDb: boolean;
+      reason?: string;
+      overview: {
+        today: { uv: number; pv: number; plays: number };
+        range: { uv: number; pv: number; plays: number; searches: number; searchEmpty: number; favAdds: number; lineFails: number; events: Record<string, number> };
+        prev: { uv: number; pv: number; plays: number };
+      };
+      series: SeriesRow[];
+      channels: ChannelRow[];
+      pages: StatRow[];
+      sections: StatRow[];
+      titles: StatRow[];
+      searches: StatRow[];
+      searchEmpty: StatRow[];
+      countries: StatRow[];
+      devices: StatRow[];
+      browsers: StatRow[];
+      os: StatRow[];
+      linesFail: StatRow[];
+      linesPlay: StatRow[];
+      events: StatRow[];
+      ads: AdRow[];
+    };
+
+    const $ = (id: string) => document.getElementById(id) as HTMLElement | null;
+    const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+    const num = (n: number) => Number(n || 0).toLocaleString();
+    const pct = (n: number) => `${Number(n || 0).toFixed(1)}%`;
+    const safeDecode = (s: string) => {
+      try { return decodeURIComponent(s); } catch { return s; }
+    };
+    const regionName = (code: string) => {
+      if (!code || code === 'ZZ' || code === 'XX') return '未知';
+      try {
+        const dn = new Intl.DisplayNames(['zh-HK'], { type: 'region' });
+        return dn.of(code) || code;
+      } catch { return code; }
+    };
+
+    let days = 30;
+    let lastData: Data | null = null;
+
+    const deltaHtml = (cur: number, prev: number) => {
+      if (!prev) return '<span class="vdelta flat">— 上期</span>';
+      const d = ((cur - prev) / prev) * 100;
+      const cls = d > 0 ? 'up' : d < 0 ? 'down' : 'flat';
+      return `<span class="vdelta ${cls}">${d > 0 ? '▲' : d < 0 ? '▼' : '•'} ${Math.abs(d).toFixed(1)}% 環比</span>`;
+    };
+
+    const renderKpis = (d: Data) => {
+      const r = d.overview.range;
+      const p = d.overview.prev;
+      const t = d.overview.today;
+      const playRate = r.pv ? (r.plays / r.pv) * 100 : 0;
+      const cards = [
+        { k: '今日訪客（UV）', v: num(t.uv), sub: `今日 PV ${num(t.pv)} · 播放 ${num(t.plays)}` },
+        { k: `${d.days} 日訪客（UV）`, v: num(r.uv), sub: deltaHtml(r.uv, p.uv) },
+        { k: `${d.days} 日瀏覽（PV）`, v: num(r.pv), sub: deltaHtml(r.pv, p.pv) },
+        { k: `${d.days} 日播放`, v: num(r.plays), sub: deltaHtml(r.plays, p.plays) },
+        { k: '播放／瀏覽', v: pct(playRate), sub: `加入追劇 ${num(r.favAdds)}` },
+        { k: '搜尋', v: num(r.searches), sub: `無結果 ${num(r.searchEmpty)} 次` },
+        { k: '線路失敗事件', v: num(r.lineFails), sub: `期內 ${d.since} → ${d.today}` },
+      ];
+      const el = $('kpis');
+      if (el) el.innerHTML = cards.map((c) => `<div class="vcard"><span class="vk">${esc(c.k)}</span><b class="vv">${esc(c.v)}</b><span class="vs">${c.sub}</span></div>`).join('');
+    };
+
+    const renderChart = (series: SeriesRow[]) => {
+      const el = $('chart');
+      if (!el) return;
+      if (!series.length) { el.innerHTML = '<div class="empty-s">暫未有趨勢資料</div>'; return; }
+      const W = 760, H = 230, pad = { l: 40, r: 14, t: 16, b: 28 };
+      const max = Math.max(1, ...series.map((s) => Math.max(s.pv, s.uv, s.plays)));
+      const x = (i: number) => pad.l + (series.length === 1 ? (W - pad.l - pad.r) / 2 : (i * (W - pad.l - pad.r)) / (series.length - 1));
+      const y = (v: number) => pad.t + (H - pad.t - pad.b) * (1 - v / max);
+      const line = (key: 'uv' | 'pv' | 'plays') => series.map((s, i) => `${x(i).toFixed(1)},${y(Number(s[key]) || 0).toFixed(1)}`).join(' ');
+      const grid = Array.from({ length: 5 }, (_, i) => {
+        const val = Math.round((max * i) / 4);
+        const yy = y(val);
+        return `<line x1="${pad.l}" y1="${yy.toFixed(1)}" x2="${W - pad.r}" y2="${yy.toFixed(1)}" class="cgrid"/><text x="${pad.l - 6}" y="${(yy + 4).toFixed(1)}" text-anchor="end" class="clabel">${num(val)}</text>`;
+      }).join('');
+      const labelIdx = [...new Set([0, Math.floor((series.length - 1) / 2), series.length - 1])];
+      const xlabels = labelIdx.map((i) => `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="clabel">${esc(series[i].day.slice(5))}</text>`).join('');
+      const dots = (key: 'uv' | 'pv' | 'plays', cls: string) =>
+        series.map((s, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(Number(s[key]) || 0).toFixed(1)}" r="2.6" class="${cls}"><title>${esc(s.day)} ${key.toUpperCase()} ${num(Number(s[key]) || 0)}</title></circle>`).join('');
+      el.innerHTML =
+        `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="每日訪客、瀏覽、播放趨勢" preserveAspectRatio="xMidYMid meet">
+          ${grid}${xlabels}
+          <polyline points="${line('pv')}" class="cline c-pv"/>
+          <polyline points="${line('uv')}" class="cline c-uv"/>
+          <polyline points="${line('plays')}" class="cline c-play"/>
+          ${dots('pv', 'cdot c-pv')}${dots('uv', 'cdot c-uv')}${dots('plays', 'cdot c-play')}
+        </svg>`;
+    };
+
+    const renderBars = (id: string, rows: StatRow[], opts: { label?: (r: StatRow) => string; href?: (r: StatRow) => string; empty?: string } = {}) => {
+      const el = $(id);
+      if (!el) return;
+      if (!rows.length) { el.innerHTML = `<div class="empty-s">${esc(opts.empty ?? '暫未有資料（新收集嘅明細會由 deploy 後開始累積）')}</div>`; return; }
+      const max = Math.max(1, ...rows.map((r) => Number(r.n) || 0));
+      el.innerHTML = rows
+        .map((r) => {
+          const label = opts.label ? opts.label(r) : r.key || '(direct)';
+          const text = esc(label);
+          const href = opts.href ? opts.href(r) : '';
+          const lab = href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${text}</a>` : text;
+          const w = Math.max(1, Math.round(((Number(r.n) || 0) / max) * 100));
+          return `<div class="brow"><span class="bl" title="${text}">${lab}</span><span class="bt"><i style="width:${w}%"></i></span><b>${num(r.n)}</b></div>`;
+        })
+        .join('');
+    };
+
+    const renderChannels = (rows: ChannelRow[]) => {
+      const el = $('channels');
+      if (!el) return;
+      if (!rows.length) { el.innerHTML = '<div class="empty-s">暫未有 UTM／referrer 資料</div>'; return; }
+      el.innerHTML =
+        `<div class="vtr th"><span>來源</span><span>Campaign / Medium / Content</span><span>事件</span><span>數量</span></div>` +
+        rows
+          .slice(0, 30)
+          .map(
+            (x) =>
+              `<div class="vtr"><span><b>${esc(x.src || '(direct)')}</b>${x.ref ? ` <i>← ${esc(x.ref)}</i>` : ''}</span>` +
+              `<span>${esc([x.campaign, x.medium, x.content].filter(Boolean).join(' / ') || '—')}</span>` +
+              `<span>${esc(x.event)}</span><b>${num(x.n)}</b></div>`
+          )
+          .join('');
+    };
+
+    const renderAds = (rows: AdRow[]) => {
+      const el = $('ads');
+      if (!el) return;
+      if (!rows.length) { el.innerHTML = '<div class="empty-s">暫未有廣告數據</div>'; return; }
+      const max = Math.max(1, ...rows.map((r) => r.imp));
+      el.innerHTML = rows
+        .map(
+          (r) =>
+            `<div class="brow"><span class="bl">${esc(r.slot)}</span><span class="bt"><i style="width:${Math.max(1, Math.round((r.imp / max) * 100))}%"></i></span>` +
+            `<b>${num(r.imp)} / ${num(r.click)} <small>CTR ${pct(r.ctr)}</small></b></div>`
+        )
+        .join('');
+    };
+
+    const renderAll = (d: Data) => {
+      lastData = d;
+      renderKpis(d);
+      renderChart(d.series);
+      renderChannels(d.channels);
+      renderAds(d.ads);
+      renderBars('pages', d.pages, {
+        label: (r) => safeDecode(r.key),
+        href: (r) => (r.key.startsWith('/') ? r.key : `/${r.key}`),
+      });
+      renderBars('titles', d.titles, { label: (r) => safeDecode(r.key).replace(/-(\d{4})$/, ' ($1)'), href: (r) => `/watch/${encodeURIComponent(r.key)}` });
+      renderBars('sections', d.sections, { label: (r) => ({ home: '首頁', tv: '劇集', movie: '電影', short: '短劇', anime: '動漫', variety: '綜藝', watch: '播放頁', title: '詳情頁', search: '搜尋', spin: '老虎機', schedule: '日曆', rank: '榜單' } as Record<string, string>)[r.key] || r.key });
+      renderBars('countries', d.countries, { label: (r) => regionName(r.key) });
+      renderBars('devices', d.devices, { label: (r) => ({ mobile: '手機', desktop: '桌面', tablet: '平板' } as Record<string, string>)[r.key] || r.key });
+      renderBars('browsers', d.browsers);
+      renderBars('os', d.os);
+      renderBars('searches', d.searches, { empty: '暫未有搜尋紀錄' });
+      renderBars('searchEmpty', d.searchEmpty, { empty: '暫未有無結果搜尋' });
+      renderBars('events', d.events, { empty: '暫未有事件' });
+      renderBars('linesFail', d.linesFail, { empty: '暫未有 line_fail 事件' });
+      renderBars('linesPlay', d.linesPlay, { empty: '暫未有播放線路分佈' });
+
+      const notice = $('notice');
+      if (notice) {
+        const msgs: string[] = [];
+        if (!d.hasDb) msgs.push('D1 未綁定，暫時睇唔到數據。');
+        else if (!d.migrated) msgs.push('D1 migration 0008 未套用：而家只顯示舊有流量來源／廣告數字；UV、頁面、國家、裝置要 migrate 後開始累積。');
+        else if (!d.overview.range.pv && !d.overview.range.uv && !d.overview.range.plays && !d.channels.length) {
+          msgs.push('已連 D1，但呢段期間未有訪客事件。新明細會喺訪客瀏覽後開始累積（舊有 30 日 traffic_daily 只有來源匯總）。');
+        }
+        notice.hidden = !msgs.length;
+        notice.innerHTML = msgs.map((m) => `<p>${esc(m)}</p>`).join('');
+      }
+      const dash = $('dash');
+      if (dash) dash.hidden = false;
+      const status = $('status');
+      if (status) status.textContent = `更新於 ${new Date(d.generatedAt).toLocaleTimeString('zh-HK', { hour12: false })}`;
+    };
+
+    const load = async (nextDays = days) => {
+      days = nextDays;
+      document.querySelectorAll<HTMLButtonElement>('.rangebtns button').forEach((b) => b.classList.toggle('on', Number(b.dataset.d) === days));
+      const status = $('status');
+      if (status) status.textContent = '載入中…';
+      try {
+        const r = await fetch(`/api/admin/visitors?d=${days}`, { cache: 'no-store' });
+        if (r.status === 401 || r.status === 403) throw new Error('請經 Cloudflare Access 登入後再開呢頁');
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const j = (await r.json()) as Data;
+        renderAll(j);
+      } catch (e) {
+        const dash = $('dash');
+        if (dash) dash.hidden = true;
+        const notice = $('notice');
+        if (notice) {
+          notice.hidden = false;
+          notice.innerHTML = `<p>讀唔到訪客數據：${esc(e instanceof Error ? e.message : String(e))}</p>`;
+        }
+        if (status) status.textContent = '載入失敗';
+      }
+    };
+
+    const csvCell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const exportCsv = () => {
+      const d = lastData;
+      if (!d) return;
+      const rows: [string, string, string][] = [['section', 'item', 'count']];
+      const add = (section: string, list: StatRow[], label?: (r: StatRow) => string) => {
+        for (const r of list) rows.push([section, label ? label(r) : r.key, String(r.n)]);
+      };
+      rows.push(['overview', 'range_uv', String(d.overview.range.uv)], ['overview', 'range_pv', String(d.overview.range.pv)], ['overview', 'range_plays', String(d.overview.range.plays)]);
+      for (const s of d.series) rows.push(['day', s.day, `uv=${s.uv};pv=${s.pv};plays=${s.plays}`]);
+      add('page', d.pages, (r) => safeDecode(r.key));
+      add('title_play', d.titles);
+      add('search', d.searches);
+      add('search_empty', d.searchEmpty);
+      add('country', d.countries, (r) => regionName(r.key));
+      add('device', d.devices);
+      add('browser', d.browsers);
+      add('os', d.os);
+      add('event', d.events);
+      add('line_fail', d.linesFail);
+      for (const c of d.channels) rows.push(['channel', `${c.event}|${c.src || '(direct)'}|${c.medium}|${c.campaign}|${c.ref}`, String(c.n)]);
+      for (const a of d.ads) rows.push(['ad', a.slot, `imp=${a.imp};click=${a.click};ctr=${a.ctr}`]);
+      const csv = rows.map((r) => r.map(csvCell).join(',')).join('\r\n');
+      const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `juhui-visitors-${d.today}-${d.days}d.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
+
+    document.querySelectorAll<HTMLButtonElement>('.rangebtns button').forEach((b) => b.addEventListener('click', () => load(Number(b.dataset.d) || 30)));
+    $('refreshBtn')?.addEventListener('click', () => load(days));
+    $('csvBtn')?.addEventListener('click', exportCsv);
+    load(30);
+  </script>
+
+  <style>
+    .vcontrols { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .vcontrols .spacer { flex: 1; }
+    .rangebtns { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .rangebtns button {
+      background: rgba(255,255,255,.06); border: 1px solid var(--line); color: rgba(255,255,255,.72);
+      border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .rangebtns button.on { background: var(--soft); border-color: var(--ring); color: #fff; }
+    .b2.ghost { background: rgba(255,255,255,.06); border: 1px solid var(--line); color: #fff; }
+    .vstatus { font-size: 13px; color: rgba(255,255,255,.42); }
+    .vnotice { color: #fbbf24; font-size: 14px; line-height: 1.7; }
+    .vnotice p + p { margin-top: 4px; }
+    .vgrid { display: grid; gap: 10px; }
+    .vgrid.kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 12px; }
+    .vgrid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .vgrid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .vgrid .gbox { margin: 0; min-width: 0; }
+    .vcard {
+      display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 12px;
+      border: 1px solid var(--line); background: linear-gradient(145deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
+      min-width: 0;
+    }
+    .vk { font-size: 13px; color: rgba(255,255,255,.5); }
+    .vv { font-size: 28px; line-height: 1.1; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .vs { font-size: 13px; color: rgba(255,255,255,.45); }
+    .vdelta { white-space: nowrap; }
+    .vdelta.up { color: #34d399; } .vdelta.down { color: #f87171; } .vdelta.flat { color: rgba(255,255,255,.45); }
+    .vhd { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+    .vhd h3 { margin: 0 !important; }
+    .vlegend { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: rgba(255,255,255,.55); flex-wrap: wrap; }
+    .vlegend i { width: 12px; height: 3px; border-radius: 3px; display: inline-block; margin-left: 8px; }
+    .lg-uv, .c-uv { background: #60a5fa; color: #60a5fa; }
+    .lg-pv, .c-pv { background: #f5c518; color: #f5c518; }
+    .lg-play, .c-play { background: #34d399; color: #34d399; }
+    .chart { width: 100%; overflow-x: auto; }
+    .chart svg { width: 100%; min-width: 620px; height: auto; display: block; }
+    .cline { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+    .cline.c-uv { stroke: #60a5fa; } .cline.c-pv { stroke: #f5c518; } .cline.c-play { stroke: #34d399; }
+    .cdot.c-uv { fill: #60a5fa; } .cdot.c-pv { fill: #f5c518; } .cdot.c-play { fill: #34d399; }
+    .cgrid { stroke: rgba(255,255,255,.08); stroke-width: 1; }
+    .clabel { fill: rgba(255,255,255,.4); font-size: 11px; }
+    .brow { display: grid; grid-template-columns: minmax(80px, 1.15fr) minmax(60px, 1.6fr) auto; gap: 8px; align-items: center; padding: 6px 0; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,.05); }
+    .brow:last-child { border-bottom: 0; }
+    .brow .bl { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgba(255,255,255,.75); }
+    .brow .bl a { color: rgba(255,255,255,.78); }
+    .brow .bl a:hover { color: var(--acc); }
+    .brow .bt { height: 7px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .brow .bt i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--acc), #fff3b0); opacity: .8; }
+    .brow b { color: #fff; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .brow b small { color: rgba(255,255,255,.45); font-weight: 500; }
+    .vtable { font-size: 13px; overflow-x: auto; }
+    .vtr { display: grid; grid-template-columns: 1.1fr 1.5fr .55fr .5fr; gap: 8px; align-items: center; padding: 7px 4px; border-bottom: 1px solid rgba(255,255,255,.06); min-width: 440px; }
+    .vtr.th { color: rgba(255,255,255,.42); font-weight: 600; }
+    .vtr b { color: #fff; font-weight: 700; overflow-wrap: anywhere; }
+    .vtr i { font-style: normal; color: rgba(255,255,255,.4); }
+    .vsub { margin: 14px 0 4px; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.5); }
+    .empty-s { padding: 12px 0; font-size: 13px; line-height: 1.7; color: rgba(255,255,255,.38); }
+    @media (max-width: 980px) {
+      .vgrid.kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .vgrid.two, .vgrid.three { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .vgrid.kpis { grid-template-columns: 1fr; }
+      .vv { font-size: 25px; }
+      .vcontrols .spacer { display: none; }
+    }
+  </style>
+</Base>

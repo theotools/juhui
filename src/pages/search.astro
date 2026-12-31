@@ -48,6 +48,7 @@ const kindChips: [string, string][] = [
      */
     import { streamAll, onRows, loadedFrom, posterOf, type Row } from '../lib/client-index';
     import { convert, initZh } from '../lib/zh';
+    import { track } from '../lib/track';
 
     const out = document.getElementById('out') as HTMLElement;
     const input = document.getElementById('q') as HTMLInputElement;
@@ -61,6 +62,8 @@ const kindChips: [string, string][] = [
     let timer: ReturnType<typeof setTimeout> | undefined;
     let run = 0;
     let term = '';
+    let trackedTerm = '';
+    const trackedEmpty = new Set<string>();
 
     /** 繁體 → 簡體（OpenCC 詞庫級，cache 住避免每塊 chunk 重複轉） */
     const convCache = new Map<string, string>();
@@ -189,6 +192,10 @@ const kindChips: [string, string][] = [
         `</div>`;
 
       if (!total) {
+        if (!live && !trackedEmpty.has(term)) {
+          trackedEmpty.add(term);
+          track('search_empty', { q: term.slice(0, 60) });
+        }
         out.innerHTML = `${head}<div class="empty">搵唔到「${term}」<br><span style="font-size: 13px">試下短啲嘅關鍵字</span></div>`;
         return;
       }
@@ -238,6 +245,11 @@ const kindChips: [string, string][] = [
         total = 0;
         return;
       }
+      const tq = q.slice(0, 60);
+      if (tq !== trackedTerm) {
+        trackedTerm = tq;
+        track('search', { q: tq });
+      }
       if (page === 1) out.innerHTML = '<div class="empty" style="padding:24px 16px">搜索緊…</div>';
 
       // OpenCC 係 lazy chunk：第一次搜尋先下載（之後 cached）
@@ -249,6 +261,11 @@ const kindChips: [string, string][] = [
           const hitsR = await remoteHits(convert(q, 'cn'));
           if (my !== run) return;
           total = hitsR.length;
+          if (total === 0 && !trackedEmpty.has(q.slice(0, 60))) {
+            const eq = q.slice(0, 60);
+            trackedEmpty.add(eq);
+            track('search_empty', { q: eq });
+          }
           const head = `<div class="sres">「<b>${q}</b>」共 <b>${total}</b> 個結果</div>`;
           out.innerHTML = total
             ? `${head}<div class="grid">${hitsR.map(cardHtml).join('')}</div>`
