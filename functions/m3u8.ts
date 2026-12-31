@@ -118,6 +118,13 @@ const DIRECT_TS_PATTERNS: RegExp[] = [
   /(^|\.)baisiweiting\.com$/i, // 虎牙 CDN
   /(^|\.)jisuts\.com$/i, // 極速 jisu（m3u8 由 Player 直連，TS 同樣 CORS * / 206）
   /^v\.fengbao15\.com$/i, // 巨量部分片（如《新聊齋》《豆腐媽媽》）segment；CF proxy 404、browser 直連 206 + ACAO *
+  /(^|\.)wujintsbf\.com$/i, // 無盡 gghhij CDN 嘅 segment host（直連 CORS 限我們 origin，Range 206）
+  /(^|\.)(?:[^.]*yzzy[^.]*|yyzy[^.]*|high\d+-playback|power34play|vvvip-plays\d+|vipzyk-video)\./i, // 1080zyk segments
+  /(^|\.)(?:[^.]+\.)?(?:lzcdn\d*|lzcdnv\d+|lzcdn\d+v\d+|cdnlz\d+|lz-cdn\d*|lzfile\d+|lzv\d+|lfthirtytwo|lz15uu)\.com$/i, // lzm3u8 segments
+  /(^|\.)(?:[^.]+\.)?(?:rstu6|tscjzy)\.com$/i, // snm3u8（索尼）segments（tscjzy CORS 限我們 origin）
+  /(^|\.)(?:[^.]+\.)?(?:ddbbffcdn|rrcdnbf\d+|bfllvip|baofeng\d+|bfeng\d+|b8bf|fengbao\d+)\.com$/i, // bfzym3u8 segments
+  /(^|\.)[^.]*bvvv[^.]*\.com$/i, // bfzym3u8 bvvv CDN segments
+  /(^|\.)(?:[^.]+\.)?(?:hhwenjian|xlzyd)\.com$/i, // hhyun／subyun segment hosts
 ];
 
 function isDirectTsHost(hostname: string): boolean {

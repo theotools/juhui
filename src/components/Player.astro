@@ -250,9 +250,26 @@ const payload = JSON.stringify(
 
     const proxied = (u: string, tsProxy = false) =>
       /^https?:/i.test(u) ? `/m3u8?u=${encodeURIComponent(u)}${tsProxy ? '&ts=proxy' : ''}` : u;
-    // 極速 vv.jisuzyv.com：CF proxy 出口對部分片會回 444，但 browser 直連 m3u8＋p.jisuts.com TS 都 CORS * / Range OK，
-    // 所以呢個 host 直接排先，proxy 做 fallback（其他 host 維持 proxy 優先避防盜鏈）。
-    const preferDirectPlaylist = (u: string) => /^https?:\/\/(?:[^/]+\.)*jisuzyv\.com\//i.test(u);
+    // 部分源 CDN 對 CF proxy 出口回 403/404/444/500，但 browser 直連 playlist + TS 都 CORS * / Range OK：
+    // 呢啲 host 直接排先，proxy 做 fallback（其他 host 維持 proxy 優先避防盜鏈）。
+    const DIRECT_PLAYLIST_PATTERNS: RegExp[] = [
+      /(^|\.)jisuzyv\.com$/i, // 極速
+      /(^|\.)gghhij\.com$/i, // 無盡 wjm3u8 CDN
+      /(^|\.)(?:[^.]*yzzy[^.]*|yyzy[^.]*|high\d+-playback|power34play|vvvip-plays\d+|vipzyk-video)\./i, // 1080zyk（優質）
+      /(^|\.)(?:[^.]+\.)?(?:lzcdn\d*|lzcdnv\d+|lzcdn\d+v\d+|cdnlz\d+|lz-cdn\d*|lzfile\d+|lzv\d+|lfthirtytwo|lz15uu)\.com$/i, // lzm3u8（量子）
+      /(^|\.)(?:[^.]+\.)?rstu6\.com$/i, // snm3u8（索尼）
+      /(^|\.)(?:[^.]+\.)?(?:ddbbffcdn|rrcdnbf\d+|bfllvip|baofeng\d+|bfeng\d+|b8bf|fengbao\d+)\.com$/i, // bfzym3u8（暴風）
+      /(^|\.)[^.]*bvvv[^.]*\.com$/i, // bfzym3u8（暴風 bvvv CDN）
+      /(^|\.)(?:[^.]+\.)?(?:gsuus|hhuus|xluuss|huyall|kuktxu)\.com$/i, // gsyun／hhyun／subyun／hym3u8
+    ];
+    const preferDirectPlaylist = (u: string) => {
+      try {
+        const h = new URL(u).hostname;
+        return DIRECT_PLAYLIST_PATTERNS.some((re) => re.test(h));
+      } catch {
+        return false;
+      }
+    };
     // 順序：proxy（whitelist TS 直連）→ proxy 全 TS（directTs 失敗 fallback）→ 原 URL 直連
     const candidates = (u: string) =>
       useProxy && !preferDirectPlaylist(u)
