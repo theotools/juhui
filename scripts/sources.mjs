@@ -213,6 +213,14 @@ export const sources = [
     id: 'mangguo',
     name: '芒果资源',
     api: 'https://caiji.mgzyapi.com/api.php/provide/vod/',
+    // 2026-12-31 實測：caiji 主域偶爾 timeout；mgzy1–5.tv 五個備份域全部 200、total 93473 同主域一致
+    apis: [
+      'https://mgzy1.tv/api.php/provide/vod/',
+      'https://mgzy2.tv/api.php/provide/vod/',
+      'https://mgzy3.tv/api.php/provide/vod/',
+      'https://mgzy4.tv/api.php/provide/vod/',
+      'https://mgzy5.tv/api.php/provide/vod/',
+    ],
     weight: 7,
     pages: 100,
     keep: true,
@@ -302,6 +310,8 @@ export const sources = [
     id: 'aidan',
     name: '艾旦资源',
     api: 'https://lovedan.net/api.php/provide/vod',
+    // 2026-12-31 實測：Cloudflare WAF 對 /api.php/provide/vod 回 403 "Sorry, you have been blocked"
+    // （www 首頁正常 200、換 UA/路徑/HTTP 都一樣；上游地域／機房 IP 封鎖，暫時冇官方 backup 域）
     weight: 7,
     pages: 60,
     keep: true,
