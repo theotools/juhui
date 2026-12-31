@@ -84,6 +84,9 @@ function spoofFor(target: URL): { referer: string; ua?: string } {
 const MIRRORS: { match: string; host: string }[] = [
   // 無盡 ppqrrs.com → adfg8.vip（2026-12-08 實測：sub playlist 由 403 變 200）
   { match: 'ppqrrs.com', host: 'adfg8.vip' },
+  // 巨量 jimaoys94.com 2026-12-31 起全部 playback 回 403 access_denied（4,852 條線受影響）；
+  // 同一 playback path 喺 jimaoys92.com／88／90／96 全部 200，改行 92 鏡像
+  { match: 'jimaoys94.com', host: 'jimaoys92.com' },
 ];
 
 /** 將 target 改寫做鏡像域（有的話） */
@@ -114,6 +117,7 @@ const DIRECT_TS_PATTERNS: RegExp[] = [
   /^gs\.gszyi\.com$/i, // 光速
   /(^|\.)baisiweiting\.com$/i, // 虎牙 CDN
   /(^|\.)jisuts\.com$/i, // 極速 jisu（m3u8 由 Player 直連，TS 同樣 CORS * / 206）
+  /^v\.fengbao15\.com$/i, // 巨量部分片（如《新聊齋》《豆腐媽媽》）segment；CF proxy 404、browser 直連 206 + ACAO *
 ];
 
 function isDirectTsHost(hostname: string): boolean {
