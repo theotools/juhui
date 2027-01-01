@@ -103,8 +103,8 @@ const YRS = [
 const STATES = ['全部', '连载中', '已完结'];
 ---
 <Base
-  title={`${meta.label}${page > 1 ? ` 第${page}页` : ''} — 剧汇 JUHUI`}
-  desc={`${meta.label}频道第 ${page} 页，共 ${all.length} 部作品，每日同步更新。`}
+  title={`${meta.label}${page > 1 ? ` 第${page}頁` : ''} — 劇匯 JUHUI`}
+  desc={`${meta.label}頻道第 ${page} 頁，共 ${all.length} 部作品，每日同步更新。`}
 >
   <Fragment slot="head">
     <link rel="canonical" href={new URL(href(page), site).href} />
@@ -118,8 +118,8 @@ const STATES = ['全部', '连载中', '已完结'];
   </Fragment>
 
   <div class="cathead">
-    <h1>{meta.label}频道{page > 1 && ` · 第 ${page} 页`}</h1>
-    <p>共 {all.length} 部作品 · 第 {page} / {totalPages} 页 · 支援简繁双语检索</p>
+    <h1>{meta.label}頻道{page > 1 && ` · 第 ${page} 頁`}</h1>
+    <p>共 {all.length} 部作品 · 第 {page} / {totalPages} 頁 · 支援簡繁雙語檢索</p>
   </div>
 
   {/* 追更速報（iKanPP 同款）：呢個分類最新更新嘅 12 部，片名＋集數／狀態 */}
@@ -139,12 +139,12 @@ const STATES = ['全部', '连载中', '已完结'];
 
   <div class="filters" data-filters>
     {([
-      ['type', '类型', GENRES],
-      ['region', '地区', meta.regions],
-      ['lang', '语言', LANGS],
+      ['type', '類型', GENRES],
+      ['region', '地區', meta.regions],
+      ['lang', '語言', LANGS],
       ['year', '年份', YRS],
-      ['quality', '画质', QUALITIES],
-      ['state', '状态', STATES],
+      ['quality', '畫質', QUALITIES],
+      ['state', '狀態', STATES],
     ] as [string, string, string[]][]).filter(([, , opts]) => opts.length > 1).map(
       ([facet, lab, opts]) => (
         <div class="frow" data-filter-row>
