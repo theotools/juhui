@@ -52,7 +52,7 @@ const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `�
       type="application/ld+json"
       set:html={ld(
         breadcrumb(site, [
-          ['首页', '/'],
+          ['首頁', '/'],
           [kindLabel, `/${item.kind}`],
           [item.name, `/title/${item.slug}`],
         ])
@@ -67,14 +67,14 @@ const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `�
   </Fragment>
 
   <div class="crumb">
-    <a href="/">首页</a><span>/</span>
+    <a href="/">首頁</a><span>/</span>
     <a href={`/${item.kind}`}>{kindLabel}</a><span>/</span>
     <span style="color:rgba(255,255,255,.7)">{item.name}</span>
   </div>
 
   <div class="tgrid">
     <div class="tposter">
-      <img src={posterUrl(item.poster, 'w500')} alt={item.name} onerror="this.style.visibility='hidden'" />
+      <img src={posterUrl(item.poster, 'w500')} alt={item.name} width="500" height="750" onerror="this.style.visibility='hidden'" />
     </div>
     <div class="tinfo">
       <h1 data-tw={item.nameTw || undefined}>{item.name}</h1>
@@ -85,7 +85,7 @@ const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `�
         <span>{item.genres.join(' · ')}</span>
         {item.status && <span class="pill">{item.status}</span>}
         {item.region && <span class="pill">{item.region}</span>}
-        <span class="pill">{maxEp > 1 ? `共 ${maxEp} 集` : '单集'}</span>
+        <span class="pill">{maxEp > 1 ? `共 ${maxEp} 集` : '單集'}</span>
       </div>
 
       <p class="syn">{item.synopsis || `${item.name} 高清線上看。`}</p>

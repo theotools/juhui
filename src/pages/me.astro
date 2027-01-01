@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="我的追剧 — 剧汇 JUHUI" desc="本機保存的追劇清單與觀看進度" noindex>
+<Base title="我的追劇 — 劇匯 JUHUI" desc="本機保存的追劇清單與觀看進度" noindex>
   <div class="cathead">
-    <h1>我的追剧</h1>
+    <h1>我的追劇</h1>
     <p>清單只存在你部機，唔會上傳 · <button id="clear" class="linkbtn">清空</button></p>
   </div>
 
@@ -63,7 +63,7 @@ import Base from '../layouts/Base.astro';
       if (!list.length) {
         out.innerHTML = `<div class="empty">
           <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
-          仲未有追劇<br><span style="font-size: 13px">喺任何卡片或播放頁撳「加入追剧」</span>
+          仲未有追劇<br><span style="font-size: 13px">喺任何卡片或播放頁撳「加入追劇」</span>
           <div style="margin-top:16px"><a class="watchbtn on" href="/tv" style="text-decoration:none;display:inline-flex">去搵片</a></div>
         </div>`;
         return;

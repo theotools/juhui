@@ -7,6 +7,7 @@
  *   3. 搵唔到名 → 404
  */
 import staticSlugs from '../_static-slugs.json';
+import { stripStaleSchema } from '../_seo';
 
 interface Env {
   ASSETS: Fetcher;
@@ -87,14 +88,23 @@ const renderMain = (name: string, rows: Row[], site: string) => {
   const filmo = [...rows].sort((a, b) => (b[2] || 0) - (a[2] || 0));
   const n = filmo.length;
 
+  const personUrl = `${site}/star/${encodeURIComponent(name)}`;
   const ld = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'ProfilePage',
     mainEntity: {
       '@type': 'Person',
       name,
-      url: `${site}/star/${encodeURIComponent(name)}`,
+      url: personUrl,
     },
+  }).replace(/</g, '\\u003c');
+  const bcLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '首頁', item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name, item: personUrl },
+    ],
   }).replace(/</g, '\\u003c');
 
   return `
@@ -115,7 +125,7 @@ const renderMain = (name: string, rows: Row[], site: string) => {
       <a class="cardlink" href="/title/${encodeURIComponent(slug)}" aria-label="${esc(tname)}${year ? `（${year}）` : ''} — 睇詳情">
         <span class="poster-wrap">
           <span class="ph"><span class="top"><span class="kind">${KIND_LABEL[kind] ?? '剧集'}</span><span class="yr">${year || ''}</span></span><span class="tt">${esc(tname)}</span></span>
-          <img src="${posterUrl(poster)}" alt="${esc(tname)}" loading="lazy" onerror="this.style.display='none'" />
+          <img src="${posterUrl(poster)}" alt="${esc(tname)}" width="342" height="513" loading="lazy" onerror="this.style.display='none'" />
           <span class="ov"><span class="badge">${esc(status)}</span><span class="t">${esc(tname)}</span><span class="r"><span>${year || ''}</span></span></span>
         </span>
         <span class="cap"><span class="n">${esc(tname)}</span><span class="y"><span>${year || ''}</span><span style="color:rgba(255,255,255,.42)">${KIND_LABEL[kind] ?? '剧集'}</span></span></span>
@@ -125,7 +135,8 @@ const renderMain = (name: string, rows: Row[], site: string) => {
       .join('')}
   </div>
 
-  <script type="application/ld+json">${ld}</script>`;
+  <script type="application/ld+json">${ld}</script>
+  <script type="application/ld+json">${bcLd}</script>`;
 };
 
 export const onRequest: PagesFunction<Env> = async (context) => {
@@ -140,7 +151,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   if (!s) return notFound(env);
   const main = renderMain(name, rows, url.origin);
 
-  let html = s
+  // 殼係第一個 static /watch/ 頁：清走佢嘅 TVSeries／VideoObject／Breadcrumb schema，
+  // 保留 WebSite／Organization，避免 43k 個 star 頁都漏出同一套無關劇集資料
+  let html = stripStaleSchema(s)
     .replace(/<title>.*?<\/title>/, `<title>${esc(name)} 演過嘅戲 — 全部作品線上看 — 劇匯 JUHUI</title>`)
     .replace(
       /<meta name="description" content="[^"]*"/,

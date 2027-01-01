@@ -53,7 +53,8 @@ const sub = related(item, 6);
   desc={item.synopsis}
   image={`${site}/img/ext?u=${encodeURIComponent(item.poster)}`}
   noindex
-  canonical={`${site}/title/${item.slug}`}
+  follow
+  canonical={`${site}/title/${encodeURIComponent(item.slug)}`}
 >
   <Fragment slot="head">
     <!-- iKanPP 模式：播放頁純 player 唔收錄，canonical 指向 title 型詳情頁（收錄主力） -->
@@ -63,7 +64,7 @@ const sub = related(item, 6);
       type="application/ld+json"
       set:html={ld(
         breadcrumb(site, [
-          ['首页', '/'],
+          ['首頁', '/'],
           [kindLabel, `/${item.kind}`],
           [item.name, `/title/${item.slug}`],
         ])
@@ -72,7 +73,7 @@ const sub = related(item, 6);
   </Fragment>
 
   <div class="crumb">
-    <a href="/">首页</a><span>/</span>
+    <a href="/">首頁</a><span>/</span>
     <a href={`/${item.kind}`}>{kindLabel}</a><span>/</span>
     <span style="color:rgba(255,255,255,.7)">{item.name}</span>
   </div>
@@ -231,7 +232,7 @@ const sub = related(item, 6);
       <div class="sidebox">
         <h3>相關推薦</h3>    {sub.map((r) => (
           <a class="sitem" href={`/title/${r.slug}`}>
-            <img src={posterUrl(r.poster)} alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
+            <img src={posterUrl(r.poster)} alt="" width="342" height="513" loading="lazy" onerror="this.style.visibility='hidden'" />
             <span class="m">
               <span class="t" data-tw={r.nameTw || undefined}>{r.name}</span>
               <span class="s">{r.year || ''} · {r.status}</span>

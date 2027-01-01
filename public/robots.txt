@@ -21,6 +21,7 @@ Allow: /
 Disallow: /search
 Disallow: /me
 Disallow: /live
+Disallow: /spin
 Disallow: /admin
 Disallow: /api/
 Disallow: /track

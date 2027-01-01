@@ -241,7 +241,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
 
   <div class="tgrid">
     <div class="tposter">
-      <img src="${posterUrl(t.poster, 'w500')}" alt="${esc(t.name)}" onerror="this.style.visibility='hidden'" />
+      <img src="${posterUrl(t.poster, 'w500')}" alt="${esc(t.name)}" width="500" height="750" onerror="this.style.visibility='hidden'" />
     </div>
     <div class="tinfo">
       <h1 data-tw="${esc(t.nameTw ?? '')}">${esc(t.name)}</h1>
@@ -251,7 +251,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
         <span>${esc((t.genres ?? []).join(' · '))}</span>
         ${t.status ? `<span class="pill">${esc(t.status)}</span>` : ''}
         ${t.region ? `<span class="pill">${esc(t.region)}</span>` : ''}
-        <span class="pill">${maxEp > 1 ? `共 ${maxEp} 集` : '单集'}</span>
+        <span class="pill">${maxEp > 1 ? `共 ${maxEp} 集` : '單集'}</span>
       </div>
       <p class="syn">${esc(t.synopsis || `${esc(t.name)} 高清線上看。`)}</p>
       ${t.introTw ? `<div class="guidebox"><h3>廣東話導睇</h3><p>${esc(t.introTw)}</p></div>` : ''}
@@ -265,9 +265,9 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
           立即播放
         </a>
-        <button class="watchbtn inline" aria-pressed="false" aria-label="追剧：${esc(t.name)}" title="加入追剧"
+        <button class="watchbtn inline" aria-pressed="false" aria-label="追劇：${esc(t.name)}" title="加入追劇"
           data-entry="${esc(JSON.stringify({ slug: t.slug, name: t.name, nameTw: t.nameTw || '', kind: t.kind, year: t.year, poster: t.poster, status: t.status, ep: 1 }))}">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>加入追剧</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>加入追劇</span>
         </button>
         <span class="tlines">${lines.length || 1} 條線路 · 免費高清</span>
       </div>
@@ -301,15 +301,15 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
         data-quality="${esc(r.quality ?? '')}">
         <a class="cardlink" href="/title/${encodeURIComponent(r.slug)}" aria-label="${esc(r.name)}${r.year ? `（${r.year}）` : ''} — 睇詳情">
           <span class="poster-wrap">
-            <span class="ph"><span class="top"><span class="kind">${KIND_LABEL[r.kind] ?? '剧集'}</span><span class="yr">${esc(r.year ?? '')}</span></span><span class="tt" data-tw="${esc(r.nameTw ?? '')}">${esc(r.name)}</span></span>
-            <img src="${posterUrl(r.poster)}" alt="${esc(r.name)}" loading="lazy" onerror="this.style.display='none'" />
+            <span class="ph"><span class="top"><span class="kind">${KIND_LABEL[r.kind] ?? '劇集'}</span><span class="yr">${esc(r.year ?? '')}</span></span><span class="tt" data-tw="${esc(r.nameTw ?? '')}">${esc(r.name)}</span></span>
+            <img src="${posterUrl(r.poster)}" alt="${esc(r.name)}" width="342" height="513" loading="lazy" onerror="this.style.display='none'" />
             <span class="ov"><span class="badge">${esc(r.status ?? '')}</span><span class="t" data-tw="${esc(r.nameTw ?? '')}">${esc(r.name)}</span>
               <span class="r"><span>${esc(r.year ?? '')}</span>${r.rating ? `<b>★ ${r.rating.toFixed(1)}</b>` : ''}</span>
             </span>
           </span>
           <span class="cap"><span class="n" data-tw="${esc(r.nameTw ?? '')}">${esc(r.name)}</span><span class="y"><span>${esc(r.year ?? '')}</span>${r.rating ? `<b>★ ${r.rating.toFixed(1)}</b>` : ''}</span></span>
         </a>
-        <button class="watchbtn card" data-entry="${esc(JSON.stringify({ slug: r.slug, name: r.name, nameTw: r.nameTw || '', kind: r.kind, year: r.year, poster: r.poster, status: r.status || '', ep: 1 }))}" data-variant="card" aria-pressed="false" aria-label="追剧：${esc(r.name)}" title="加入追剧"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>加入追剧</span></button>
+        <button class="watchbtn card" data-entry="${esc(JSON.stringify({ slug: r.slug, name: r.name, nameTw: r.nameTw || '', kind: r.kind, year: r.year, poster: r.poster, status: r.status || '', ep: 1 }))}" data-variant="card" aria-pressed="false" aria-label="追劇：${esc(r.name)}" title="加入追劇"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>加入追劇</span></button>
       </div>`
         )
         .join('')}

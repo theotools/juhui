@@ -133,7 +133,7 @@ const range = `${days[0].month}月${days[0].date}日 - ${days[6].month}月${days
                       <a class="wk-item" href={`/title/${t.slug}`}>
                         <span class="wk-poster">
                           {t.rating ? <em class="wk-rate">★ {Number(t.rating).toFixed(1)}</em> : null}
-                          <img src={posterUrl(t.poster, 'w185')} alt="" loading="lazy" onerror="this.style.display='none'" />
+                          <img src={posterUrl(t.poster, 'w185')} alt="" width="185" height="278" loading="lazy" onerror="this.style.display='none'" />
                         </span>
                         <span class="wk-info">
                           <b>{t.name}</b>

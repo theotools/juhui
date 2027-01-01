@@ -18,13 +18,13 @@ const payload = JSON.stringify({
   data-entry={payload}
   data-variant={variant}
   aria-pressed="false"
-  aria-label={`追剧：${item.name}`}
-  title="加入追剧"
+  aria-label={`追劇：${item.name}`}
+  title="加入追劇"
 >
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M12 5v14M5 12h14"></path>
   </svg>
-  <span>加入追剧</span>
+  <span>加入追劇</span>
 </button>
 
 <script>
@@ -41,7 +41,7 @@ const payload = JSON.stringify({
       b.setAttribute('aria-pressed', String(on));
       b.classList.toggle('on', on);
       const s = b.querySelector('span');
-      if (s) s.textContent = on ? '已加入' : '加入追剧';
+      if (s) s.textContent = on ? '已加入' : '加入追劇';
       b.querySelector('svg path')?.setAttribute('d', on ? 'M20 6 9 17l-5-5' : 'M12 5v14M5 12h14');
     };
 

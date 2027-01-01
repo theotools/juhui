@@ -94,13 +94,22 @@ const tabs = tabRegions;
 /** 首頁橫欄只擺頭幾張，否則片庫過千時整頁 HTML 會爆大 */
 const RAIL_N = 15;
 
+const site = Astro.site?.origin ?? 'https://juhuitv.app';
+const heroImage = heroes[0]
+  ? bannerOf(heroes[0])
+    ? new URL(bannerOf(heroes[0]), site).href
+    : new URL(posterUrl(heroes[0].poster, 'w780'), site).href
+  : undefined;
+
 /** 追劇更新提醒用：以前將全庫 slug→status 1.85 MB inline 落 HTML，
  *  而家改為「有追劇先 fetch lib/idx ??? status.json」—— 冇追劇嘅新訪客完全唔使下載。 */
 ---
 <Base
   title="劇匯 JUHUI — 熱播劇集、電影、短劇與動漫高清線上睇"
   desc={`劇匯 JUHUI 係港式繁體影視索引站：免費、免登入、零彈窗，收錄超過 ${Math.floor(catalog.length / 1000) * 1000}+ 部劇集、電影、短劇、動漫同綜藝，支援繁簡英搜尋、分類篩選同多線路播放。`}
+  image={heroImage}
 >
+  <h1 class="sr-only">劇匯 JUHUI — 熱播劇集、電影、短劇、動漫線上看</h1>
   {bannerOf(heroes[0] ?? { slug: '' }) && (
     <link slot="head" rel="preload" as="image" href={bannerOf(heroes[0])} fetchpriority="high" />
   )}
@@ -122,19 +131,21 @@ const RAIL_N = 15;
             class="bgimg heroimg"
             src={banner}
             alt={h.name}
+            width="1280"
+            height="720"
             loading={i === 0 ? 'eager' : 'lazy'}
             fetchpriority={i === 0 ? 'high' : 'auto'}
           />
         ) : (
           <>
             {/* fallback：採集源得豎版海報 — 模糊放大版做底 + 上面 contain 海報牌 */}
-            <img class="bgimg" src={posterUrl(h.poster, 'w342')} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'} />
-            <img class="fgimg" src={posterUrl(h.poster, 'w1280')} alt={h.name} loading={i === 0 ? 'eager' : 'lazy'} />
+            <img class="bgimg" src={posterUrl(h.poster, 'w342')} alt="" aria-hidden="true" width="342" height="513" loading={i === 0 ? 'eager' : 'lazy'} />
+            <img class="fgimg" src={posterUrl(h.poster, 'w1280')} alt={h.name} width="1280" height="1920" loading={i === 0 ? 'eager' : 'lazy'} />
           </>
         )}
         <div class="inner">
           <div class="hotag">
-            <i>—</i> 今日精选 · NO.{String(i + 1).padStart(2, '0')}
+            <i>—</i> 今日精選 · NO.{String(i + 1).padStart(2, '0')}
             {h.status ? <span class="hstatus">{h.status}</span> : null}
           </div>
           <div class="meta">
@@ -143,7 +154,7 @@ const RAIL_N = 15;
             <span>·</span>
             <span>{h.genres.slice(0, 3).join(' / ')}</span>
           </div>
-          <h1 data-tw={h.nameTw || undefined}>{h.name}</h1>
+          <h2 class="hero-title" data-tw={h.nameTw || undefined}>{h.name}</h2>
           <p>{h.synopsis}</p>
           <div class="acts">
             <a class="btn-play" href={`/watch/${h.slug}?ep=1`}>
@@ -155,7 +166,7 @@ const RAIL_N = 15;
                 <circle cx="12" cy="12" r="10"></circle>
                 <path d="M12 16v-4M12 8h.01"></path>
               </svg>
-              查看详情
+              查看詳情
             </a>
           </div>
         </div>
@@ -170,7 +181,7 @@ const RAIL_N = 15;
         </div>
         {heroes.slice(1, 4).map((r, k) => (
           <button class="uncard" data-go={k + 1} aria-label={"跳去 " + r.name}>
-            <img src={posterUrl(r.poster, 'w185')} alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
+            <img src={posterUrl(r.poster, 'w185')} alt="" width="185" height="278" loading="lazy" onerror="this.style.visibility='hidden'" />
             <span class="m">
               <span class="l">NO.{String(k + 2).padStart(2, '0')} · {r.year || ''} · <em>{r.rating ? `★ ${r.rating.toFixed(1)}` : ''}</em></span>
               <span class="n" data-tw={r.nameTw || undefined}>{r.name}</span>
@@ -206,24 +217,24 @@ const RAIL_N = 15;
   {/* 追劇更新提醒（client 比較 juhui_fav status 同 catalog 最新 status，有新集先顯示） */}
   <section class="sec" id="updSec" hidden>
     <div class="shd">
-      <h2><em>追紧嘅剧有更新</em></h2>
-      <a class="more" href="/me">我的追剧 ›</a>
+      <h2><em>追緊嘅劇有更新</em></h2>
+      <a class="more" href="/me">我的追劇 ›</a>
     </div>
     <div class="updlist" id="updList"></div>
   </section>
 
   <section class="sec" id="cwSec" hidden>
     <div class="shd">
-      <h2><em>继续观看</em></h2>
-      <a class="more" href="/me">我的追剧 ›</a>
+      <h2><em>繼續觀看</em></h2>
+      <a class="more" href="/me">我的追劇 ›</a>
     </div>
     <div class="rail" id="cwRail"></div>
   </section>
 
   <section class="sec" data-home-section="top10">
     <div class="shd">
-      <h2><em>全站 Top 10 热播榜</em></h2>
-      <a class="more" href="/rank">完整榜单 ›</a>
+      <h2><em>全站 Top 10 熱播榜</em></h2>
+      <a class="more" href="/rank">完整榜單 ›</a>
     </div>
     <Rail items={top10()} ranked />
   </section>
@@ -233,7 +244,7 @@ const RAIL_N = 15;
 
   <section class="sec" data-home-section="movie">
     <div class="shd">
-      <h2><em>精选电影</em></h2>
+      <h2><em>精選電影</em></h2>
       <a class="more" href="/movie">查看全部 ›</a>
     </div>
     <Rail items={curated(byKind('movie')).slice(0, RAIL_N)} />
@@ -241,7 +252,7 @@ const RAIL_N = 15;
 
   <section class="sec" data-hero-rail data-home-section="tv">
     <div class="shd">
-      <h2><em>热门剧集</em></h2>
+      <h2><em>熱門劇集</em></h2>
       <div class="tabs" id="railTabs">
         {tabs.map((x, i) => <button class={i === 0 ? 'on' : ''} data-region={x}>{x}</button>)}
       </div>
@@ -252,7 +263,7 @@ const RAIL_N = 15;
 
   <section class="sec" data-home-section="short">
     <div class="shd">
-      <h2><em>沉浸短剧</em></h2>
+      <h2><em>沉浸短劇</em></h2>
       <a class="more" href="/short">查看全部 ›</a>
     </div>
     <Rail items={curated(byKind('short')).slice(0, RAIL_N)} />
@@ -260,7 +271,7 @@ const RAIL_N = 15;
 
   <section class="sec" data-home-section="variety">
     <div class="shd">
-      <h2><em>下饭综艺</em></h2>
+      <h2><em>下飯綜藝</em></h2>
       <a class="more" href="/variety">查看全部 ›</a>
     </div>
     <Rail items={curated(byKind('variety')).slice(0, RAIL_N)} />
@@ -268,7 +279,7 @@ const RAIL_N = 15;
 
   <section class="sec" data-home-section="anime">
     <div class="shd">
-      <h2><em>热血动漫</em></h2>
+      <h2><em>熱血動漫</em></h2>
       <a class="more" href="/anime">查看全部 ›</a>
     </div>
     <Rail items={curated(byKind('anime')).slice(0, RAIL_N)} />
@@ -276,8 +287,8 @@ const RAIL_N = 15;
 
   <section class="sec" data-home-section="topic">
     <div class="shd">
-      <h2><em>精选主题片单</em></h2>
-      <a class="more" href="/topic">全部专题 ›</a>
+      <h2><em>精選主題片單</em></h2>
+      <a class="more" href="/topic">全部專題 ›</a>
     </div>
     <div class="tgrid2">
       {topics.map((t) => (
@@ -291,7 +302,7 @@ const RAIL_N = 15;
   </section>
 
   <div class="gbox">
-    <h3>热门题材探索</h3>
+    <h3>熱門題材探索</h3>
     <div class="glist">
       {genreChips.map(([g, n]) => (
         <a href={`/search?q=${encodeURIComponent(g)}`} title={`${n} 部`}>
@@ -343,7 +354,7 @@ const RAIL_N = 15;
           else n.removeAttribute('data-tw');
           n.textContent = document.documentElement.dataset.lang === 'tw' && tw
             ? tw
-            : t.dataset.name || t.querySelector('h1')?.textContent || '';
+            : t.dataset.name || t.querySelector('.hero-title')?.textContent || '';
         }
         c.setAttribute('aria-label', `跳去 ${t.dataset.name || ''}`);
         c.classList.remove('dim');
@@ -406,7 +417,7 @@ const RAIL_N = 15;
               <span class="poster-wrap">
                 <span class="ph"><span class="top"><span class="kind">${kind}</span><span class="yr">${e.year || ''}</span></span>
                   <span class="tt"${twAttr}>${name}</span></span>
-                <img src="${clientPoster(e.poster)}" alt="" loading="lazy" onerror="this.style.display='none'">
+                <img src="${clientPoster(e.poster)}" alt="" width="342" height="513" loading="lazy" onerror="this.style.display='none'">
                 <span class="ov"><span class="badge">第 ${e.ep || 1} 集 · ${fmtTime(e.t)}</span>
                   <span class="t"${twAttr}>${name}</span>
                   ${pct ? `<i class="cwbar" style="width:${pct}%"></i>` : ''}
@@ -488,7 +499,7 @@ const RAIL_N = 15;
               const name = convert(lang === 'tw' && u.nameTw ? u.nameTw : u.name, lang);
               const twAttr = u.nameTw ? ` data-tw="${esc2(u.nameTw)}"` : '';
               return `<a class="updrow" href="/watch/${esc2(u.slug)}?ep=${u.ep || 1}">
-                <img src="${clientPoster(u.poster)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+                <img src="${clientPoster(u.poster)}" alt="" width="342" height="513" loading="lazy" onerror="this.style.visibility='hidden'">
                 <span class="m">
                   <span class="t"${twAttr}>${name}</span>
                   <span class="s">${esc2(u.oldStatus)} → <b>${esc2(u.newStatus)}</b></span>

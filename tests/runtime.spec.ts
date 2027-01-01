@@ -39,7 +39,7 @@ test('分類頁篩選 / 排序即時生效', async ({ page }) => {
   expect(await page.locator('.grid > .card:visible').count()).toBe(total);
 
   // 排序：評分最高 → 第一張要係最高分
-  await page.locator('[data-sort="评分最高"]').click();
+  await page.locator('[data-sort="評分最高"]').click();
   const ratings = await page
     .locator('.grid > .card:visible')
     .evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.rating) || 0));

@@ -9,6 +9,8 @@ interface Props {
   title: string;
   desc?: string;
   noindex?: boolean;
+  /** noindex 頁仍然畀爬蟲跟連結（例如 /watch/ canonical 去 /title/） */
+  follow?: boolean;
   /** og:image／twitter:image 縮圖（絕對 URL）；無傳就用唔出（listing 頁冇圖冇壞處） */
   image?: string;
   /** 覆蓋預設 canonical（watch 播放頁指向 title 型詳情頁用） */
@@ -19,6 +21,7 @@ const {
   title,
   desc = '劇匯 JUHUI — 熱播劇集、電影、短劇與動漫高清線上睇',
   noindex = false,
+  follow = false,
   image,
   canonical,
 } = Astro.props;
@@ -68,7 +71,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
     <title>{pageTitle}</title>
     <meta name="description" content={pageDesc} />
     <meta name="theme-color" content="#000000" />
-    {noindex && <meta name="robots" content="noindex,nofollow" />}
+    {noindex && <meta name="robots" content={`noindex,${follow ? 'follow' : 'nofollow'}`} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -166,8 +169,8 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
 
     <footer>
       <div class="fb">
-        <span class="ic">剧</span>
-        <span>剧<span style="color:var(--acc)">汇</span></span>
+        <span class="ic">劇</span>
+        <span>劇<span style="color:var(--acc)">匯</span></span>
       </div>
       <p class="d">
         彙集陸劇、台劇、港劇、韓劇、美劇、院線電影、熱門短劇與日本動漫，支援簡體與繁體雙語檢索，1080P/4K

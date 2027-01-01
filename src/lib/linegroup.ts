@@ -21,18 +21,18 @@ export const isPreferred = (l: GroupableLine) => (l.weight ?? 5) >= 7;
 
 /** 線路名 → 靚名映射（採集源 raw 名太工程味，照 iKanPP 語感包裝） */
 const PRETTY: Record<string, string> = {
-  hym3u8: '4K极速',
-  huya: '4K极速',
-  jinyingm3u8: '高清专线',
-  jinying: '高清专线',
-  hnm3u8: '蓝光专线',
-  hongniu: '蓝光专线',
-  ffm3u8: '海外专线',
-  feifan: '海外专线',
-  bfzym3u8: '蓝光备用',
-  baofeng: '蓝光备用',
-  rym3u8: '如意线路',
-  ruyi: '如意线路',
+  hym3u8: '4K極速',
+  huya: '4K極速',
+  jinyingm3u8: '高清專線',
+  jinying: '高清專線',
+  hnm3u8: '藍光專線',
+  hongniu: '藍光專線',
+  ffm3u8: '海外專線',
+  feifan: '海外專線',
+  bfzym3u8: '藍光備用',
+  baofeng: '藍光備用',
+  rym3u8: '如意線路',
+  ruyi: '如意線路',
 };
 
 /** 包裝線路顯示名：hym3u8 → 4K极速、1080zyk → 1080zyk（冇 mapping 就去尾巴名） */

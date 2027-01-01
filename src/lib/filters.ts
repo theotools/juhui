@@ -65,11 +65,11 @@ function cardHit(card: HTMLElement, state: Record<string, string>): boolean {
     } else if (facet === 'quality') {
       if ((card.dataset.quality ?? '') !== value) return false;
     } else if (facet === 'state') {
-      // 狀態二元：連載中 = status 未含完結字眼；已完结相反
+      // 狀態二元：連載中 = status 未含完結字眼；已完結相反
       const st = norm(card.querySelector('.badge')?.textContent ?? '');
       const isEnd = /完|hd国语|hd國語|hd中字|正片/.test(st);
-      if (value === '连载中' && isEnd) return false;
-      if (value === '已完结' && !isEnd) return false;
+      if (value === '連載中' && isEnd) return false;
+      if (value === '已完結' && !isEnd) return false;
     }
   }
   return true;
@@ -119,7 +119,7 @@ export function bindFilters(opts: { grid?: string; count?: string; empty?: strin
     // 最新更新：真實 updatedAt → 年份 → 評分
     const updated = (c: HTMLElement) => Number(c.dataset.updated) || 0;
     const sorted = cards.sort((a, b) => {
-      if (key === '评分最高') return num(b, 'rating') - num(a, 'rating');
+      if (key === '評分最高') return num(b, 'rating') - num(a, 'rating');
       if (key === '最多播放') return num(b, 'views') - num(a, 'views');
       return updated(b) - updated(a) || num(b, 'year') - num(a, 'year') || num(b, 'rating') - num(a, 'rating');
     });

@@ -46,7 +46,7 @@ const tickers = [...all]
 const base = `/${kind}`;
 const href = (p: number) => (p === 1 ? base : `${base}/${p}`);
 
-const SORTS = ['最新更新', '评分最高', '最多播放'];
+const SORTS = ['最新更新', '評分最高', '最多播放'];
 /* ── iKanPP 式多維篩選 chips — 由本頻道實際片庫動態生成（唔會出空 chip）── */
 // 类型：全部類目按出現次數排序，取頭 22
 const genreCount = new Map<string, number>();
@@ -100,14 +100,13 @@ const YRS = [
   ...(all.some((t) => t.year < thisYear - 6) ? [String(thisYear - 7) + ' 及更早'] : []),
 ];
 // 状态：連載中／已完結 二元（由 status 文字推斷）
-const STATES = ['全部', '连载中', '已完结'];
+const STATES = ['全部', '連載中', '已完結'];
 ---
 <Base
   title={`${meta.label}${page > 1 ? ` 第${page}頁` : ''} — 劇匯 JUHUI`}
   desc={`${meta.label}頻道第 ${page} 頁，共 ${all.length} 部作品，每日同步更新。`}
 >
   <Fragment slot="head">
-    <link rel="canonical" href={new URL(href(page), site).href} />
     {page > 1 && <meta name="robots" content="noindex,follow" />}
     {page > 1 && <link rel="prev" href={new URL(href(page - 1), site).href} />}
     {page < totalPages && <link rel="next" href={new URL(href(page + 1), site).href} />}
@@ -183,9 +182,9 @@ const STATES = ['全部', '连载中', '已完结'];
   <Pager page={page} totalPages={totalPages} href={href} />
 
   <div class="gbox">
-    <h3>热门题材探索</h3>
+    <h3>熱門題材探索</h3>
     <div class="glist">
-      {['古装权谋', '悬疑犯罪', '科幻冒险', '都市甜宠', '日本新番'].map((g) => (
+      {['古裝權謀', '懸疑犯罪', '科幻冒險', '都市甜寵', '日本新番'].map((g) => (
         <a href={`/search?q=${encodeURIComponent(g)}`}>{g}</a>
       ))}
     </div>
@@ -217,9 +216,9 @@ const STATES = ['全部', '连载中', '已完结'];
       if (hitsAllEl) hitsAllEl.textContent = TOTAL.toLocaleString();
       if (cntLabel) cntLabel.innerHTML = `本頁顯示 <b id="cnt">${n}</b> 部`;
     };
-    const KIND: Record<string, string> = { tv: '剧集', movie: '电影', short: '短剧', anime: '动漫', variety: '综艺' };
+    const KIND: Record<string, string> = { tv: '劇集', movie: '電影', short: '短劇', anime: '動漫', variety: '綜藝' };
     const kindKey = location.pathname.split('/')[1] ?? '';
-    const KIND2: Record<string, string> = { 剧集: 'tv', 电影: 'movie', 短剧: 'short', 动漫: 'anime', 综艺: '综艺' };
+    const KIND2: Record<string, string> = { 劇集: 'tv', 電影: 'movie', 短劇: 'short', 動漫: 'anime', 綜藝: '綜藝' };
 
     /** facet chunk 緩存（同一頁面 session 內篩完又篩唔使重新下載） */
     // row 十三欄：[slug,name,year,region,genres,rating,status,poster,views,lang,quality,episodes,updatedAt]
@@ -300,8 +299,8 @@ const STATES = ['全部', '连载中', '已完结'];
           // 语言／画质／狀態（2026-12-17 iKanPP 多維版）
           if (state.lang && state.lang !== '全部' && !(x[9] ?? '').includes(state.lang)) return false;
           if (state.quality && state.quality !== '全部' && x[10] !== state.quality) return false;
-          if (state.state === '连载中' && isEnd(x[6] ?? '') && !(x[11] > 0 && /更新/.test(x[6] ?? ''))) return false;
-          if (state.state === '已完结' && !isEnd(x[6] ?? '')) return false;
+          if (state.state === '連載中' && isEnd(x[6] ?? '') && !(x[11] > 0 && /更新/.test(x[6] ?? ''))) return false;
+          if (state.state === '已完結' && !isEnd(x[6] ?? '')) return false;
           return true;
         });
       } else {
@@ -323,7 +322,7 @@ const STATES = ['全部', '连载中', '已完结'];
 
       // 排序都要跟：評分最高 / 最多播放 / 最新更新（updatedAt → 年份 → 評分）
       const num = (r: Row, i: number) => Number(r[i]) || 0;
-      if (sortKey === '评分最高') hits.sort((a, b) => num(b, 5) - num(a, 5));
+      if (sortKey === '評分最高') hits.sort((a, b) => num(b, 5) - num(a, 5));
       else if (sortKey === '最多播放') hits.sort((a, b) => num(b, 8) - num(a, 8) || num(b, 5) - num(a, 5));
       else hits.sort((a, b) => num(b, 12) - num(a, 12) || num(b, 2) - num(a, 2) || num(b, 5) - num(a, 5));
 
@@ -371,7 +370,7 @@ const STATES = ['全部', '连载中', '已完结'];
         const status = tr(h[6] ?? '');
         return `<a class="card" href="/title/${h[0]}" data-genres="${String(h[4] ?? '').replace(/"/g, '&quot;')}">
               <span class="poster-wrap"><span class="ph"><span class="top"><span class="yr">${h[2] || ''}</span></span></span>
-              <img src="${clientPoster(h[7])}" alt="" loading="lazy" onerror="this.style.display='none'">
+              <img src="${clientPoster(h[7])}" alt="" width="342" height="513" loading="lazy" onerror="this.style.display='none'">
               <span class="ov"><span class="badge">${status}</span><span class="t">${name}</span></span></span>
               <span class="cap"><span class="n">${name}</span><span class="y"><span>${h[2] || ''}</span><span style="color:rgba(255,255,255,.42)">${kindLabel}</span>${h[5] ? `<b>★ ${Number(h[5]).toFixed(1)}</b>` : ''}</span></span></a>`;
       };

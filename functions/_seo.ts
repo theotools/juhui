@@ -57,7 +57,8 @@ export function rewriteSeoHead(html: string, opts: SeoOpts): string {
   }
 
   if (opts.noindex) {
-    const robots = '<meta name="robots" content="noindex,nofollow">';
+    // 播放頁 noindex 但仍要 follow：等 Google 跟到 canonical /title/ 同內鏈
+    const robots = '<meta name="robots" content="noindex,follow">';
     if (/<meta name="robots" content="[^"]*"\s*\/?>/.test(out)) {
       out = out.replace(/<meta name="robots" content="[^"]*"\s*\/?>/, () => robots);
     } else {

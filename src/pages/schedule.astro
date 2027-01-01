@@ -66,7 +66,7 @@ const kindLabel = (k: string) =>
   <div class="schgrid">
     {todayList.map((t) => (
       <a class="sccard" href={`/title/${t.slug}`}>
-        <img src={posterUrl(t.poster, 'w342')} alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
+        <img src={posterUrl(t.poster, 'w342')} alt="" width="342" height="513" loading="lazy" onerror="this.style.visibility='hidden'" />
         <span class="tag">{updLabel(t)}</span>
         <span class="m"><b>{t.name}</b><i>{kindLabel(t.kind)} · {today.slice(5).replace('-', '-')}</i></span>
       </a>

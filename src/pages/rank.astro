@@ -41,7 +41,7 @@ const topMeta = Object.fromEntries(
     {top.map((c, i) => (
       <a class="rrow" href={`/title/${c.slug}`}>
         <span class="n">{i + 1}</span>
-        <img src={posterUrl(c.poster)} alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
+        <img src={posterUrl(c.poster)} alt="" width="342" height="513" loading="lazy" onerror="this.style.visibility='hidden'" />
         <span class="m">
           <span class="t">{c.name}</span>
           <span class="s">{KINDS[c.kind]?.label} · {c.year || ''} · {c.status}</span>

@@ -74,33 +74,33 @@ const payload = JSON.stringify(
 </div>
 
 <div class="lines">
-  <div class="lb">播放线路 <span class="lbcnt">{valid.length} 條</span></div>
-  <!-- 當前線路資訊卡（iKanPP 式）：當前線路名＋「卡頓？换一条」大掣 -->
+  <div class="lb">播放線路 <span class="lbcnt">{valid.length} 條</span></div>
+  <!-- 當前線路資訊卡（iKanPP 式）：當前線路名＋「卡頓？換一條」大掣 -->
   <div class="curline" id="curline">
     <div class="cl-meta">
-      <span class="lab">当前线路</span>
-      <span class="badge-ok" id="curBadge">官方直连</span>
+      <span class="lab">當前線路</span>
+      <span class="badge-ok" id="curBadge">官方直連</span>
       <b id="curName">—</b>
       <span class="ms-big" id="curMs"></span>
     </div>
     <div class="cl-acts">
       <button id="routeBtn" class="mini" title="切換直連 / 代理"><span id="routeTxt">代理</span></button>
-      <button id="switchBtn" title="播放卡顿？点这里立即切换下一条可用线路">⇄ 卡顿？换一条</button>
+      <button id="switchBtn" title="播放卡頓？點這裡立即切換下一條可用線路">⇄ 卡頓？換一條</button>
     </div>
   </div>
 
-  <!-- iKanPP 式分組：优选线路（官方直連 badge）／含广告·备用摺疊 -->
+  <!-- iKanPP 式分組：優選線路（官方直連 badge）／含廣告·備用摺疊 -->
   {prefLines.length > 0 && (
     <div class="lgroup">
       <div class="lghd">
-        <b>官方无广告线路</b>
-        <span class="cnt">{prefLines.length} 条</span>
+        <b>官方無廣告線路</b>
+        <span class="cnt">{prefLines.length} 條</span>
       </div>
       <div class="row" data-group="pref" id="prefRow">
         {prefLines.map((l) => (
           <button data-i={l.i} data-group="pref" title={l.rawName}>
             <span class="d"></span>{l.disp}
-            <span class={`tag${l.weight === undefined ? '' : ''}`}>官方直连</span>
+            <span class={`tag${l.weight === undefined ? '' : ''}`}>官方直連</span>
             <span class="ms" id={`ms${l.i}`}></span>
           </button>
         ))}
@@ -112,11 +112,11 @@ const payload = JSON.stringify(
     <details class="lgroup alt">
       <summary class="lghd">
         <span class="tri">▾</span>
-        <b>普通采集线路</b>
-        <span class="cnt">{altLines.length} 条</span>
-        <span class="tag-ad">含广告 · 备用</span>
+        <b>普通採集線路</b>
+        <span class="cnt">{altLines.length} 條</span>
+        <span class="tag-ad">含廣告 · 備用</span>
       </summary>
-      <p class="lg-note">来自互联网第三方采集源，部分含片头跑马灯广告。</p>
+      <p class="lg-note">來自互聯網第三方採集源，部分含片頭跑馬燈廣告。</p>
       <div class="row" data-group="alt" id="altRow">
         {altLines.map((l) => (
           <button data-i={l.i} data-group="alt" title={l.rawName}>
@@ -659,7 +659,7 @@ const payload = JSON.stringify(
       curName.textContent = l?.name ?? '—';
       // badge 語義：分組已定，優選組條線先出「官方直连」；備用組照實話「采集源」
       const b = btnOf(i);
-      if (curBadge) curBadge.textContent = b?.dataset.group === 'pref' ? '官方直连' : '采集备用';
+      if (curBadge) curBadge.textContent = b?.dataset.group === 'pref' ? '官方直連' : '採集備用';
       if (curMs) curMs.textContent = '';
     }
 

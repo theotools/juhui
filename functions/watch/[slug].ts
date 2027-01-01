@@ -158,12 +158,12 @@ const ranges = (maxEp: number) => {
 
 /** ── 線路分組（iKanPP 式）— 同 src/lib/linegroup.ts 同邏輯（Functions 唔 import src，內嵌）── */
 const PRETTY_LINE: Record<string, string> = {
-  hym3u8: '4K极速', huya: '4K极速',
-  jinyingm3u8: '高清专线', jinying: '高清专线',
-  hnm3u8: '蓝光专线', hongniu: '蓝光专线',
-  ffm3u8: '海外专线', feifan: '海外专线',
-  bfzym3u8: '蓝光备用', baofeng: '蓝光备用',
-  rym3u8: '如意线路', ruyi: '如意线路',
+  hym3u8: '4K極速', huya: '4K極速',
+  jinyingm3u8: '高清專線', jinying: '高清專線',
+  hnm3u8: '藍光專線', hongniu: '藍光專線',
+  ffm3u8: '海外專線', feifan: '海外專線',
+  bfzym3u8: '藍光備用', baofeng: '藍光備用',
+  rym3u8: '如意線路', ruyi: '如意線路',
 };
 const prettyLine = (raw: string) => {
   const k = String(raw ?? '').trim();
@@ -178,13 +178,13 @@ function renderLineGroups(all: Line[]) {
   const pref = idx.filter(({ l }) => isPrefLine(l));
   const alt = idx.filter(({ l }) => !isPrefLine(l));
   const chip = ({ l, i }: { l: Line; i: number }, tag: boolean) =>
-    `<button data-i="${i}" data-group="${tag ? 'pref' : 'alt'}" title="${esc(l.name)}"><span class="d"></span>${esc(prettyLine(l.name))}${tag ? '<span class="tag">官方直连</span>' : ''}<span class="ms" id="ms${i}"></span></button>`;
+    `<button data-i="${i}" data-group="${tag ? 'pref' : 'alt'}" title="${esc(l.name)}"><span class="d"></span>${esc(prettyLine(l.name))}${tag ? '<span class="tag">官方直連</span>' : ''}<span class="ms" id="ms${i}"></span></button>`;
   let out = '';
   if (pref.length) {
-    out += `<div class="lgroup"><div class="lghd"><b>官方无广告线路</b><span class="cnt">${pref.length} 条</span></div><div class="row" data-group="pref" id="prefRow">${pref.map((x) => chip(x, true)).join('')}</div></div>`;
+    out += `<div class="lgroup"><div class="lghd"><b>官方無廣告線路</b><span class="cnt">${pref.length} 條</span></div><div class="row" data-group="pref" id="prefRow">${pref.map((x) => chip(x, true)).join('')}</div></div>`;
   }
   if (alt.length) {
-    out += `<details class="lgroup alt"><summary class="lghd"><span class="tri">▾</span><b>普通采集线路</b><span class="cnt">${alt.length} 条</span><span class="tag-ad">含广告 · 备用</span></summary><p class="lg-note">来自互联网第三方采集源，部分含片头跑马灯广告。</p><div class="row" data-group="alt" id="altRow">${alt.map((x) => chip(x, false)).join('')}</div></details>`;
+    out += `<details class="lgroup alt"><summary class="lghd"><span class="tri">▾</span><b>普通採集線路</b><span class="cnt">${alt.length} 條</span><span class="tag-ad">含廣告 · 備用</span></summary><p class="lg-note">來自互聯網第三方採集源，部分含片頭跑馬燈廣告。</p><div class="row" data-group="alt" id="altRow">${alt.map((x) => chip(x, false)).join('')}</div></details>`;
   }
   return out;
 }
@@ -321,13 +321,13 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     <div class="curline" id="curline">
       <div class="cl-meta">
         <span class="lab">當前線路</span>
-        <span class="badge-ok" id="curBadge">官方直连</span>
+        <span class="badge-ok" id="curBadge">官方直連</span>
         <b id="curName">—</b>
         <span class="ms-big" id="curMs"></span>
       </div>
       <div class="cl-acts">
         <button id="routeBtn" class="mini" title="切換直連 / 代理"><span id="routeTxt">代理</span></button>
-        <button id="switchBtn" title="播放卡顿？点这里立即切换下一条可用线路">⇄ 卡顿？换一条</button>
+        <button id="switchBtn" title="播放卡頓？點這裡立即切換下一條可用線路">⇄ 卡頓？換一條</button>
       </div>
     </div>
     ${renderLineGroups(lines)}
@@ -348,9 +348,9 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
         ${t.introTw ? `<div class="guidebox"><h3>廣東話導睇</h3><p>${esc(t.introTw)}</p></div>` : ''}
         ${(t.faq ?? []).length ? `<div class="faqbox"><h3>常見問題</h3>${(t.faq ?? []).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>` : ''}
         <div class="wacts">
-          <button class="watchbtn inline" aria-pressed="false" aria-label="追剧：${esc(t.name)}" title="加入追剧"
+          <button class="watchbtn inline" aria-pressed="false" aria-label="追劇：${esc(t.name)}" title="加入追劇"
             data-entry="${esc(JSON.stringify({ slug: t.slug, name: t.name, nameTw: t.nameTw || '', kind: t.kind, year: t.year, poster: t.poster, status: t.status, ep: 1 }))}">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>加入追剧</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>加入追劇</span>
           </button>
           <button id="shareBtn">
             <svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v13M8 7l4-4 4 4"></path></svg>
@@ -398,7 +398,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
       <div class="sidebox">
         <h3>相關推薦</h3>
         ${rel.length ? rel.map((r) => `<a class="sitem" href="/title/${esc(r.slug)}">
-          <img src="${posterUrl(r.poster)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
+          <img src="${posterUrl(r.poster)}" alt="" width="342" height="513" loading="lazy" onerror="this.style.visibility='hidden'" />
           <span class="m"><span class="t" data-tw="${esc(r.nameTw ?? '')}">${esc(r.name)}</span>
           <span class="s">${esc(r.year ?? '')} · ${esc(r.status ?? '')}</span></span></a>`).join('') : ''}
       </div>
@@ -615,8 +615,8 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
           var nm = document.getElementById('curName');
           var bg = document.getElementById('curBadge');
           var ms = document.getElementById('curMs');
-          if (nm) nm.textContent = (on.textContent || '').replace('官方直连', '').trim();
-          if (bg) bg.textContent = on.dataset.group === 'pref' ? '官方直连' : '采集备用';
+          if (nm) nm.textContent = (on.textContent || '').replace('官方直連', '').trim();
+          if (bg) bg.textContent = on.dataset.group === 'pref' ? '官方直連' : '採集備用';
           if (ms) ms.textContent = '';
         }
         document.querySelector('.lines')?.addEventListener('click', function (e) {

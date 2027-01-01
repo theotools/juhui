@@ -31,6 +31,8 @@ const kindLabel = KINDS[item.kind]?.label ?? '剧集';
       <img
         src={posterUrl(item.poster)}
         alt={item.name}
+        width="342"
+        height="513"
         loading={lazy ? 'lazy' : 'eager'}
         onerror="this.style.display='none'"
       />
