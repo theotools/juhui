@@ -275,7 +275,8 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
       // 記住用戶選擇：第一次入站跟返 localStorage，之後每次換頁都重新套用
       const boot = storedLang();
       paint(boot);
-      if (boot === 'tw') void applyLang('tw');
+      // SSR 而家預設輸出繁體；無論用戶揀 tw 或 cn 都要套用一次（cn 要用 tw2cn 轉返簡體）
+      void applyLang(boot);
 
       langBtn?.addEventListener('click', () => {
         const next: Lang = current() === 'tw' ? 'cn' : 'tw';
