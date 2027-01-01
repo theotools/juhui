@@ -849,7 +849,8 @@ a.card:hover { transform: translateY(-4px); }
   padding: 20px 16px 0; align-items: start;
 }
 .tposter img {
-  width: 100%; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .08);
+  width: 100%; height: auto; aspect-ratio: 2/3; object-fit: cover;
+  border-radius: 14px; border: 1px solid rgba(255, 255, 255, .08);
   background: #18181b; display: block;
 }
 .tinfo { min-width: 0; }

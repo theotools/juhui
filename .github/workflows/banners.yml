@@ -1,9 +1,9 @@
 name: hero-banners
 
-# 每週更新首頁 hero 橫向 banner（Douban 劇照優先，冇就由第一集影片抽幀）。
-# 只會更新 public/hero/*.webp 同 src/data/hero-banners.json，失敗唔影響站。
+# 每日更新首頁 hero 橫向 banner（Douban 劇照優先，冇就由第一集影片抽幀）。
+# 已有 banner 會保留，只補新 hero 候選；只會更新 public/hero/*.webp 同 src/data/hero-banners.json。
 on:
-  schedule: [{ cron: '0 20 * * 0' }] # 逢星期日 20:00 UTC（香港星期一 04:00）
+  schedule: [{ cron: '0 20 * * *' }] # 每日 20:00 UTC（香港翌日 04:00）
   workflow_dispatch:
 
 concurrency: { group: 'hero-banners', cancel-in-progress: true }
@@ -44,7 +44,7 @@ jobs:
       - name: 產生 hero banners
         run: node scripts/hero-banners.mjs
         env:
-          HERO_BANNERS: '20'
+          HERO_BANNERS: '30'
           SITE_URL: ${{ vars.SITE_URL || 'https://juhuitv.app' }}
 
       - name: Commit banners

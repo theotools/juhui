@@ -202,13 +202,26 @@ export const curated = (list: Title[]) => {
 export const newest = (limit = 24) =>
   [...catalog].sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0) || b.year - a.year).slice(0, limit);
 
-export const top10 = () => [
-  ...curated(byKind('tv')).slice(0, 3),
-  ...curated(byKind('short')).slice(0, 2),
-  ...curated(byKind('movie')).slice(0, 2),
-  ...curated(byKind('anime')).slice(0, 2),
-  ...curated(byKind('variety')).slice(0, 1),
-];
+/** 首頁熱度分：以真實 views／健康線路／集數／連載狀態／評分計，唔再靠 seed 插入順序 */
+const hotScore = (t: Title) => {
+  const alive = (t.lines ?? []).filter((l) => l.health !== 'dead' && l.episodes?.length).length;
+  if (!alive) return 0;
+  const eps = Math.min(24, t.episodes ?? 1);
+  const airing = !/(完結|完结|已完结|已完結|HD国语版|HD國語版|HD中字|正片)$/.test(t.status ?? '') ? 1 : 0;
+  const views = Math.max(0, t.views ?? 0);
+  return Math.min(1500, views / 100) + alive * 12 + eps + airing * 80 + (t.rating ?? 0) * 10;
+};
+
+export const top10 = () =>
+  curated(catalog)
+    .map((t) => ({ t, s: hotScore(t), u: t.updatedAt ?? 0 }))
+    .filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s || b.u - a.u || (b.t.rating ?? 0) - (a.t.rating ?? 0))
+    .slice(0, 10)
+    .map((x) => x.t);
+
+/** 首頁各 kind rail：按更新／年份／評分排序後再過濾，避免永遠只出 seed 頭幾套 */
+export const curatedFresh = (kind: Kind | string) => curated(byKindFresh(kind));
 
 /** 相關推薦：以前係「同 kind 頭 N 部」——兩部唔同劇會推到一樣嘅片。
  *  而家按「同題材 3 分／同地區 2 分／同年 1 分／同 kind 1 分」評分，只留 2 分以上，

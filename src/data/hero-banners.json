@@ -78,5 +78,15 @@
     "src": "/hero/a5f1f21b9d.webp",
     "source": "frame",
     "at": "2026-12-27"
+  },
+  "八尾-2026": {
+    "src": "/hero/2109fb260a.webp",
+    "source": "douban",
+    "at": "2027-01-01"
+  },
+  "罗摩衍那-传奇崛起-2026": {
+    "src": "/hero/f1528b16ba.webp",
+    "source": "douban",
+    "at": "2027-01-01"
   }
 }

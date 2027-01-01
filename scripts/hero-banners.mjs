@@ -20,6 +20,7 @@ import { spawn } from 'node:child_process';
 import { createHash, createDecipheriv } from 'node:crypto';
 import path from 'node:path';
 import sharp from 'sharp';
+import { loadTitleMeta, applyTitleMeta } from './title-meta.mjs';
 
 const LIB = 'src/data/generated/library.json';
 const OUT_DIR = 'public/hero';
@@ -27,7 +28,7 @@ const MANIFEST = 'src/data/hero-banners.json';
 const SITE = (process.env.SITE_URL || 'https://juhuitv.app').replace(/\/$/, '');
 const MAX = Math.max(1, Math.min(40, Number(process.env.HERO_BANNERS ?? 20) || 20));
 const FORCE = process.env.FORCE === '1';
-const ONLY = String(process.env.HERO_SLUG || '').trim();
+const ONLY = String(process.env.HERO_SLUGS ?? process.env.HERO_SLUG ?? '').trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36';
 
@@ -42,6 +43,8 @@ if (!lib.length) {
   console.log('library.json 係空，跳過 hero-banners');
   process.exit(0);
 }
+// 同 index.astro 一樣：套用 title-meta 補 rating／genres，否則新片冇 rating 會被 heroOk 篩走
+lib = applyTitleMeta(lib, await loadTitleMeta());
 
 /* ---------- 揀候選：同 index.astro 一樣嘅 heroOk + heatScore，各 kind 平衡 ---------- */
 const thisYear = new Date().getFullYear();
@@ -49,8 +52,8 @@ const yMin = thisYear - 6;
 const heroOk = (t) => {
   if (!t.poster || t.year < yMin || t.year > thisYear) return false;
   if ((t.rating ?? 0) < 7 || (t.rating ?? 0) > 9.5) return false;
-  if (/预告|花絮|彩蛋|幕后|拍摄特辑|先导/.test(t.name)) return false;
-  if (t.name.trim().length < 2 || /合集|抢先|先行版|无修|连载中$/.test(t.name)) return false;
+  if (/预告|預告|花絮|彩蛋|幕后|幕後|拍摄特辑|拍攝特輯|先导|先導/.test(t.name)) return false;
+  if (t.name.trim().length < 2 || /合集|抢先|搶先|先行版|无修|無修|连载中$|連載中$/.test(t.name)) return false;
   const realLines = (t.lines ?? []).filter((l) => l.health !== 'dead' && l.episodes?.length);
   if (!realLines.length) return false;
   if (!realLines.some((l) => !!l.episodes[0]?.url)) return false;
@@ -62,7 +65,7 @@ const heroOk = (t) => {
 const heatScore = (t) => {
   const lines = (t.lines ?? []).filter((l) => l.health !== 'dead').length;
   const eps = Math.min(24, t.episodes ?? 1);
-  const airing = !/(完结|已完结|HD国语版|HD中字|片)$/.test(t.status ?? '') ? 200 : 0;
+  const airing = !/(完結|完结|已完结|已完結|HD国语版|HD國語版|HD中字|正片)$/.test(t.status ?? '') ? 200 : 0;
   return lines * 10 + Math.round((t.views ?? 0) / 500) + eps + airing;
 };
 const byHeat = lib.filter(heroOk).sort(
@@ -85,7 +88,10 @@ for (let i = 0; i < 8; i++) {
     }
   }
 }
-const candidates = ONLY ? queue.filter((t) => t.slug === ONLY) : queue;
+const onlyList = ONLY.split(',').map((s) => s.trim()).filter(Boolean);
+const libBySlug = new Map(lib.map((t) => [t.slug, t]));
+const candidates = onlyList.length ? onlyList.map((s) => libBySlug.get(s)).filter(Boolean) : queue;
+const maxMake = onlyList.length ? onlyList.length : MAX;
 
 /* ---------- 小工具 ---------- */
 const proxied = (u) => `${SITE}/m3u8?u=${encodeURIComponent(u)}`;
@@ -448,10 +454,14 @@ try {
   prev = JSON.parse(await readFile(MANIFEST, 'utf8'));
 } catch {}
 
+// 保留舊有 banner（檔案仍在），避免每日 incremental run 清走唔喺今輪 queue 嘅 hero 圖
 const next = {};
+for (const [slug, v] of Object.entries(prev)) {
+  if (v?.src && (await exists(path.join(OUT_DIR, path.basename(v.src))))) next[slug] = v;
+}
 let made = 0;
 for (const t of candidates) {
-  if (made >= MAX) break;
+  if (made >= maxMake) break;
   const hash = createHash('sha1').update(t.slug).digest('hex').slice(0, 10);
   const file = `${hash}.webp`;
   const outFile = path.join(OUT_DIR, file);

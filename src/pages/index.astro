@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Rail from '../components/Rail.astro';
 import AdSlot from '../components/AdSlot.astro';
 import WeeklySchedule from '../components/WeeklySchedule.astro';
-import { byKind, top10, posterUrl, newest, catalog, curated } from '../data/library';
+import { byKind, top10, posterUrl, newest, catalog, curated, curatedFresh } from '../data/library';
 import { topics } from '../data/topics';
 import heroBannerMap from '../data/hero-banners.json';
 
@@ -247,7 +247,7 @@ const heroImage = heroes[0]
       <h2><em>精選電影</em></h2>
       <a class="more" href="/movie">查看全部 ›</a>
     </div>
-    <Rail items={curated(byKind('movie')).slice(0, RAIL_N)} />
+    <Rail items={curatedFresh('movie').slice(0, RAIL_N)} />
   </section>
 
   <section class="sec" data-hero-rail data-home-section="tv">
@@ -266,7 +266,7 @@ const heroImage = heroes[0]
       <h2><em>沉浸短劇</em></h2>
       <a class="more" href="/short">查看全部 ›</a>
     </div>
-    <Rail items={curated(byKind('short')).slice(0, RAIL_N)} />
+    <Rail items={curatedFresh('short').slice(0, RAIL_N)} />
   </section>
 
   <section class="sec" data-home-section="variety">
@@ -274,7 +274,7 @@ const heroImage = heroes[0]
       <h2><em>下飯綜藝</em></h2>
       <a class="more" href="/variety">查看全部 ›</a>
     </div>
-    <Rail items={curated(byKind('variety')).slice(0, RAIL_N)} />
+    <Rail items={curatedFresh('variety').slice(0, RAIL_N)} />
   </section>
 
   <section class="sec" data-home-section="anime">
@@ -282,7 +282,7 @@ const heroImage = heroes[0]
       <h2><em>熱血動漫</em></h2>
       <a class="more" href="/anime">查看全部 ›</a>
     </div>
-    <Rail items={curated(byKind('anime')).slice(0, RAIL_N)} />
+    <Rail items={curatedFresh('anime').slice(0, RAIL_N)} />
   </section>
 
   <section class="sec" data-home-section="topic">
