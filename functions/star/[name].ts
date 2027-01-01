@@ -153,13 +153,20 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
   // 殼係第一個 static /watch/ 頁：清走佢嘅 TVSeries／VideoObject／Breadcrumb schema，
   // 保留 WebSite／Organization，避免 43k 個 star 頁都漏出同一套無關劇集資料
+  const pageTitle = `${name} 演過嘅戲 — 全部作品線上看 — 劇匯 JUHUI`;
+  const pageDesc = `${name} 參與演出／執導嘅作品共 ${rows.length} 部，全部免費高清線上看：${rows.slice(0, 4).map((r) => r[1]).join('、')} 等。`;
+  const personUrl = `${url.origin}/star/${encodeURIComponent(name)}`;
+  const poster = rows.find((r) => r[4])?.[4] ?? '';
+  const ogImage = poster ? `${url.origin}${posterUrl(poster, 'w500')}` : '';
   let html = stripStaleSchema(s)
-    .replace(/<title>.*?<\/title>/, `<title>${esc(name)} 演過嘅戲 — 全部作品線上看 — 劇匯 JUHUI</title>`)
-    .replace(
-      /<meta name="description" content="[^"]*"/,
-      `<meta name="description" content="${esc(name)} 參與演出／執導嘅作品共 ${rows.length} 部，全部免費高清線上看：${esc(rows.slice(0, 4).map((r) => r[1]).join('、'))} 等。"`
-    )
-    .replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${url.origin}/star/${encodeURIComponent(name)}"`)
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(pageTitle)}</title>`)
+    .replace(/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${esc(pageDesc)}">`)
+    .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${personUrl}">`)
+    .replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${esc(pageTitle)}">`)
+    .replace(/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${esc(pageDesc)}">`)
+    .replace(/<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${personUrl}">`)
+    .replace(/<meta property="og:image" content="[^"]*"\s*\/?>\s*/g, ogImage ? `<meta property="og:image" content="${esc(ogImage)}">\n` : '')
+    .replace(/<meta name="twitter:image" content="[^"]*"\s*\/?>\s*/g, ogImage ? `<meta name="twitter:image" content="${esc(ogImage)}">\n` : '')
     // 殼係 /watch/ 頁（本身 noindex）→ 要覆蓋返 robots；≥3 部作品先 index，2 部作品 thin 頁 noindex,follow
     .replace(
       /<meta name="robots" content="[^"]*"\s*\/?>/,
