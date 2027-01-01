@@ -24,13 +24,13 @@ test('分類頁篩選 / 排序即時生效', async ({ page }) => {
   const cards = page.locator('.grid > .card');
   const total = await cards.count();
 
-  // 揀「悬疑」→ 全庫 facet crossGrid 出結果（預設繁體，用 data-value 避免文字轉換影響）
-  await page.locator('[data-facet="type"][data-value="悬疑"]').click();
+  // 揀「懸疑」→ 全庫 facet crossGrid 出結果（SSR 已轉繁體，data-value 都係繁體）
+  await page.locator('[data-facet="type"][data-value="懸疑"]').click();
   const shown = page.locator('.grid > .card:visible');
   await expect(shown.first()).toBeVisible({ timeout: 10_000 });
   expect(await shown.count()).toBeGreaterThan(0);
   for (const g of await shown.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.genres))) {
-    expect(g).toContain('悬疑');
+    expect(g).toContain('懸疑');
   }
 
   // 揀「全部」→ 還原本頁 24 張
@@ -283,8 +283,8 @@ test('分類頁篩選：顯示全庫命中數＋crossGrid 全庫結果，可還�
   const totalText = (await page.locator('#hitsAll').innerText()).replace(/[^\d]/g, '');
   expect(Number(totalText)).toBeGreaterThan(24);
   const chip =
-    (await page.locator('[data-facet="type"][data-value="剧情"]').count())
-      ? page.locator('[data-facet="type"][data-value="剧情"]')
+    (await page.locator('[data-facet="type"][data-value="劇情"]').count())
+      ? page.locator('[data-facet="type"][data-value="劇情"]')
       : page.locator('[data-facet="type"]').nth(1);
   await chip.click();
   await expect(page.locator('#crossGrid')).toBeVisible({ timeout: 10_000 });
