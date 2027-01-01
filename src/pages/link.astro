@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import { ld, breadcrumb } from '../lib/jsonld';
+
+const site = Astro.site?.origin ?? 'https://juhuitv.app';
+const snippet = `<a href="${site}/" title="劇匯 JUHUI — 港式繁體影視索引站" target="_blank" rel="noopener">劇匯 JUHUI</a>`;
+const badgeSnippet = `<a href="${site}/" target="_blank" rel="noopener"><img src="${site}/badge.svg" alt="劇匯 JUHUI — 港式繁體影視索引站" width="240" height="64" loading="lazy" /></a>`;
+---
+<Base
+  title="品牌與引用 — 劇匯 JUHUI"
+  desc="劇匯 JUHUI 品牌資料、官方網址、logo／badge 同可直接複製嘅引用連結代碼，歡迎影視導航、部落格同工具站收錄。"
+  canonical={`${site}/link/`}
+>
+  <Fragment slot="head">
+    <script
+      type="application/ld+json"
+      set:html={ld(
+        breadcrumb(site, [
+          ['首頁', '/'],
+          ['品牌與引用', '/link'],
+        ])
+      )}
+    />
+  </Fragment>
+
+  <div class="crumb">
+    <a href="/">首頁</a><span>/</span>
+    <span style="color:rgba(255,255,255,.7)">品牌與引用</span>
+  </div>
+
+  <div class="rhead">
+    <h1>品牌與引用</h1>
+    <p>歡迎影視導航、部落格、工具站同 AI 搜尋引用劇匯 JUHUI。以下資料可以直接複製。</p>
+  </div>
+
+  <div class="wrap" style="display:grid;gap:14px;padding-bottom:28px">
+    <div class="updbox">
+      <h3>官方資料</h3>
+      <p class="updhead">名稱：<b>劇匯 JUHUI</b><br />官方網址：<a href="https://juhuitv.app" style="color:var(--acc)">https://juhuitv.app</a><br />一句介紹：港式繁體影視索引站，免費、免登入、零彈窗，整理劇集、電影、短劇、動漫同綜藝播放連結。</p>
+    </div>
+
+    <div class="updbox">
+      <h3>文字連結代碼</h3>
+      <p class="syn" style="margin-bottom:8px">複製下面 HTML 貼到網站側欄、友鏈或文章：</p>
+      <pre class="ta" style="white-space:pre-wrap;overflow:auto;margin:0" id="snippet">{snippet}</pre>
+      <button class="watchbtn inline" type="button" id="copyBtn" data-copy={snippet} style="margin-top:10px">複製連結代碼</button>
+      <span id="copyMsg" style="margin-left:8px;font-size:13px;color:var(--acc)"></span>
+    </div>
+
+    <div class="updbox">
+      <h3>Badge 圖片</h3>
+      <p class="syn" style="margin-bottom:10px">可直接使用我哋嘅 SVG badge：</p>
+      <img src="/badge.svg" alt="劇匯 JUHUI badge" width="240" height="64" style="max-width:100%;height:auto" />
+      <pre class="ta" style="white-space:pre-wrap;overflow:auto;margin:10px 0 0" id="badgeSnippet">{badgeSnippet}</pre>
+      <button class="watchbtn inline" type="button" id="copyBadgeBtn" data-copy={badgeSnippet} style="margin-top:10px">複製 Badge 代碼</button>
+    </div>
+
+    <div class="updbox">
+      <h3>收錄／合作</h3>
+      <p class="updhead">想收錄劇匯、交換友鏈或查詢廣告版位，可以電郵 <a href="mailto:hello@juhuitv.app" style="color:var(--acc)">hello@juhuitv.app</a> 或經 Telegram <a href="https://t.me/juhuitvapp" target="_blank" rel="noopener" style="color:var(--acc)">@juhuitvapp</a> 聯絡。</p>
+    </div>
+  </div>
+
+  <script>
+    const bindCopy = (btnId: string, msgId: string) => {
+      const btn = document.getElementById(btnId) as HTMLButtonElement | null;
+      const msg = document.getElementById(msgId) as HTMLElement | null;
+      btn?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+          if (msg) msg.textContent = '已複製 ✓';
+        } catch {
+          if (msg) msg.textContent = '請手動複製上面代碼';
+        }
+        setTimeout(() => { if (msg) msg.textContent = ''; }, 2200);
+      });
+    };
+    bindCopy('copyBtn', 'copyMsg');
+    const badgeBtn = document.getElementById('copyBadgeBtn');
+    badgeBtn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(badgeBtn.getAttribute('data-copy') ?? '');
+        badgeBtn.textContent = '已複製 ✓';
+      } catch {
+        badgeBtn.textContent = '請手動複製上面代碼';
+      }
+      setTimeout(() => { badgeBtn.textContent = '複製 Badge 代碼'; }, 2200);
+    });
+  </script>
+</Base>

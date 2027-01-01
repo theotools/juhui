@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="64" viewBox="0 0 240 64" role="img" aria-label="劇匯 JUHUI — 港式繁體影視索引站">
+  <rect width="240" height="64" rx="12" fill="#0E0E11"/>
+  <rect x="1" y="1" width="238" height="62" rx="11" fill="none" stroke="#D49406" stroke-opacity=".55"/>
+  <rect x="12" y="12" width="40" height="40" rx="10" fill="#17171b"/>
+  <path d="M24 20h6v24h-3a3 3 0 0 1-3-3z" fill="#D49406"/>
+  <path d="M24 44l6-6h18v6z" fill="#FFD64F"/>
+  <path d="M42 28l6 4-6 4z" fill="#FFFDF5"/>
+  <text x="64" y="29" fill="#FFD64F" font-family="system-ui, -apple-system, 'PingFang HK', 'Microsoft JhengHei', sans-serif" font-size="17" font-weight="800">劇匯 JUHUI</text>
+  <text x="64" y="47" fill="#cfcfd6" font-family="system-ui, -apple-system, 'PingFang HK', 'Microsoft JhengHei', sans-serif" font-size="11">港式繁體影視索引站 · 免費免登入</text>
+</svg>

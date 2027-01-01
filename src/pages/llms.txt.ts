@@ -45,6 +45,8 @@ const body = `# 劇匯 JUHUI
 - 片庫 API 與代建站：${SITE}/services/
 - 合作與廣告：${SITE}/advertise/
 - 版權合規與 DMCA：${SITE}/dmca/
+- 品牌與引用（badge／連結代碼）：${SITE}/link/
+- 品牌 JSON：${SITE}/brand.json
 - RSS：${SITE}/feed.xml
 - Sitemap：${SITE}/sitemap-index.xml
 

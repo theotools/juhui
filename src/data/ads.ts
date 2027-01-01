@@ -82,30 +82,26 @@ export const ads: {
       cta: '攞 75% 折扣',
     },
   ],
-  // 側欄第二張：同 watchSide 並排，做 A/B 比較。
-  // 有第二間 VPN／贊助商 link 就換走下面張自家招租卡（保持 utm_campaign=watchSide2）。
+  // 側欄第二張：同一 NordVPN affiliate，不同角度／UTM 做 A/B（所有外連都係真 affiliate，唔再放自家招租卡）
   watchSide2: [
     {
       kind: 'card',
-      link: utm('/advertise', 'watchSide2'),
-      label: '播放頁側欄第二格招租 — 同第一格並排，適合同類比較',
-      title: '呢格招租',
-      desc: '同 NordVPN 並排，適合 VPN／播放器／影視 App 做 A/B。每月 USD 50。',
-      cta: '睇版位報價',
-      till: '2027-03-31',
+      link: utm(NORDVPN_URL, 'watchSide2'),
+      label: 'NordVPN — 6 部裝置同用，30 日退款保證',
+      title: '多部裝置都要 VPN？',
+      desc: 'NordVPN 一個帳戶 6 部裝置同用，手機、平板、電腦一齊加密；30 日內唔啱可以退款。',
+      cta: '睇 NordVPN 優惠',
     },
   ],
-  // 播放頁選集下面：睇完片先見到，轉化最高。
-  // 有大陸 CPA link（匯成／愛尚 offer）就換走呢張自家卡，記得帶 utm_campaign=watchBelow。
+  // 播放頁選集下面：同一 affiliate，主打追完劇都安心（有真 CPA link 時換走呢張）
   watchBelow: [
     {
       kind: 'card',
-      link: utm('/advertise', 'watchBelow'),
-      label: '播放頁選集下版位招租 — 影視 App、播放器、網盤推廣',
-      title: '呢格招租',
-      desc: '睇完片先見到，轉化最高。適合影視 App、播放器、網盤推廣。每月 USD 70。',
-      cta: '睇版位報價',
-      till: '2027-03-31',
+      link: utm(NORDVPN_URL, 'watchBelow'),
+      label: 'NordVPN — 睇完劇都保護上網私隱',
+      title: '追完劇，順便保護上網私隱',
+      desc: '免登入睇劇都要保護上網私隱；NordVPN 加密連線，限時 75% 折扣，30 日退款保證。',
+      cta: '攞 NordVPN 75% 折扣',
     },
   ],
 };

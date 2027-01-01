@@ -1226,4 +1226,24 @@ footer .cp {
 .ta::placeholder { color: rgba(255, 255, 255, .25); }
 
 /* ---------------- misc ---------------- */
+
+/* ---------------- mobile UX（觸控目標放大、減少誤觸） ---------------- */
+@media (max-width: 767px) {
+  .brand { min-height: 44px; }
+  .tools button, .tools a { width: 36px; height: 36px; }
+  .wacts button, .wacts a { min-height: 40px; padding: 10px 16px; }
+  .watchbtn.card { width: 34px; height: 34px; }
+  .watchbtn.card svg { width: 16px; height: 16px; }
+  .chips a, .chips button, .frow button, .ephd .rng button {
+    min-height: 36px; padding-top: 7px; padding-bottom: 7px;
+  }
+  .pager a, .pager button, .pager .gap { min-width: 38px; height: 38px; }
+  .faqbox summary { padding: 9px 0; }
+  .tagrow a { padding: 7px 11px; }
+  footer .links a { display: inline-flex; align-items: center; min-height: 32px; }
+  .stage .top #fsBtn, .stage .top #rateBtn, .stage .top #qualitySel { min-height: 30px; }
+  .stickytools, .wside .sidebox { max-height: none; }
+  .crumbs .crumb { font-size: 12px; }
+}
+a, button, summary, select { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

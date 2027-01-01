@@ -34,7 +34,7 @@ export const organization = (site: string) => ({
   '@type': 'Organization',
   '@id': `${site}/#organization`,
   name: '劇匯 JUHUI',
-  alternateName: ['JUHUI', '劇匯'],
+  alternateName: ['劇匯', 'JUHUI', '剧汇 JUHUI', 'juhuitv.app'],
   url: `${site}/`,
   logo: {
     '@type': 'ImageObject',
@@ -43,7 +43,16 @@ export const organization = (site: string) => ({
     height: 512,
   },
   description: '港式繁體影視索引站：免費、免登入、零彈窗，整理劇集、電影、短劇、動漫同綜藝嘅第三方播放連結。',
+  slogan: '免費、免登入、零彈窗嘅港式繁體影視索引站',
+  email: 'hello@juhuitv.app',
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer support',
+    email: 'hello@juhuitv.app',
+    availableLanguage: ['zh-Hant', 'zh-Hans'],
+  },
   sameAs: ['https://t.me/juhuitvapp'],
+  knowsAbout: ['劇集', '電影', '短劇', '動漫', '綜藝', '線上看', '影視索引'],
 });
 
 export const breadcrumb = (site: string, trail: [string, string][]) => ({
