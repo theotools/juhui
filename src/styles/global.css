@@ -1230,7 +1230,7 @@ footer .cp {
 /* ---------------- mobile UX（觸控目標放大、減少誤觸） ---------------- */
 @media (max-width: 767px) {
   .brand { min-height: 44px; }
-  .tools button, .tools a { width: 36px; height: 36px; }
+  .tools button, .tools a { width: 34px; height: 38px; }
   .wacts button, .wacts a { min-height: 40px; padding: 10px 16px; }
   .watchbtn.card { width: 34px; height: 34px; }
   .watchbtn.card svg { width: 16px; height: 16px; }
