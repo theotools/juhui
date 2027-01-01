@@ -25,9 +25,9 @@ const heroOk = (t: typeof catalog[number]) => {
   if (!t.poster || t.year < heroYearMin || t.year > new Date().getFullYear()) return false;
   if ((t.rating ?? 0) < 7 || (t.rating ?? 0) > 9.5) return false;
   // 預告／花絮／彩蛋唔上首頁（採集源會把預告當「正片」收錄）
-  if (/预告|花絮|彩蛋|幕后|拍摄特辑|先导/.test(t.name)) return false;
+  if (/预告|預告|花絮|彩蛋|幕后|幕後|拍摄特辑|拍攝特輯|先导|先導/.test(t.name)) return false;
   // 片名基本把關：兩個字以上、唔係「合集/精選/搶先版」類殘片
-  if (t.name.trim().length < 2 || /合集|抢先|先行版|无修|连载中$/.test(t.name)) return false;
+  if (t.name.trim().length < 2 || /合集|抢先|搶先|先行版|无修|無修|连载中$|連載中$/.test(t.name)) return false;
   const realLines = (t.lines ?? []).filter((l) => l.health !== 'dead' && l.episodes?.length);
   if (!realLines.length) return false;
   // 首集 URL 真實存在（啲源 episodes 有紀錄但 URL 空）
@@ -41,7 +41,7 @@ const heroOk = (t: typeof catalog[number]) => {
 const heatScore = (t: (typeof catalog)[number]) => {
   const lines = (t.lines ?? []).filter((l) => l.health !== 'dead').length;
   const eps = Math.min(24, t.episodes ?? 1);
-  const airing = !/(完结|已完结|HD国语版|HD中字|正片)$/.test(t.status ?? '') ? 200 : 0;
+  const airing = !/(完結|完结|已完结|已完結|HD国语版|HD國語版|HD中字|正片)$/.test(t.status ?? '') ? 200 : 0;
   return lines * 10 + Math.round((t.views ?? 0) / 500) + eps + airing;
 };
 const byHeat = [...catalog.filter(heroOk)].sort(
@@ -97,7 +97,10 @@ const RAIL_N = 15;
 /** 追劇更新提醒用：以前將全庫 slug→status 1.85 MB inline 落 HTML，
  *  而家改為「有追劇先 fetch lib/idx ??? status.json」—— 冇追劇嘅新訪客完全唔使下載。 */
 ---
-<Base title="劇匯 JUHUI — 熱播劇集、電影、短劇與動漫高清線上睇">
+<Base
+  title="劇匯 JUHUI — 熱播劇集、電影、短劇與動漫高清線上睇"
+  desc={`劇匯 JUHUI 係港式繁體影視索引站：免費、免登入、零彈窗，收錄超過 ${Math.floor(catalog.length / 1000) * 1000}+ 部劇集、電影、短劇、動漫同綜藝，支援繁簡英搜尋、分類篩選同多線路播放。`}
+>
   {bannerOf(heroes[0] ?? { slug: '' }) && (
     <link slot="head" rel="preload" as="image" href={bannerOf(heroes[0])} fetchpriority="high" />
   )}
@@ -388,7 +391,7 @@ const RAIL_N = 15;
         cwRail.innerHTML = '';
         return;
       }
-      const KIND2: Record<string, string> = { tv: '剧集', movie: '电影', short: '短剧', anime: '动漫', variety: '综艺' };
+      const KIND2: Record<string, string> = { tv: '劇集', movie: '電影', short: '短劇', anime: '動漫', variety: '綜藝' };
       const lang = storedLang();
 
       cwRail.innerHTML = list

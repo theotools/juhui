@@ -42,13 +42,14 @@ function cardHit(card: HTMLElement, state: Record<string, string>): boolean {
     } else if (facet === 'region') {
       // chip 名同 data-region（bucket 值）唔一定 1:1（中国↔华语、日韩 chip 橫跨日本/韩国兩桶）
       const chips: Record<string, string[]> = {
-        华语: ['华语'],
-        中国: ['华语'],
-        日本: ['日本', '日韩'],
-        韩国: ['韩国', '日韩'],
-        日韩: ['日本', '韩国', '日韩'],
-        欧美: ['欧美'],
-        日韩欧美: ['日本', '韩国', '日韩', '欧美'],
+        華語: ['華語'],
+        中国: ['華語'],
+        中國: ['華語'],
+        日本: ['日本', '日韓'],
+        韓國: ['韓國', '日韓'],
+        日韓: ['日本', '韓國', '日韓'],
+        歐美: ['歐美'],
+        日韓歐美: ['日本', '韓國', '日韓', '歐美'],
       };
       const want = (chips[value.trim()] ?? [value.trim()]).map((v) => norm(v));
       const region = norm(card.dataset.region);
@@ -66,7 +67,7 @@ function cardHit(card: HTMLElement, state: Record<string, string>): boolean {
     } else if (facet === 'state') {
       // 狀態二元：連載中 = status 未含完結字眼；已完结相反
       const st = norm(card.querySelector('.badge')?.textContent ?? '');
-      const isEnd = /完|hd国语|hd中字|正片/.test(st);
+      const isEnd = /完|hd国语|hd國語|hd中字|正片/.test(st);
       if (value === '连载中' && isEnd) return false;
       if (value === '已完结' && !isEnd) return false;
     }

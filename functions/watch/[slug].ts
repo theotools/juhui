@@ -64,11 +64,11 @@ const notFound = async (env: Env): Promise<Response> => {
 
 
 const KIND_LABEL: Record<string, string> = {
-  tv: '剧集',
-  movie: '电影',
-  short: '短剧',
-  anime: '动漫',
-  variety: '综艺',
+  tv: '劇集',
+  movie: '電影',
+  short: '短劇',
+  anime: '動漫',
+  variety: '綜藝',
 };
 
 /** module-scope cache：layout 殼 + 片庫分塊（isolate 重用，唔使每 request 都 fetch） */
@@ -128,7 +128,7 @@ const esc = (s: unknown) =>
  *  以前係「同一分塊內同 kind 頭 6 部」——兩部唔同片會推到一樣嘅推薦。
  *  分塊係 500 部一個，候選池細，所以順便按評分／新舊排，唔好出殘片。 */
 const relName = (n: string) =>
-  String(n ?? '').replace(/[-·]?(粤语|国语|粤语版|国语版|粤配|国配|中字|双语)[-·]?/g, '');
+  String(n ?? '').replace(/[-·]?(粤语|粤語|国语|國語|粤语版|粵語版|国语版|國語版|粤配|粵配|国配|國配|中字|双语|雙語)[-·]?/g, '');
 const related = (t: Title, chunk: Title[]) => {
   const g = new Set(t.genres ?? []);
   const self = relName(t.name);
@@ -189,7 +189,7 @@ function renderLineGroups(all: Line[]) {
 }
 
 const renderMain = (t: Title, chunk: Title[], site: string) => {
-  const kindLabel = KIND_LABEL[t.kind] ?? '剧集';
+  const kindLabel = KIND_LABEL[t.kind] ?? '劇集';
   const lines = (t.lines ?? []).filter((l) => l.episodes?.length);
   const maxEp = Math.max(1, t.episodes || lines.reduce((m, l) => Math.max(m, l.episodes.length), 1) || 1);
   const rel = related(t, chunk);
@@ -279,7 +279,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
 
   return `
   <div class="crumb">
-    <a href="/">首页</a><span>/</span>
+    <a href="/">首頁</a><span>/</span>
     <a href="/${t.kind}">${kindLabel}</a><span>/</span>
     <span style="color:rgba(255,255,255,.7)">${esc(t.name)}</span>
   </div>
@@ -316,10 +316,10 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
     </div>
   </div>
   <div class="lines">
-    <div class="lb">播放线路 <span class="lbcnt">${lines.length} 條</span></div>
+        <div class="lb">播放線路 <span class="lbcnt">${lines.length} 條</span></div>
     <div class="curline" id="curline">
       <div class="cl-meta">
-        <span class="lab">当前线路</span>
+        <span class="lab">當前線路</span>
         <span class="badge-ok" id="curBadge">官方直连</span>
         <b id="curName">—</b>
         <span class="ms-big" id="curMs"></span>
@@ -365,14 +365,14 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
           ${t.year ? `<a href="/${t.kind}">${esc(t.year)}</a>` : ''}
         </div>
         ${((t.director ?? []).length || (t.actors ?? []).length) ? `<div class="castbox">
-          ${(t.director ?? []).length ? `<p><span class="lab">导演</span>${(t.director ?? []).map((d) => `<a href="/star/${encodeURIComponent(d)}">${esc(d)}</a>`).join('<i> / </i>')}</p>` : ''}
+          ${(t.director ?? []).length ? `<p><span class="lab">導演</span>${(t.director ?? []).map((d) => `<a href="/star/${encodeURIComponent(d)}">${esc(d)}</a>`).join('<i> / </i>')}</p>` : ''}
           ${(t.actors ?? []).length ? `<p><span class="lab">主演</span>${(t.actors ?? []).slice(0, 8).map((a) => `<a href="/star/${encodeURIComponent(a)}">${esc(a)}</a>`).join('<i> / </i>')}</p>` : ''}
         </div>` : ''}
       </div>
 
       <div class="epbox">
         <div class="ephd">
-          <h2>选集</h2><span class="cnt">共 ${maxEp} 集</span>
+          <h2>選集</h2><span class="cnt">共 ${maxEp} 集</span>
           ${
             ranges(maxEp).length > 1
               ? `<div class="rng">${ranges(maxEp)
@@ -395,7 +395,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
       <div>${sideAd}</div>
       <div>${sideAd2}</div>
       <div class="sidebox">
-        <h3>相关推荐</h3>
+        <h3>相關推薦</h3>
         ${rel.length ? rel.map((r) => `<a class="sitem" href="/title/${esc(r.slug)}">
           <img src="${posterUrl(r.poster)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
           <span class="m"><span class="t" data-tw="${esc(r.nameTw ?? '')}">${esc(r.name)}</span>
@@ -480,7 +480,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
         // tab title 同步（同 static 頁 Player 邏輯一致）
         try {
           var nm = stage.dataset.name;
-          if (nm && Number(q) > 1) document.title = nm + ' ' + fullQ + ' — 剧汇 JUHUI';
+          if (nm && Number(q) > 1) document.title = nm + ' ' + fullQ + ' — 劇匯 JUHUI';
         } catch (e) {}
         document.querySelectorAll('.eps a[data-n]').forEach(function (a) {
           a.setAttribute('aria-current', a.getAttribute('data-n') === String(currentEp) ? 'true' : 'false');

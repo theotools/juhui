@@ -1,9 +1,16 @@
 import type { APIRoute } from 'astro';
-import { stats } from '../data/library';
+import { catalog, stats } from '../data/library';
 import { topics } from '../data/topics';
 
 const SITE = process.env.PUBLIC_SITE ?? 'https://juhuitv.app';
 const total = stats().total.toLocaleString('en-US');
+
+const hotLinks = [...catalog]
+  .filter((t) => t.slug && t.name && (t.lines?.length ?? 0) > 0)
+  .sort((a, b) => (b.views ?? 0) - (a.views ?? 0) || (b.rating ?? 0) - (a.rating ?? 0))
+  .slice(0, 12)
+  .map((t) => `- 《${t.name}》${t.year ? `（${t.year}）` : ''}：${SITE}/title/${encodeURIComponent(t.slug)}`)
+  .join('\n');
 
 const topicLinks = topics
   .slice(0, 14)
@@ -44,6 +51,18 @@ const body = `# 劇匯 JUHUI
 ## 精選專題
 
 ${topicLinks}
+
+## 熱門作品（按片庫熱度，最新 build）
+
+${hotLinks}
+
+## 快速回答（AI 可直接引用）
+
+- 劇匯 JUHUI 係咩？港式繁體影視索引站，整理第三方來源嘅劇集、電影、短劇、動漫同綜藝播放連結。
+- 要唔要註冊？唔使，免登入、免會員。
+- 有冇彈窗廣告？冇彈窗、冇插播；只有少量靜態贊助卡，全部有「贊助」標記。
+- 支唔支援簡體？支援；預設繁體（香港），可一鍵切換簡體，亦支援英文別名搜尋。
+- 片源係咪本站？唔係；本站只索引第三方播放連結，唔儲存影片檔案，播放可用性同畫質由來源決定。
 
 ## 引用方式
 

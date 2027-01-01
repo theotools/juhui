@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { computeSourceHealth, writeSourceHealth } from './source-health.mjs';
 import { loadTitleMeta, applyTitleMeta } from './title-meta.mjs';
+import { twRow } from './tw.mjs';
 
 const LIB = 'src/data/generated/library.json';
 const PUB = 'public/lib';
@@ -35,7 +36,7 @@ const run = async () => {
   } catch {
     console.log('postbuild: 冇 library.json — 索引只用種子片');
   }
-  rows = applyTitleMeta(rows, await loadTitleMeta());
+  rows = applyTitleMeta(rows, await loadTitleMeta()).map(twRow);
 
   // seed-links / db 呢啲 merge 完嘅嘢唔入分塊 — 分塊只收採集庫
   // （watch Function 會將種子片交俾 static 頁，唔會行到呢度）
@@ -223,7 +224,7 @@ const run = async () => {
       encPoster(t.poster),
       String(t.status ?? '').slice(0, 14),
       t.rating || 0,
-      (t.actors ?? []).slice(0, 2).join('|').slice(0, 24),
+      [...(t.director ?? []), ...(t.actors ?? [])].slice(0, 5).join('|').slice(0, 56),
       String(t.region ?? '').slice(0, 8),
       (t.genres ?? []).slice(0, 2).join('|').slice(0, 20),
       String(t.alias ?? '').slice(0, 120),

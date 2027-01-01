@@ -61,10 +61,10 @@ const inferLang = (st: string, region: string): string => {
   if (/英语|英文版/.test(s)) return '英语';
   if (/日语|日文版/.test(s)) return '日语';
   if (/韩语|韩文版/.test(s)) return '韩语';
-  if (region === '韩国') return '韩语';
+  if (region === '韩国' || region === '韓國') return '韩语';
   if (region === '日本') return '日语';
-  if (region === '欧美') return '英语';
-  if (region === '华语') return '国语';
+  if (region === '欧美' || region === '歐美') return '英语';
+  if (region === '华语' || region === '華語') return '国语';
   return '';
 };
 const langCount = new Map<string, number>();
@@ -231,13 +231,14 @@ const STATES = ['全部', '连载中', '已完结'];
      * chip 名唔一定 1:1（movie 嘅「日韩」chip 橫跨兩桶、「中国」=华语）
      */
     const REGION_MAP: Record<string, string[]> = {
-      华语: ['华语'],
-      中国: ['华语'],
-      日本: ['日本', '日韩'],
-      韩国: ['韩国', '日韩'],
-      日韩: ['日本', '韩国', '日韩'],
-      欧美: ['欧美'],
-      日韩欧美: ['日本', '韩国', '日韩', '欧美'],
+      華語: ['華語'],
+      中国: ['華語'],
+      中國: ['華語'],
+      日本: ['日本', '日韓'],
+      韓國: ['韓國', '日韓'],
+      日韓: ['日本', '韓國', '日韓'],
+      歐美: ['歐美'],
+      日韓歐美: ['日本', '韓國', '日韓', '歐美'],
     };
     const regionBuckets = (chip: string): string[] => REGION_MAP[chip] ?? [chip];
 
@@ -286,7 +287,7 @@ const STATES = ['全部', '连载中', '已完结'];
       let hits: Row[] = [];
       if (rows && rows.length) {
         const buckets = state.region && state.region !== '全部' ? regionBuckets(state.region) : null;
-        const isEnd = (s: string) => /完|HD国语|HD中字|正片/.test(s);
+        const isEnd = (s: string) => /完|HD国语|HD國語|HD中字|正片/.test(s);
         hits = rows.filter((x) => {
           if (state.type && state.type !== '全部' && !x[4].includes(state.type)) return false;
           if (buckets && !buckets.includes(x[3] ?? '')) return false;

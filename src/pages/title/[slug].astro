@@ -24,7 +24,7 @@ const site = Astro.site?.origin ?? 'https://juhuitv.app';
 
 const lines = linesOf(item);
 const maxEp = item.episodes || Math.max(...lines.map((l) => l.episodes.length), 1) || 1;
-const kindLabel = KINDS[item.kind]?.label ?? '剧集';
+const kindLabel = KINDS[item.kind]?.label ?? '劇集';
 const sub = related(item, 12);
 /** 更新進度日誌（sync 偵測 status 變化寫入）— 冇就唔出呢個卡 */
 const uplog = (item.uplog ?? []).slice(0, 8);
@@ -37,8 +37,8 @@ const quickEps = Array.from({ length: Math.min(maxEp, 24) }, (_, i) => quickStar
 const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `第${n}集`, wide: false };
 ---
 <Base
-  title={`${item.name} ${item.year ? `(${item.year}) ` : ''}线上看 — 剧汇 JUHUI`}
-  desc={item.synopsis || `${item.name}${maxEp > 1 ? ` 全${maxEp}集` : ''}高清完整版线上看，剧汇 JUHUI 免费在线播放。`}
+  title={`${item.name} ${item.year ? `(${item.year}) ` : ''}線上看 — 劇匯 JUHUI`}
+  desc={item.synopsis || `${item.name}${maxEp > 1 ? ` 全${maxEp}集` : ''}高清完整版線上看，劇匯 JUHUI 免費在線播放。`}
   image={`${site}/img/ext?u=${encodeURIComponent(item.poster)}`}
   canonical={`${site}/title/${encodeURIComponent(item.slug)}`}
 >
@@ -88,7 +88,7 @@ const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `�
         <span class="pill">{maxEp > 1 ? `共 ${maxEp} 集` : '单集'}</span>
       </div>
 
-      <p class="syn">{item.synopsis || `${item.name} 高清线上看。`}</p>
+      <p class="syn">{item.synopsis || `${item.name} 高清線上看。`}</p>
 
       {item.introTw && (
         <div class="guidebox">
@@ -113,7 +113,7 @@ const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `�
         <div class="castbox">
           {item.director?.length ? (
             <p>
-              <span class="lab">导演</span>
+              <span class="lab">導演</span>
               {item.director.map((d, i) => (
                 <>
                   {i > 0 && <i> / </i>}
@@ -147,7 +147,7 @@ const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `�
 
       {maxEp > 1 && (
         <div class="epbox" style="margin-top:14px">
-          <div class="ephd"><h2>选集</h2><span class="cnt">共 {maxEp} 集</span></div>
+          <div class="ephd"><h2>選集</h2><span class="cnt">共 {maxEp} 集</span></div>
           <div class="eps">
             {quickEps.map((n) => {
               const d = displayOf(n);
@@ -177,7 +177,7 @@ const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `�
 
       {uplog.length > 0 && (
         <div class="updbox">
-          <h3>更新进度</h3>
+          <h3>更新進度</h3>
           <p class="updhead">《{item.name}》{item.status}，最近更新如下。</p>
           <ul class="updlist">
             {uplog.map((u) => (
@@ -191,7 +191,7 @@ const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `�
   </div>
 
   <div class="tgrel">
-    <h2>相关推荐</h2>
+    <h2>相關推薦</h2>
     <div class="grid">
       {sub.map((r) => <PosterCard item={r} />)}
       {sub.length === 0 && <div class="empty" style="padding:16px 0">暫時冇相關推薦</div>}

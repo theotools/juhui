@@ -58,11 +58,11 @@ const notFound = async (env: Env): Promise<Response> => {
 
 
 const KIND_LABEL: Record<string, string> = {
-  tv: '剧集',
-  movie: '电影',
-  short: '短剧',
-  anime: '动漫',
-  variety: '综艺',
+  tv: '劇集',
+  movie: '電影',
+  short: '短劇',
+  anime: '動漫',
+  variety: '綜藝',
 };
 
 /** module-scope cache：layout 殼 + 片庫分塊（isolate 重用） */
@@ -126,7 +126,7 @@ const esc = (s: unknown) =>
 /** 相關推薦：同 static 版一致嘅評分（同題材 3／同地區 2／同年 1／同 kind 1，只留 ≥2 分）。
  *  以前係「同一分塊內同 kind 頭 12 部」，同/唔同片都會推到一樣。 */
 const relName = (n: string) =>
-  String(n ?? '').replace(/[-·]?(粤语|国语|粤语版|国语版|粤配|国配|中字|双语)[-·]?/g, '');
+  String(n ?? '').replace(/[-·]?(粤语|粤語|国语|國語|粤语版|粵語版|国语版|國語版|粤配|粵配|国配|國配|中字|双语|雙語)[-·]?/g, '');
 const related = (t: Title, chunk: Title[]) => {
   const g = new Set(t.genres ?? []);
   const self = relName(t.name);
@@ -151,7 +151,7 @@ function renderUplog(t: Title) {
   const log = (t.uplog ?? []).slice(0, 8);
   if (!log.length) return '';
   return `<div class="updbox">
-        <h3>更新进度</h3>
+        <h3>更新進度</h3>
         <p class="updhead">《${esc(t.name)}》${esc(t.status ?? '')}，最近更新如下。</p>
         <ul class="updlist">
           ${log.map((u) => `<li><span class="d">${esc(u.d)}</span><span class="s">${esc(u.s)}</span></li>`).join('')}
@@ -161,7 +161,7 @@ function renderUplog(t: Title) {
 }
 
 const renderMain = (t: Title, chunk: Title[], site: string) => {
-  const kindLabel = KIND_LABEL[t.kind] ?? '剧集';
+  const kindLabel = KIND_LABEL[t.kind] ?? '劇集';
   const lines = (t.lines ?? []).filter((l) => l.episodes?.length);
   const maxEp = Math.max(1, t.episodes || lines.reduce((m, l) => Math.max(m, l.episodes.length), 1) || 1);
   const rel = related(t, chunk);
@@ -233,7 +233,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
 
   return `
   <div class="crumb">
-    <a href="/">首页</a><span>/</span>
+    <a href="/">首頁</a><span>/</span>
     <a href="/${t.kind}">${kindLabel}</a><span>/</span>
     <span style="color:rgba(255,255,255,.7)">${esc(t.name)}</span>
   </div>
@@ -252,11 +252,11 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
         ${t.region ? `<span class="pill">${esc(t.region)}</span>` : ''}
         <span class="pill">${maxEp > 1 ? `共 ${maxEp} 集` : '单集'}</span>
       </div>
-      <p class="syn">${esc(t.synopsis || `${esc(t.name)} 高清线上看。`)}</p>
+      <p class="syn">${esc(t.synopsis || `${esc(t.name)} 高清線上看。`)}</p>
       ${t.introTw ? `<div class="guidebox"><h3>廣東話導睇</h3><p>${esc(t.introTw)}</p></div>` : ''}
       ${(t.faq ?? []).length ? `<div class="faqbox"><h3>常見問題</h3>${(t.faq ?? []).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>` : ''}
       ${((t.director ?? []).length || (t.actors ?? []).length) ? `<div class="castbox">
-        ${(t.director ?? []).length ? `<p><span class="lab">导演</span>${(t.director ?? []).map((d) => `<a href="/star/${encodeURIComponent(d)}">${esc(d)}</a>`).join('<i> / </i>')}</p>` : ''}
+        ${(t.director ?? []).length ? `<p><span class="lab">導演</span>${(t.director ?? []).map((d) => `<a href="/star/${encodeURIComponent(d)}">${esc(d)}</a>`).join('<i> / </i>')}</p>` : ''}
         ${(t.actors ?? []).length ? `<p><span class="lab">主演</span>${(t.actors ?? []).slice(0, 8).map((a) => `<a href="/star/${encodeURIComponent(a)}">${esc(a)}</a>`).join('<i> / </i>')}</p>` : ''}
       </div>` : ''}
       <div class="tacts">
@@ -271,7 +271,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
         <span class="tlines">${lines.length || 1} 條線路 · 免費高清</span>
       </div>
       ${maxEp > 1 ? `<div class="epbox" style="margin-top:14px">
-        <div class="ephd"><h2>选集</h2><span class="cnt">共 ${maxEp} 集</span></div>
+        <div class="ephd"><h2>選集</h2><span class="cnt">共 ${maxEp} 集</span></div>
         <div class="eps">
           ${quickHtml}
         </div>
@@ -286,7 +286,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
   </div>
 
   <div class="tgrel">
-    <h2>相关推荐</h2>
+    <h2>相關推薦</h2>
     <div class="grid">
       ${rel
         .map(

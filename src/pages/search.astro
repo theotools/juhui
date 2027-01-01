@@ -54,7 +54,7 @@ const kindChips: [string, string][] = [
     const input = document.getElementById('q') as HTMLInputElement;
     const cfg = JSON.parse(document.getElementById('cfg')?.textContent || '{}') as { host?: string; key?: string };
 
-    const KIND: Record<string, string> = { tv: '剧集', movie: '电影', short: '短剧', anime: '动漫', variety: '综艺' };
+    const KIND: Record<string, string> = { tv: '劇集', movie: '電影', short: '短劇', anime: '動漫', variety: '綜藝' };
 
     let kind = '全部';
     let page = 1;
@@ -147,14 +147,15 @@ const kindChips: [string, string][] = [
     /** 相關度：片名開頭最重，其次片名，再演員／題材／地區；同分用評分同新舊 */
     const score = (x: Row, ts: string[]) => {
       if (kind !== '全部' && x[3] !== kind) return -1;
-      const n = norm(x[1]);
+      // library/postbuild 已轉繁體；查詢統一轉簡體，兩邊都用 toSimp 對齊
+      const n = norm(toSimp(x[1]));
       const n2 = x[2] ? norm(toSimp(x[2])) : '';
       const aliasRaw = String(x[11] ?? '');
       const aliases = aliasRaw ? aliasRaw.split('/').map((a) => norm(toSimp(a))).filter(Boolean) : [];
-      const actors = norm(x[8]);
-      const genres = norm(x[10]);
-      const region = norm(x[9]);
-      const kindL = norm(KIND[x[3]] ?? x[3]);
+      const actors = norm(toSimp(x[8]));
+      const genres = norm(toSimp(x[10]));
+      const region = norm(toSimp(x[9]));
+      const kindL = norm(toSimp(KIND[x[3]] ?? x[3]));
       let s = 0;
       for (const t of ts) {
         if (!t) continue;

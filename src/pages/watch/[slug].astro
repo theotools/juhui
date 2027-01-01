@@ -45,11 +45,11 @@ const epDisplays = buildEpisodeDisplays(lines, item.kind, maxEp);
 const epMetaJson = JSON.stringify(packEpisodeMeta(epDisplays)).replace(/</g, '\\u003c');
 const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `第${n}集`, wide: false };
 
-const kindLabel = KINDS[item.kind]?.label ?? '剧集';
+const kindLabel = KINDS[item.kind]?.label ?? '劇集';
 const sub = related(item, 6);
 ---
 <Base
-  title={`${item.name} 第${ep}集 — 剧汇 JUHUI`}
+  title={`${item.name} 第${ep}集 — 劇匯 JUHUI`}
   desc={item.synopsis}
   image={`${site}/img/ext?u=${encodeURIComponent(item.poster)}`}
   noindex
@@ -149,7 +149,7 @@ const sub = related(item, 6);
       <div class="castbox">
         {item.director?.length ? (
           <p>
-            <span class="lab">导演</span>
+            <span class="lab">導演</span>
             {item.director.map((d, i) => (
               <>
                 {i > 0 && <i> / </i>}
@@ -178,7 +178,7 @@ const sub = related(item, 6);
 
   <div class="epbox">
     <div class="ephd">
-      <h2>选集</h2>
+      <h2>選集</h2>
       <span class="cnt">共 {maxEp} 集</span>
       {ranges.length > 1 && (
         <div class="rng">
@@ -229,7 +229,7 @@ const sub = related(item, 6);
       <div><AdSlot slot="watchSide" class="in-side sticky-ad" /></div>
       <div><AdSlot slot="watchSide2" class="in-side" /></div>
       <div class="sidebox">
-        <h3>相关推荐</h3>    {sub.map((r) => (
+        <h3>相關推薦</h3>    {sub.map((r) => (
           <a class="sitem" href={`/title/${r.slug}`}>
             <img src={posterUrl(r.poster)} alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
             <span class="m">

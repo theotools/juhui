@@ -49,11 +49,11 @@ export interface Title {
 }
 
 export const KINDS: Record<Kind, { label: string; labelTw: string; regions: string[] }> = {
-  tv:      { label: '剧集', labelTw: '影集', regions: ['全部', '华语', '韩国', '日本', '欧美'] },
-  movie:   { label: '电影', labelTw: '電影', regions: ['全部', '华语', '欧美', '日韩'] },
-  short:   { label: '短剧', labelTw: '短劇', regions: ['全部', '华语'] },
-  anime:   { label: '动漫', labelTw: '動漫', regions: ['全部', '日本', '中国', '欧美'] },
-  variety: { label: '综艺', labelTw: '綜藝', regions: ['全部', '华语', '日韩欧美'] },
+  tv:      { label: '劇集', labelTw: '劇集', regions: ['全部', '華語', '韓國', '日本', '歐美'] },
+  movie:   { label: '電影', labelTw: '電影', regions: ['全部', '華語', '歐美', '日韓'] },
+  short:   { label: '短劇', labelTw: '短劇', regions: ['全部', '華語'] },
+  anime:   { label: '動漫', labelTw: '動漫', regions: ['全部', '日本', '中國', '歐美'] },
+  variety: { label: '綜藝', labelTw: '綜藝', regions: ['全部', '華語', '日韓歐美'] },
 };
 
 export const KIND_KEYS = Object.keys(KINDS) as Kind[];

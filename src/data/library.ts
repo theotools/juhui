@@ -2,6 +2,7 @@
 import type { Kind, Line, Title } from './catalog';
 import overrides from './overrides.json';
 import titleMeta from './title-meta.json';
+import { toTw } from '../lib/tw';
 
 /** 熱門片內容補全（nameTw／rating／genres／synopsis／廣東話導睇＋FAQ） */
 type TitleMeta = {
@@ -125,7 +126,20 @@ function normalize(t: Title): Title {
         faq: base.faq ?? tm.faq,
       }
     : base;
-  return o ? { ...mergedMeta, name: o.name ?? mergedMeta.name, status: o.status ?? mergedMeta.status } : mergedMeta;
+  const final: Title = o
+    ? { ...mergedMeta, name: o.name ?? mergedMeta.name, status: o.status ?? mergedMeta.status }
+    : mergedMeta;
+  // SSR 直接輸出繁體（唔靠瀏覽器 JS），browser 仍可按 localStorage 切返簡體
+  return {
+    ...final,
+    name: toTw(final.name),
+    nameTw: final.nameTw ? toTw(final.nameTw) : undefined,
+    synopsis: toTw(final.synopsis),
+    genres: (final.genres ?? []).map(toTw),
+    region: toTw(final.region),
+    director: (final.director ?? []).map(toTw),
+    actors: (final.actors ?? []).map(toTw),
+  };
 }
 
 const merged = new Map<string, Title>();
@@ -197,7 +211,7 @@ export const top10 = () => [
  *  同分再比評分同新舊。保證推薦有解釋得通嘅關聯。
  *  exclude 用嚟避開「同一套劇唔同語言版本」（名去版本後一樣）。 */
 const relName = (n: string) =>
-  String(n ?? '').replace(/[-·]?(粤语|国语|粤语版|国语版|粤配|国配|中字|双语)[-·]?/g, '');
+  String(n ?? '').replace(/[-·]?(粤语|粤語|国语|國語|粤语版|粵語版|国语版|國語版|粤配|粵配|国配|國配|中字|双语|雙語)[-·]?/g, '');
 export const related = (t: Title, limit = 6) => {
   const g = new Set(t.genres ?? []);
   const self = relName(t.name);
@@ -252,7 +266,7 @@ export const searchIndex = () =>
     p: t.poster,
     st: t.status,
     sc: t.rating ?? 0,
-    a: (t.actors ?? []).join(','),
+    a: [...(t.director ?? []), ...(t.actors ?? [])].join(','),
   }));
 
 export const stats = () => ({
