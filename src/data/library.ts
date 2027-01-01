@@ -74,21 +74,21 @@ function bucketRegion(region: unknown): string {
 /** 语言／画质推断（同 postbuild 同規則 — status 文字＋region 兜底） */
 function inferLang(st: string, region: string): string {
   const s = st ?? '';
-  if (/国语|普通话|中文/.test(s)) return '国语';
-  if (/粤语|粤配|港配/.test(s)) return '粤语';
-  if (/英语|英文版/.test(s)) return '英语';
-  if (/日语|日文版/.test(s)) return '日语';
-  if (/韩语|韩文版/.test(s)) return '韩语';
-  if (region === '韩国') return '韩语';
-  if (region === '日本') return '日语';
-  if (region === '欧美') return '英语';
-  if (region === '华语') return '国语';
+  if (/国语|國語|普通话|普通話|中文/.test(s)) return '國語';
+  if (/粤语|粵語|粤配|粵配|港配/.test(s)) return '粵語';
+  if (/英语|英語|英文版/.test(s)) return '英語';
+  if (/日语|日語|日文版/.test(s)) return '日語';
+  if (/韩语|韓語|韩文版/.test(s)) return '韓語';
+  if (region === '韩国' || region === '韓國') return '韓語';
+  if (region === '日本') return '日語';
+  if (region === '欧美' || region === '歐美') return '英語';
+  if (region === '华语' || region === '華語') return '國語';
   return '';
 }
 function inferQuality(st: string, lines?: { name: string }[]): string {
   const s = String(st ?? '') + (lines ?? []).map((l) => l.name).join(' ');
   if (/4K|2160/i.test(s)) return '4K';
-  if (/蓝光|BD\b/i.test(s)) return '蓝光';
+  if (/蓝光|藍光|BD\b/i.test(s)) return '藍光';
   if (/1080|1080zyk/i.test(s)) return '1080P';
   return '';
 }
@@ -137,8 +137,12 @@ function normalize(t: Title): Title {
     synopsis: toTw(final.synopsis),
     genres: (final.genres ?? []).map(toTw),
     region: toTw(final.region),
+    status: final.status ? toTw(final.status) : final.status,
+    lang: final.lang ? toTw(final.lang) : final.lang,
+    quality: final.quality ? toTw(final.quality) : final.quality,
     director: (final.director ?? []).map(toTw),
     actors: (final.actors ?? []).map(toTw),
+    uplog: final.uplog?.map((x) => ({ d: x.d, s: toTw(x.s) })),
   };
 }
 

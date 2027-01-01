@@ -32,7 +32,7 @@ ${items
       <guid isPermaLink="true">${base}/title/${t.slug}</guid>
       <pubDate>${new Date(t.updatedAt ?? Date.now()).toUTCString()}</pubDate>
       <description>${esc(t.synopsis)}</description>
-      ${t.poster ? `<enclosure url="${esc(new URL(posterUrl(t.poster, 'w342'), base).href)}" type="image/jpeg" />` : ''}
+      ${t.poster ? `<enclosure url="${esc(new URL(posterUrl(t.poster, 'w342'), base).href)}" type="${/\.png(\?|$)/i.test(t.poster) ? 'image/png' : /\.webp(\?|$)/i.test(t.poster) ? 'image/webp' : /\.gif(\?|$)/i.test(t.poster) ? 'image/gif' : 'image/jpeg'}" />` : ''}
       ${t.genres.map((g) => `<category>${esc(g)}</category>`).join('')}
     </item>`
   )

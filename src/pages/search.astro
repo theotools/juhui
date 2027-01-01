@@ -6,7 +6,7 @@ const meili = {
   host: import.meta.env.PUBLIC_MEILI_HOST ?? '',
   key: import.meta.env.PUBLIC_MEILI_KEY ?? '',
 };
-const hot = ['泥面人', '光阴之外', '我的有罪之人', '古装', '韩剧'];
+const hot = ['泥面人', '光陰之外', '我的有罪之人', '古裝', '韓劇'];
 const kindChips: [string, string][] = [
   ['全部', '全部'],
   ...(Object.entries(KINDS).map(([k, m]) => [k, m.label]) as [string, string][]),
@@ -14,8 +14,8 @@ const kindChips: [string, string][] = [
 ---
 <Base title="搜尋 — 劇匯 JUHUI" desc="支援片名、演員、地區、題材、英文名搜尋，簡體 / 繁體 / English 均可">
   <div class="shead">
-    <h1>搜索</h1>
-    <p>支援片名、演员、英文名、地区、题材 · 简体 / 繁體 / English 均可</p>
+    <h1>搜尋</h1>
+    <p>支援片名、演員、英文名、地區、題材 · 簡體 / 繁體 / English 均可</p>
   </div>
 
   <div class="sbox">
@@ -23,7 +23,7 @@ const kindChips: [string, string][] = [
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.34-4.34"></path></svg>
       <input id="q" placeholder="輸入片名 / 英文名 / 題材…" autocomplete="off" />
     </div>
-    <button class="go" id="go">搜索</button>
+    <button class="go" id="go">搜尋</button>
   </div>
 
   <div class="chips" id="filters">
@@ -37,7 +37,7 @@ const kindChips: [string, string][] = [
     {hot.map((k) => <button data-k={k}>{k}</button>)}
   </div>
 
-  <div id="out"><div class="empty">輸入關鍵字開始搜索</div></div>
+  <div id="out"><div class="empty">輸入關鍵字開始搜尋</div></div>
 
   <script type="application/json" id="cfg" set:html={JSON.stringify(meili)} />
 
@@ -242,7 +242,7 @@ const kindChips: [string, string][] = [
       const my = ++run;
 
       if (!q) {
-        out.innerHTML = '<div class="empty">輸入關鍵字開始搜索</div>';
+        out.innerHTML = '<div class="empty">輸入關鍵字開始搜尋</div>';
         total = 0;
         return;
       }
@@ -251,7 +251,7 @@ const kindChips: [string, string][] = [
         trackedTerm = tq;
         track('search', { q: tq });
       }
-      if (page === 1) out.innerHTML = '<div class="empty" style="padding:24px 16px">搜索緊…</div>';
+      if (page === 1) out.innerHTML = '<div class="empty" style="padding:24px 16px">搜尋緊…</div>';
 
       // OpenCC 係 lazy chunk：第一次搜尋先下載（之後 cached）
       await initZh();

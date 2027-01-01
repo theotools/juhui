@@ -30,6 +30,10 @@ export const twRow = (t) => ({
   synopsis: toTw(t.synopsis),
   genres: Array.isArray(t.genres) ? t.genres.map(toTw) : t.genres,
   region: toTw(t.region),
+  status: t.status ? toTw(t.status) : t.status,
+  lang: t.lang ? toTw(t.lang) : t.lang,
+  quality: t.quality ? toTw(t.quality) : t.quality,
   director: Array.isArray(t.director) ? t.director.map(toTw) : t.director,
   actors: Array.isArray(t.actors) ? t.actors.map(toTw) : t.actors,
+  uplog: Array.isArray(t.uplog) ? t.uplog.map((x) => ({ ...x, s: toTw(x.s) })) : t.uplog,
 });

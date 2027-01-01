@@ -53,7 +53,7 @@ const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `�
       set:html={ld(
         breadcrumb(site, [
           ['首頁', '/'],
-          [kindLabel, `/${item.kind}`],
+          [kindLabel, `/${item.kind}/`],
           [item.name, `/title/${item.slug}`],
         ])
       )}
@@ -68,7 +68,7 @@ const displayOf = (n: number) => epDisplays[n] ?? { n, main: String(n), full: `�
 
   <div class="crumb">
     <a href="/">首頁</a><span>/</span>
-    <a href={`/${item.kind}`}>{kindLabel}</a><span>/</span>
+    <a href={`/${item.kind}/`}>{kindLabel}</a><span>/</span>
     <span style="color:rgba(255,255,255,.7)">{item.name}</span>
   </div>
 

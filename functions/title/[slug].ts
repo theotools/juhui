@@ -235,7 +235,7 @@ const renderMain = (t: Title, chunk: Title[], site: string) => {
   return `
   <div class="crumb">
     <a href="/">首頁</a><span>/</span>
-    <a href="/${t.kind}">${kindLabel}</a><span>/</span>
+    <a href="/${t.kind}/">${kindLabel}</a><span>/</span>
     <span style="color:rgba(255,255,255,.7)">${esc(t.name)}</span>
   </div>
 

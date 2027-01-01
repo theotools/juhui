@@ -65,7 +65,7 @@ const sub = related(item, 6);
       set:html={ld(
         breadcrumb(site, [
           ['首頁', '/'],
-          [kindLabel, `/${item.kind}`],
+          [kindLabel, `/${item.kind}/`],
           [item.name, `/title/${item.slug}`],
         ])
       )}
@@ -74,7 +74,7 @@ const sub = related(item, 6);
 
   <div class="crumb">
     <a href="/">首頁</a><span>/</span>
-    <a href={`/${item.kind}`}>{kindLabel}</a><span>/</span>
+    <a href={`/${item.kind}/`}>{kindLabel}</a><span>/</span>
     <span style="color:rgba(255,255,255,.7)">{item.name}</span>
   </div>
 

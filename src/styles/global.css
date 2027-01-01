@@ -965,6 +965,10 @@ a.card:hover { transform: translateY(-4px); }
 .cathead { padding: 22px 16px 12px; }
 .cathead h1 { font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
 .cathead p { font-size: 13px; color: rgba(255, 255, 255, .5); margin-top: 6px; }
+.catintro {
+  max-width: 920px; margin: 10px 16px 0; font-size: 14px; line-height: 1.8;
+  color: rgba(255, 255, 255, .62);
+}
 .filters {
   margin: 0 16px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 14px;
   background: rgba(255, 255, 255, .025); padding: 12px; display: flex; flex-direction: column; gap: 9px;

@@ -431,7 +431,8 @@ const heroImage = heroes[0]
     };
 
     renderCW();
-    if (storedLang() === 'tw') void initZh().then(() => renderCW());
+    // 預設繁體頁 SSR 已係繁體：唔好為咗「繼續觀看」即刻拉 500KB OpenCC；只有簡體偏好先要字典
+    if (storedLang() === 'cn') void initZh().then(() => renderCW());
     addEventListener('fav:change', renderCW);
 
     // 地區分頁：即場過濾海報軌（全部 / 华语 / 韩国 / 欧美 / 日本）

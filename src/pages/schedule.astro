@@ -54,12 +54,12 @@ const kindLabel = (k: string) =>
 ---
 <Base title={`追劇日曆 · 今日更新 — 劇匯 JUHUI`} desc="今日劇集、動漫、綜藝與電影更新快訊，近三日用戶追劇日曆。所有更新以站內入庫巡檢記錄為準。">
   <div class="rhead">
-    <h1>今日剧集更新快讯</h1>
+    <h1>今日劇集更新快訊</h1>
     <p>匯總近期片庫真實新增與集數推進記錄 · 最近記錄 {today}</p>
   </div>
 
   <div class="chips" style="margin-bottom:14px">
-    <a href="/tv">热播电视剧</a><a href="/anime">动漫新番</a><a href="/variety">王牌综艺</a><a href="/rank">影视风云榜</a>
+    <a href="/tv/">熱播電視劇</a><a href="/anime/">動漫新番</a><a href="/variety/">王牌綜藝</a><a href="/rank/">影視風雲榜</a>
   </div>
 
   <h2 class="schd">{usingFallback ? '最新更新快訊' : '今日更新快訊'}<small>最新 {todayList.length} 部</small></h2>
@@ -91,7 +91,7 @@ const kindLabel = (k: string) =>
 
   <div class="gbox" style="margin-top:20px">
     <p style="font-size: 13px;color:rgba(255,255,255,.55);line-height:1.9">
-      所有更新集数与日期均以本站入库巡检记录为准；数据喺每次片庫同步後自動生成，約每六小時更新一次。
+      所有更新集數與日期均以本站入庫巡檢記錄為準；資料喺每次片庫同步後自動生成，約每六小時更新一次。
     </p>
   </div>
 

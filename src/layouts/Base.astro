@@ -146,8 +146,8 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
         <a href="/search" title="搜尋" aria-label="搜尋">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.34-4.34"></path></svg>
         </a>
-        <button id="langBtn" title="简体 / 繁體" aria-label="简体 / 繁體" aria-pressed="false">
-          <span id="langTxt">简</span>
+        <button id="langBtn" title="簡體 / 繁體" aria-label="簡體 / 繁體" aria-pressed="false">
+          <span id="langTxt">繁</span>
         </button>
         <button id="themeBtn" title="外觀與配色" aria-label="外觀與配色">
           <svg viewBox="0 0 24 24">
@@ -195,11 +195,11 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
       </div>
       <div class="links friends" aria-label="合作導航">
         <span class="fl">合作導航</span>
-        <a href="https://yingshidaohangwang.com/" target="_blank" rel="noopener">影视导航网</a>
+        <a href="https://yingshidaohangwang.com/" target="_blank" rel="noopener">影視導航網</a>
         <a href="https://yinghezhinan.com/" target="_blank" rel="noopener">硬核指南</a>
-        <a href="https://www.dydh.cc/" target="_blank" rel="noopener">电影导航</a>
-        <a href="https://www.dydhw.cc/" target="_blank" rel="noopener">电影导航网</a>
-        <a href="https://www.juwandh.com/" target="_blank" rel="noopener">聚玩导航</a>
+        <a href="https://www.dydh.cc/" target="_blank" rel="noopener">電影導航</a>
+        <a href="https://www.dydhw.cc/" target="_blank" rel="noopener">電影導航網</a>
+        <a href="https://www.juwandh.com/" target="_blank" rel="noopener">聚玩導航</a>
       </div>
       <div class="cp">
         <span>© {new Date().getFullYear()} 劇匯 JUHUI.</span>
@@ -279,8 +279,14 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
       // 記住用戶選擇：第一次入站跟返 localStorage，之後每次換頁都重新套用
       const boot = storedLang();
       paint(boot);
-      // SSR 而家預設輸出繁體；無論用戶揀 tw 或 cn 都要套用一次（cn 要用 tw2cn 轉返簡體）
-      void applyLang(boot);
+      // SSR 已經直接輸出港式繁體：預設 tw 唔使再下載 ~500KB OpenCC 字典，
+      // 只有簡體偏好（cn）或正式切換語言時才 lazy load。
+      if (boot === 'cn') {
+        void applyLang('cn');
+      } else {
+        document.documentElement.dataset.lang = 'tw';
+        document.documentElement.lang = 'zh-Hant';
+      }
 
       langBtn?.addEventListener('click', () => {
         const next: Lang = current() === 'tw' ? 'cn' : 'tw';

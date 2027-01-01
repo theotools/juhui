@@ -76,7 +76,7 @@ export const titleLd = (site: string, t: TitleLike) => ({
   // 縮圖用返我哋自己 /img 代理（唔用採集源直鏈 — 有防盜鏈嘅源 Google 抓唔到，GSC 會話「無法取得縮圖」）
   image: `${site}/img/ext?u=${encodeURIComponent(t.poster)}`,
   // 片源只有年份，冇真實首播日；唔再扮 datePublished（之前 year-01-01 係假日期）
-  genre: t.genres,
+  ...(t.genres?.length ? { genre: t.genres } : {}),
   inLanguage: 'zh-Hant',
   description: t.synopsis,
   publisher: { '@id': `${site}/#organization` },
@@ -87,19 +87,23 @@ export const titleLd = (site: string, t: TitleLike) => ({
  * 冇呢個 GSC video report 就靠 og:image 之類硬估，抓唔到縮圖就出「無法取得縮圖／縮圖是透明的」通知。
  * thumbnailUrl 一定要係我哋自己 proxy 嘅 JPEG（唔好採集源直鏈）。
  */
-export const videoLd = (site: string, t: TitleLike, pagePath?: string) => ({
-  '@context': 'https://schema.org',
-  '@type': 'VideoObject',
-  name: t.name,
-  alternateName: t.nameTw || undefined,
-  description: t.synopsis || `${t.name} 高清線上睇`,
-  thumbnailUrl: [`${site}/img/ext?u=${encodeURIComponent(t.poster)}`],
-  uploadDate: new Date((t as { updatedAt?: number }).updatedAt ?? Date.parse(`${t.year || '2026'}-01-01`)).toISOString(),
-  embedUrl: `${site}/watch/${t.slug}`,
-  url: pagePath ? `${site}${pagePath}` : `${site}/watch/${t.slug}`,
-  inLanguage: 'zh-Hant',
-  publisher: { '@id': `${site}/#organization` },
-});
+export const videoLd = (site: string, t: TitleLike, pagePath?: string) => {
+  const updatedAt = (t as { updatedAt?: number }).updatedAt;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: t.name,
+    alternateName: t.nameTw || undefined,
+    description: t.synopsis || `${t.name} 高清線上睇`,
+    thumbnailUrl: [`${site}/img/ext?u=${encodeURIComponent(t.poster)}`],
+    // 冇真實更新時間就唔好扮 year-01-01；有 updatedAt 先用真日期
+    ...(updatedAt ? { uploadDate: new Date(updatedAt).toISOString() } : {}),
+    embedUrl: `${site}/watch/${t.slug}`,
+    url: pagePath ? `${site}${pagePath}` : `${site}/watch/${t.slug}`,
+    inLanguage: 'zh-Hant',
+    publisher: { '@id': `${site}/#organization` },
+  };
+};
 
 export const itemList = (site: string, list: { slug: string; name: string }[]) => ({
   '@context': 'https://schema.org',
