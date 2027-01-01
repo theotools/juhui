@@ -96,7 +96,8 @@ export const posterUrl = (p: string, size = 'w342') => {
     return `/img?k=posters/${id}&w=${Number(size.replace('w', '')) || 342}`;
   }
 
-  if (p.startsWith('http')) return direct ? p : `/img/ext?u=${encodeURIComponent(p)}`;
+  const sizeNum = Number(size.replace('w', '')) || 342;
+  if (p.startsWith('http')) return direct ? p : `/img/ext?u=${encodeURIComponent(p)}&w=${sizeNum}`;
 
   return direct ? `${TMDB_DIRECT}/${size}/${p}` : `/img/tmdb/${size}/${p}`;
 };

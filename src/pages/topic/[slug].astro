@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PosterCard from '../../components/PosterCard.astro';
 import { topics, byTopicSlug, topicFilter, sortTopic } from '../../data/topics';
 import { byKind } from '../../data/library';
-import { ld, breadcrumb, itemList } from '../../lib/jsonld';
+import { ld, breadcrumb, itemList, titleFaqLd } from '../../lib/jsonld';
 
 export function getStaticPaths() {
   return topics.map((t) => ({ params: { slug: t.slug } }));
@@ -28,6 +28,9 @@ const site = Astro.site?.origin ?? 'https://juhuitv.app';
       )}
     />
     <script type="application/ld+json" set:html={ld(itemList(site, list))} />
+    {t.faq?.length ? (
+      <script type="application/ld+json" set:html={ld(titleFaqLd(`${site}/topic/${t.slug}/`, t.faq))} />
+    ) : null}
   </Fragment>
 
   <div class="crumb">
@@ -38,6 +41,25 @@ const site = Astro.site?.origin ?? 'https://juhuitv.app';
     <h1>{t.title}</h1>
     <p>{t.desc} · 精選 {list.length} 部 · 全部 {all.length} 部</p>
   </div>
+
+  {t.intro && (
+    <div class="guidebox" style="margin:0 16px 14px">
+      <h3>專題導讀</h3>
+      <p>{t.intro}</p>
+    </div>
+  )}
+
+  {t.faq?.length ? (
+    <div class="faqbox" style="margin:0 16px 14px">
+      <h3>常見問題</h3>
+      {t.faq.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  ) : null}
 
   <div class="grid">
     {list.map((item) => <PosterCard item={item} />)}

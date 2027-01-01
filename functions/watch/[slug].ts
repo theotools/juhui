@@ -81,7 +81,8 @@ const chunkCache = new Map<number, Title[]>();
 /** 海報 URL（照 catalog.ts posterUrl 規則：TMDB 檔名走 /img/tmdb/，http 直連走 /img/ext/） */
 const posterUrl = (p: string, size = 'w342') => {
   if (!p) return '/favicon.svg';
-  if (p.startsWith('http')) return `/img/ext?u=${encodeURIComponent(p)}`;
+  const sizeNum = Number(size.replace('w', '')) || 342;
+  if (p.startsWith('http')) return `/img/ext?u=${encodeURIComponent(p)}&w=${sizeNum}`;
   return `/img/tmdb/${size}/${p}`;
 };
 

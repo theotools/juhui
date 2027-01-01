@@ -46,7 +46,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     if (!raw) return new Response('missing ?u=', { status: 400, headers: CORS });
     try {
       const t = assertSafeUrl(raw, allow);
-      return proxyImage(t.href, cache, request, allow);
+      // 可選 ?w=342 → Cloudflare Image Resizing（未啟用時上游照回原圖，快取 key 會分清）
+      const width = url.searchParams.get('w') ? pickWidth(url.searchParams.get('w')) : undefined;
+      return proxyImage(t.href, cache, request, allow, width);
     } catch (e) {
       return new Response(`bad url: ${(e as Error).message}`, { status: 400, headers: CORS });
     }
@@ -124,9 +126,8 @@ async function proxyImage(
   const hit = await cache.match(key);
   if (hit) return hit;
 
-  let up: Response;
-  try {
-    const out = await fetchWithRedirects(
+  const fetchUp = (useResize: boolean) =>
+    fetchWithRedirects(
       src,
       {
         headers: {
@@ -137,19 +138,42 @@ async function proxyImage(
         },
         cf: {
           cacheEverything: true,
-          ...(width ? { image: { width, quality: 78, format: 'auto', fit: 'cover', metadata: 'none' } } : {}),
+          ...(useResize && width ? { image: { width, quality: 78, format: 'auto', fit: 'cover', metadata: 'none' } } : {}),
         },
       } as RequestInit,
       allowHosts
     );
+
+  let up: Response | null = null;
+  try {
+    const out = await fetchUp(!!width);
     up = out.res;
-  } catch (e) {
-    const msg = (e as Error).message;
-    if (msg === 'private host' || msg === 'host not allowed' || msg === 'protocol' || msg === 'bad url') {
-      return new Response(`bad url: ${msg}`, { status: 400, headers: CORS });
+    if (width && !up.ok && up.status !== 206) {
+      try {
+        await up.body?.cancel();
+      } catch {}
+      up = (await fetchUp(false)).res;
     }
-    return new Response('upstream error', { status: 502, headers: CORS });
+  } catch (e) {
+    if (width) {
+      try {
+        up = (await fetchUp(false)).res;
+      } catch (e2) {
+        const msg = (e2 as Error).message;
+        if (msg === 'private host' || msg === 'host not allowed' || msg === 'protocol' || msg === 'bad url') {
+          return new Response(`bad url: ${msg}`, { status: 400, headers: CORS });
+        }
+        return new Response('upstream error', { status: 502, headers: CORS });
+      }
+    } else {
+      const msg = (e as Error).message;
+      if (msg === 'private host' || msg === 'host not allowed' || msg === 'protocol' || msg === 'bad url') {
+        return new Response(`bad url: ${msg}`, { status: 400, headers: CORS });
+      }
+      return new Response('upstream error', { status: 502, headers: CORS });
+    }
   }
+  if (!up) return new Response('upstream error', { status: 502, headers: CORS });
 
   if (!up.ok && up.status !== 206) {
     return new Response(`upstream ${up.status}`, { status: up.status, headers: CORS });

@@ -376,6 +376,8 @@ const run = async () => {
   /** sitemap 只收 ≥2 部作品嘅演員（2026-12-17）：87,881 名之中 56,612 個只演 1 部 —
    *  薄頁塞爆 sitemap 會食晒 crawl budget，拖累 title 頁收錄。1 部作品嘅 /star/ 頁仍然行得通，只係唔餵 sitemap。 */
   const starNames = [...starMap.keys()].filter((n) => (starMap.get(n)?.length ?? 0) >= 2);
+  // sitemap 只收 ≥3 部作品嘅演員（2 部作品頁仍可訪問但 noindex,follow，減少 thin pages 食 crawl budget）
+  const starSitemapNames = starNames.filter((n) => (starMap.get(n)?.length ?? 0) >= 3);
   const starAll = starMap.size;
   const starChunks = [];
   for (let i = 0; i < starNames.length; i += STAR_CHUNK) {
@@ -426,11 +428,11 @@ const run = async () => {
     await writeFile(idxPath, idx);
   } catch {}
 
-  // ── 5. 演員 sitemap（/star/<名> 全部動態頁 — 61k 條拆 5 萬一檔）──
+  // ── 5. 演員 sitemap（/star/<名> 只收 ≥3 部作品，2 部作品頁 noindex — 拆 5 萬一檔）──
   const STAR_CAP = 50_000;
-  const nStarFiles = Math.ceil(starNames.length / STAR_CAP);
+  const nStarFiles = Math.ceil(starSitemapNames.length / STAR_CAP);
   for (let i = 0; i < nStarFiles; i++) {
-    const entries = starNames
+    const entries = starSitemapNames
       .slice(i * STAR_CAP, (i + 1) * STAR_CAP)
       // 演員片庫會日日變，lastmod 用 build 日（呢批頁冇片庫級 updatedAt 可言）— 每月級更新就好
       .map((n) => `<url><loc>${SITE}/star/${encodeURIComponent(n)}</loc></url>`)
@@ -475,7 +477,7 @@ const run = async () => {
   }
 
   console.log(
-    `postbuild: ${rows.length} 部 → ${nChunks} 個分塊 · static watch 頁 ${staticSlugs.length} 部 · sitemap-tail ${tail.length} 條 URL（${nFiles} 檔）· 演員 sitemap ${starNames.length}/${starAll} 名（≥2 部；${starChunks.length} 塊 / ${nStarFiles} 檔）`
+    `postbuild: ${rows.length} 部 → ${nChunks} 個分塊 · static watch 頁 ${staticSlugs.length} 部 · sitemap-tail ${tail.length} 條 URL（${nFiles} 檔）· 演員 sitemap ${starSitemapNames.length}/${starAll} 名（≥3 部；chunks ${starChunks.length} / ${nStarFiles} 檔）`
   );
 };
 

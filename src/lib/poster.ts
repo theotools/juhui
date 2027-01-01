@@ -22,7 +22,7 @@ export function clientPoster(p: string | undefined | null, size = 'w342'): strin
     return `/img?k=posters/${s.slice(6)}&w=${w}`;
   }
   if (s.startsWith('http')) {
-    return DEV ? s : `/img/ext?u=${encodeURIComponent(s)}`;
+    return DEV ? s : `/img/ext?u=${encodeURIComponent(s)}&w=${w}`;
   }
   return DEV ? `${TMDB_DIRECT}/${size}/${s}` : `/img/tmdb/${size}/${s}`;
 }

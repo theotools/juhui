@@ -74,7 +74,8 @@ const chunkCache = new Map<number, Title[]>();
 
 const posterUrl = (p: string, size = 'w342') => {
   if (!p) return '/favicon.svg';
-  if (p.startsWith('http')) return `/img/ext?u=${encodeURIComponent(p)}`;
+  const sizeNum = Number(size.replace('w', '')) || 342;
+  if (p.startsWith('http')) return `/img/ext?u=${encodeURIComponent(p)}&w=${sizeNum}`;
   return `/img/tmdb/${size}/${p}`;
 };
 

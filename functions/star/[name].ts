@@ -32,7 +32,8 @@ type Row = [string, string, number, string, string, string];
 
 const posterUrl = (p: string, size = 'w342') => {
   if (!p) return '/favicon.svg';
-  if (p.startsWith('http')) return `/img/ext?u=${encodeURIComponent(p)}`;
+  const sizeNum = Number(size.replace('w', '')) || 342;
+  if (p.startsWith('http')) return `/img/ext?u=${encodeURIComponent(p)}&w=${sizeNum}`;
   return `/img/tmdb/${size}/${p}`;
 };
 
@@ -40,11 +41,11 @@ const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 const KIND_LABEL: Record<string, string> = {
-  tv: '剧集',
-  movie: '电影',
-  short: '短剧',
-  anime: '动漫',
-  variety: '综艺',
+  tv: '劇集',
+  movie: '電影',
+  short: '短劇',
+  anime: '動漫',
+  variety: '綜藝',
 };
 
 /** static title 頁做殼（layout header/footer/CSS 照用） */
@@ -98,7 +99,7 @@ const renderMain = (name: string, rows: Row[], site: string) => {
 
   return `
   <div class="crumb">
-    <a href="/">首页</a><span>/</span>
+    <a href="/">首頁</a><span>/</span>
     <span style="color:rgba(255,255,255,.7)">${esc(name)}</span>
   </div>
 
@@ -140,12 +141,17 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const main = renderMain(name, rows, url.origin);
 
   let html = s
-    .replace(/<title>.*?<\/title>/, `<title>${esc(name)} 演過嘅戲 — 全部作品線上看 — 剧汇 JUHUI</title>`)
+    .replace(/<title>.*?<\/title>/, `<title>${esc(name)} 演過嘅戲 — 全部作品線上看 — 劇匯 JUHUI</title>`)
     .replace(
       /<meta name="description" content="[^"]*"/,
       `<meta name="description" content="${esc(name)} 參與演出／執導嘅作品共 ${rows.length} 部，全部免費高清線上看：${esc(rows.slice(0, 4).map((r) => r[1]).join('、'))} 等。"`
     )
     .replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${url.origin}/star/${encodeURIComponent(name)}"`)
+    // 殼係 /watch/ 頁（本身 noindex）→ 要覆蓋返 robots；≥3 部作品先 index，2 部作品 thin 頁 noindex,follow
+    .replace(
+      /<meta name="robots" content="[^"]*"\s*\/?>/,
+      `<meta name="robots" content="${rows.length >= 3 ? 'index,follow' : 'noindex,follow'}">`
+    )
     .replace(/<main>([\s\S]*?)<\/main>/, `<main>${main}</main>`);
 
   return new Response(html, {
