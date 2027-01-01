@@ -44,7 +44,7 @@ jobs:
       - name: 產生 hero banners
         run: node scripts/hero-banners.mjs
         env:
-          HERO_BANNERS: '30'
+          HERO_BANNERS: '40'
           SITE_URL: ${{ vars.SITE_URL || 'https://juhuitv.app' }}
 
       - name: Commit banners
